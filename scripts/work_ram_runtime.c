@@ -25,6 +25,69 @@ static work_ram_fault_access logic_mask_access;
 static uint16_t logic_data_mask;
 static work_ram_fault_access logic_data_mask_access;
 static uint8_t logic_write_inhibit;
+static unsigned logic_activity_access;
+static uint16_t logic_activity_last_address = 0x8000u;
+static uint16_t logic_activity_last_data;
+static uint16_t logic_activity_seen_lanes;
+static uint16_t logic_address_activity;
+static uint32_t logic_data_activity;
+
+static void reset_logic_activity(void)
+{
+    logic_activity_last_address = 0x8000u;
+    logic_activity_last_data = 0;
+    logic_activity_seen_lanes = 0;
+    logic_address_activity = 0;
+    logic_data_activity = 0;
+}
+
+WORK_RAM_KEEPALIVE int set_work_ram_activity(int access)
+{
+    if (access < WORK_RAM_FAULT_APPLY_NONE || access > WORK_RAM_FAULT_APPLY_BOTH)
+        return WORK_RAM_FAULT_INVALID_CONFIG;
+    logic_activity_access = (unsigned)access;
+    reset_logic_activity();
+    return WORK_RAM_FAULT_OK;
+}
+
+WORK_RAM_KEEPALIVE uint32_t take_work_ram_address_activity(void)
+{
+    uint32_t sample = logic_address_activity;
+    logic_address_activity = 0;
+    return sample;
+}
+
+WORK_RAM_KEEPALIVE uint32_t take_work_ram_data_activity(void)
+{
+    uint32_t sample = logic_data_activity;
+    logic_data_activity = 0;
+    return sample;
+}
+
+static void observe_logic_activity(work_ram_fault_access operation,
+                                   uint32_t offset, uint16_t value,
+                                   uint16_t lanes)
+{
+    if (!(logic_activity_access & operation)) return;
+    uint16_t address = (uint16_t)(offset >> 1);
+    logic_address_activity |= 0x8000u;
+    if (logic_activity_last_address < 0x8000u)
+        logic_address_activity |= address ^ logic_activity_last_address;
+    logic_activity_last_address = address;
+
+    logic_data_activity |= ((uint32_t)lanes << 16) |
+        ((value ^ logic_activity_last_data) & lanes & logic_activity_seen_lanes);
+    logic_activity_last_data = (logic_activity_last_data & ~lanes) | (value & lanes);
+    logic_activity_seen_lanes |= lanes;
+}
+
+static void observe_logic_byte(work_ram_fault_access operation,
+                               uint32_t offset, uint8_t value)
+{
+    unsigned shift = (offset & 1u) ? 0u : 8u;
+    observe_logic_activity(operation, offset, (uint16_t)(value << shift),
+                           (uint16_t)(0xffu << shift));
+}
 #endif
 static int logic_write_trace_enabled;
 static uint32_t logic_write_trace_state;
@@ -105,8 +168,21 @@ int work_ram_logic_address(uint32_t address)
 
 int work_ram_logic_applies(work_ram_fault_access operation)
 {
+#ifdef VRAM_TX_RUNTIME
+    if (logic_activity_access & operation) return 1;
+#endif
     return operation_applies(operation);
 }
+
+#ifdef VRAM_TX_RUNTIME
+int work_ram_logic_word_applies(work_ram_fault_access operation, uint32_t address)
+{
+    // The native core can fetch an odd instruction address after a glitch.
+    // Preserve its raw offset unless the existing fault path is active.
+    if (address & 1u) return operation_applies(operation);
+    return work_ram_logic_applies(operation);
+}
+#endif
 
 static uint32_t mapped_byte_offset(uint32_t byte_offset,
                                    work_ram_fault_access operation)
@@ -160,6 +236,9 @@ uint8_t work_ram_logic_read8(uint32_t address)
                                          WORK_RAM_FAULT_APPLY_READ);
     uint8_t value = native_read_byte(offset);
     uint8_t projected = value;
+#ifdef VRAM_TX_RUNTIME
+    observe_logic_byte(WORK_RAM_FAULT_APPLY_READ, original, value);
+#endif
     if (work_ram_fault_project_byte(value, offset, &logic_config,
                                     WORK_RAM_FAULT_APPLY_READ,
                                     &projected) != WORK_RAM_FAULT_OK)
@@ -181,6 +260,9 @@ uint16_t work_ram_logic_read16(uint32_t address)
                                        WORK_RAM_FAULT_APPLY_READ);
     uint16_t value = *(uint16_t *)(work_ram + ((uint32_t)word << 1));
     uint16_t projected = value;
+#ifdef VRAM_TX_RUNTIME
+    observe_logic_activity(WORK_RAM_FAULT_APPLY_READ, original, value, 0xffffu);
+#endif
     if (work_ram_fault_project_word(value, &logic_config,
                                     WORK_RAM_FAULT_APPLY_READ,
                                     &projected) != WORK_RAM_FAULT_OK)
@@ -203,6 +285,7 @@ void work_ram_logic_write8(uint32_t address, uint8_t value)
     uint8_t projected = value;
 #ifdef VRAM_TX_RUNTIME
     uint32_t control_inhibited = 0;
+    observe_logic_byte(WORK_RAM_FAULT_APPLY_WRITE, original, value);
 #endif
     if (work_ram_fault_project_byte(value, offset, &logic_config,
                                     WORK_RAM_FAULT_APPLY_WRITE,
@@ -241,6 +324,7 @@ void work_ram_logic_write16(uint32_t address, uint16_t value)
     uint16_t projected = value;
 #ifdef VRAM_TX_RUNTIME
     uint32_t control_inhibited = 0;
+    observe_logic_activity(WORK_RAM_FAULT_APPLY_WRITE, original, value, 0xffffu);
 #endif
     if (work_ram_fault_project_word(value, &logic_config,
                                     WORK_RAM_FAULT_APPLY_WRITE,
@@ -440,6 +524,7 @@ WORK_RAM_KEEPALIVE int recover_logic_cpu(int mode)
     set_logic_fault(WORK_RAM_FAULT_NONE, 0, 0, 0);
 #ifdef VRAM_TX_RUNTIME
     set_z80_ram_bridge_c(0, -1, -1);
+    if (mode == 2) reset_logic_activity();
 #endif
 #ifndef WORK_RAM_RUNTIME_TEST
     extern m68ki_cpu_core m68k;
@@ -484,6 +569,7 @@ void work_ram_logic_start(void)
     logic_data_mask = 0;
     logic_data_mask_access = WORK_RAM_FAULT_APPLY_NONE;
     logic_write_inhibit = 0;
+    reset_logic_activity();
 #endif
     logic_reads = 0;
     logic_writes = 0;

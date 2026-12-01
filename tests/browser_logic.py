@@ -2494,6 +2494,59 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(page.evaluate(calls), before, 'file activation and preview must not mutate the core')
         assert_tab_order(before_preview[:2] + ['circuitConfigApply', 'circuitConfigCancel'] + before_preview[2:])
 
+    def test_work_ram_activity_respects_view_direction_and_pause(self):
+        self.page.close()
+        self.page = self.new_page(manual_frames=True)
+        self.page.locator("#romFile").set_input_files({
+            "name": "synthetic.bin", "mimeType": "application/octet-stream",
+            "buffer": self.synthetic_rom(),
+        })
+        expect(self.page.locator("#powerLabel")).to_have_text("CONSOLE ON")
+        control = self.page.locator('#workRamActivity')
+        self.page.evaluate("stepTestFrame()")
+        expect(control).to_be_disabled()  # older core
+        self.page.evaluate("""() => {
+            const state=window.ramActivity={access:[],address:0,data:0};
+            const core=mockCore.core;
+            core._set_work_ram_activity=access=>{
+              state.access.push(access);state.address=0;state.data=0;
+            };
+            core._take_work_ram_address_activity=()=>{
+              const sample=state.address;state.address=0;return sample;
+            };
+            core._take_work_ram_data_activity=()=>{
+              const sample=state.data;state.data=0;return sample;
+            };
+            stepTestFrame();
+        }""")
+        expect(control).to_be_enabled()
+        control.check()
+        self.page.evaluate("stepTestFrame();ramActivity.address=0x8001")
+        self.page.evaluate("for(let i=0;i<8;i++)stepTestFrame()")
+        self.assertEqual(self.page.evaluate("ramActivity.access"), [1])
+        chip = self.page.locator('#ramChip')
+        expect(chip.locator('.input-write')).to_have_count(15)
+        expect(chip.locator('.input-changed')).to_have_attribute('data-chip-line', '0')
+        self.page.locator('#ramChipSignals').select_option('2')
+        self.page.locator('#logicAccess').select_option('2')
+        self.page.evaluate("stepTestFrame();ramActivity.data=0xff000100")
+        chip.locator('[data-chip-line="8"]').click()
+        self.page.evaluate("for(let i=0;i<8;i++)stepTestFrame()")
+        self.assertEqual(self.page.evaluate("ramActivity.access"), [1, 2])
+        expect(chip.locator('.input-write')).to_have_count(8)
+        expect(chip.locator('.input-changed.cut')).to_have_attribute('data-chip-line', '8')
+        self.page.locator('#pauseBtn').click()
+        self.page.evaluate("stepTestFrame()")
+        expect(chip.locator('.input-write')).to_have_count(0)
+        self.assertEqual(self.page.evaluate("ramActivity.access"), [1, 2, 0])
+        self.page.locator('#pauseBtn').click()
+        self.page.locator('#logicAccess').select_option('3')
+        self.page.evaluate("stepTestFrame()")
+        control.uncheck()
+        self.page.evaluate("stepTestFrame()")
+        self.assertEqual(self.page.evaluate("ramActivity.access"), [1, 2, 0, 3, 0])
+        expect(self.page.locator('#workRamActivityHelp')).to_be_hidden()
+
     def test_chip_workbench_shows_four_compact_chips_at_mac_viewport(self):
         self.page.close()
         self.page=self.new_page(circuit_config=True)

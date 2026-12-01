@@ -45,3 +45,32 @@ Cuts approximate a disconnected input as stuck low; they do not predict floating
 voltages, contention, refresh failure or physical short-circuit behavior. Region
 clock selection does not establish a motherboard revision. Add a physical model
 selector only when a second evidenced model has meaningful implemented differences.
+
+## Work RAM activity monitor
+
+Enable **Activity** in the **SRAM (Work RAM)** panel. A dim dot marks a line
+used during the last sample and a bright dot marks a bit that changed between
+observed transfers. The monitor follows the **Read**, **Write** or **Read + Write**
+selector and remains independent of the active fault and its markers.
+
+- **Address** shows changes in the low 15 word-address bits presented to the
+  model. Mirrors of the same SRAM word share these bits.
+- **Data** compares the last value on each byte lane. An odd byte uses D0–D7,
+  an even byte uses D8–D15, and a word uses both. A zero value still uses its
+  lane. The first value on a lane establishes a baseline.
+- Observation covers the existing 68000 byte/word hooks and the two halves of a
+  longword, including RAM instruction fetches. It also covers banked Z80 stores
+  into Work RAM and VDP DMA reads that the emulator routes through Work RAM.
+  Z80 reads of the Work RAM window follow the emulator's unused-read path.
+  Odd word addresses without a fault retain the core's native path and are
+  outside the activity sample.
+- Values are observed before data fault projection. A read sees the value at
+  the mapped address before any read data fault. A write sees the incoming value
+  before data masking or write inhibition. The **Writes** view still shows
+  write-enable controls.
+
+The runtime returns two accumulated masks about every 120 ms while the
+monitor is active. Changing the read/write direction, pausing, hiding the
+tab or turning the monitor off clears the window and baseline. CPU Reset and
+Clean Restart clear both as well. The dots describe sampled emulator bus
+activity. They do not measure the voltage or timing of the physical pins.

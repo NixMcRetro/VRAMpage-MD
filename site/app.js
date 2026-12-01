@@ -3254,6 +3254,13 @@
     refreshZ80RamControls();
   }
 
+  function paintLineActivity(pins, active, changed) {
+    pins.forEach((pin, bit) => {
+      pin.classList.toggle('input-write', Boolean(active & (1 << bit)));
+      pin.classList.toggle('input-changed', Boolean(changed & (1 << bit)));
+    });
+  }
+
   let audioActivityCore = null;
   let audioActivityNext = 0;
 
@@ -3282,17 +3289,47 @@
     audioActivityNext = time + 120;
     const fm = core?._take_fm_input_activity() ?? 0;
     const psg = core?._take_psg_input_activity() ?? 0;
-    for (const [pins, sample] of [[fmPinButtons, fm], [psgPinButtons, psg]]) {
-      pins.forEach((pin, bit) => {
-        pin.classList.toggle('input-write', Boolean(sample & 0x100));
-        pin.classList.toggle('input-changed', Boolean(sample & (1 << bit)));
-      });
+    paintLineActivity(fmPinButtons, fm & 0x100 ? 0xff : 0, fm & 0xff);
+    paintLineActivity(psgPinButtons, psg & 0x100 ? 0xff : 0, psg & 0xff);
+  }
+
+  let workRamActivityCore = null;
+  let workRamActivityAccess = 0;
+  let workRamActivityNext = 0;
+
+  function updateWorkRamActivity(time) {
+    const control = $('workRamActivity'), kind = $('ramChipSignals').value;
+    const supported = started && kind !== '3' &&
+      typeof emulator?._set_work_ram_activity === 'function' &&
+      typeof emulator?._take_work_ram_address_activity === 'function' &&
+      typeof emulator?._take_work_ram_data_activity === 'function';
+    if (control.disabled === supported) control.disabled = !supported;
+    const show = supported && control.checked;
+    const help = $('workRamActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !workRamActivityCore) return;
+    const access = core ? Number($('logicAccess').value) : 0;
+    if (core !== workRamActivityCore || access !== workRamActivityAccess) {
+      if (core !== workRamActivityCore) workRamActivityCore?._set_work_ram_activity(0);
+      workRamActivityCore = core;
+      workRamActivityAccess = access;
+      core?._set_work_ram_activity(access);
+      workRamActivityNext = time;
     }
+    if (time < workRamActivityNext) return;
+    workRamActivityNext = time + 120;
+    const address = core?._take_work_ram_address_activity() ?? 0;
+    const data = core?._take_work_ram_data_activity() ?? 0;
+    const pins = $('ramChip').querySelectorAll('[data-chip-line]');
+    if (kind === '2') paintLineActivity(pins, data >>> 16, data & 0xffff);
+    else paintLineActivity(pins, address & 0x8000 ? 0x7fff : 0, address & 0x7fff);
   }
 
   function animationFrame(time) {
     requestAnimationFrame(animationFrame);
     updateAudioInputActivity(time);
+    updateWorkRamActivity(time);
     if (!started || paused || document.hidden) {
       lastFrame = time;
       return;
@@ -3608,6 +3645,7 @@
       lastFrame=0;clearAudioQueue();
       if (document.hidden) {
         updateAudioInputActivity(performance.now());
+        updateWorkRamActivity(performance.now());
         releaseFocusInputs();
       }
     });
