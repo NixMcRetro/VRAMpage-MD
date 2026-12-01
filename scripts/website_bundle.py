@@ -225,8 +225,25 @@ def _zip_info(name: str, mode: int = 0o644) -> zipfile.ZipInfo:
     return info
 
 
+def _render_index(data: bytes, beta_version: str | None) -> bytes:
+    html = data.decode("utf-8")
+    if html.count("<footer>") != 1 or "Source Code &amp; Licences" in html:
+        raise BundleError("Expected one unmodified footer in site/index.html.")
+    if beta_version is not None:
+        if not isinstance(beta_version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+[a-z]", beta_version):
+            raise BundleError("Beta version must be three numbers and one lowercase letter, such as 0.5.3a.")
+        html, count = re.subn(
+            r'<span id="releaseFooter">[^<]*</span>',
+            f'<span id="releaseFooter">VRAMpage MD &nbsp;·&nbsp; v{beta_version} beta</span>',
+            html,
+        )
+        if count != 1:
+            raise BundleError("Expected one release version label in the footer.")
+    return html.replace("<footer>", f"<footer>{SOURCE_LINK}", 1).encode("utf-8")
+
+
 def _source_archive(root: Path, paths: list[str], version: str, commit: str,
-                    core_hashes: dict[str, str], archive_path: Path) -> dict:
+                    core_hashes: dict[str, str], archive_path: Path, beta_version: str | None) -> dict:
     files: dict[str, bytes] = {}
     for relative in paths:
         target = relative if relative.startswith("emulator/") else f"project/{relative}"
@@ -234,10 +251,7 @@ def _source_archive(root: Path, paths: list[str], version: str, commit: str,
                   if relative.startswith("emulator/") else _safe_file(root, relative))
         data = source.read_bytes()
         if relative == "site/index.html":
-            html = data.decode("utf-8")
-            if html.count("<footer>") != 1:
-                raise BundleError("Corresponding source index has no unique footer insertion point.")
-            data = html.replace("<footer>", f"<footer>{SOURCE_LINK}", 1).encode("utf-8")
+            data = _render_index(data, beta_version)
         files[target] = data
     # The saved complete profile notes are separate from upstream source root.
     profile_building = _safe_file(root, f"{RUNTIME_PROFILE}/BUILDING.txt").read_text(encoding="utf-8")
@@ -272,21 +286,25 @@ def _toolchain_notices(root: Path) -> bytes:
 
 
 def _render_source_page(version: str, archive_name: str, archive_hash: str,
-                        notices: bytes, emscripten_license: bytes, lgpl_text: bytes) -> bytes:
+                        notices: bytes, emscripten_license: bytes, lgpl_text: bytes,
+                        beta_version: str | None = None) -> bytes:
     notices_html = html.escape(notices.decode("utf-8"))
     emscripten_html = html.escape(emscripten_license.decode("utf-8"))
     lgpl_html = html.escape(lgpl_text.decode("utf-8"))
+    release_label = beta_version or version
+    source_mirror = (f'<p><a href="https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v{version}/{archive_name}">GitHub Release Source Mirror</a>. The same source ZIP remains available above on this host.</p>'
+                     if beta_version is None else '')
     return (f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Source Code &amp; Licences · VRAMpage MD v{version}</title>
+<title>Source Code &amp; Licences · VRAMpage MD v{release_label}</title>
 <link rel="stylesheet" href="style.css">
 <style>.source-page {{ max-width:1000px; margin:auto; padding:24px; }}
 .source-page pre {{ white-space:pre-wrap; overflow-wrap:anywhere; }}
 .source-page code {{ overflow-wrap:anywhere; }}</style></head>
 <body><main class="source-page"><h1>Source Code &amp; Licences</h1>
-<p>Corresponding source for VRAMpage MD v{version}, including the modified WebAssembly core and component notices.</p>
+<p>Corresponding source for VRAMpage MD v{release_label}, including the modified WebAssembly core and component notices.</p>
 <p><a href="source/{archive_name}">Download Corresponding Source ZIP</a> (SHA-256: <code>{archive_hash}</code>).</p>
-<p><a href="https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v{version}/{archive_name}">GitHub Release Source Mirror</a>. The same source ZIP remains available above on this host.</p>
+{source_mirror}
 <section aria-labelledby="licence-summary"><h2 id="licence-summary">Distribution and User Rights</h2>
 <p><strong>Non-commercial condition:</strong> the included Genesis Plus GX and Nuked OPN2 terms restrict redistribution to non-commercial products or activities. This page does not determine whether advertising or other site activity is commercial.</p>
 <p><strong>LGPL 2.1 components:</strong> blip_buf and MD/SMS NTSC code are distributed under the GNU Lesser General Public License version 2.1 or later. The ZIP contains their complete source and the full LGPL text. Under section 6(a), recipients may modify the library and rebuild/relink the executable from the included application source, build scripts and data. The licence also preserves reverse engineering for debugging modifications. See <code>emulator/wasm-genplus/src/main/c/core/ntsc/license.txt</code> and the blip_buf source header.</p>
@@ -399,7 +417,7 @@ def _expected_runtime_paths(root: Path, manifest: dict) -> set[str]:
     return paths
 
 
-def build(root: Path, dest: Path) -> dict:
+def build(root: Path, dest: Path, *, beta_version: str | None = None) -> dict:
     """Create a conservative static package. Validate all inputs before writing dest."""
     root, dest = Path(root).resolve(), Path(dest).expanduser().absolute()
     if any(part.is_symlink() for part in (dest, *dest.parents)):
@@ -417,9 +435,7 @@ def build(root: Path, dest: Path) -> dict:
                + b"\n\nRuntime profile notices\n\n" + runtime_notices)
     emscripten_license = _toolchain_notices(root)
     source_paths_list = _source_paths(root, manifest)
-    footer = _safe_file(root, "site/index.html").read_text(encoding="utf-8")
-    if footer.count("<footer>") != 1 or "Source Code &amp; Licences" in footer:
-        raise BundleError("Expected one unmodified footer insertion point in site/index.html.")
+    index = _render_index(_safe_file(root, "site/index.html").read_bytes(), beta_version)
     for relative in STATIC_FILES:
         if not _safe_file(root, "site/" + relative).read_bytes():
             raise BundleError(f"Empty static application file: {relative}")
@@ -432,17 +448,15 @@ def build(root: Path, dest: Path) -> dict:
         archive_name = f"VRAMpage-MD-v{version}-corresponding-source.zip"
         archive_path = temp / "source" / archive_name
         archive_path.parent.mkdir(parents=True)
-        source_info = _source_archive(root, source_paths_list, version, commit, core_hashes, archive_path)
+        source_info = _source_archive(root, source_paths_list, version, commit, core_hashes, archive_path, beta_version)
         archive_data = archive_path.read_bytes()
         rendered = _render_source_page(version, archive_name, _sha(archive_data), notices,
-                                       emscripten_license, lgpl_text)
+                                       emscripten_license, lgpl_text, beta_version)
         (temp / "source-and-licences.html").write_bytes(rendered)
         for relative in STATIC_FILES:
             data = _safe_file(root, "site/" + relative).read_bytes()
             if relative == "index.html":
-                text = data.decode("utf-8")
-                text = text.replace("<footer>", f"<footer>{SOURCE_LINK}", 1)
-                data = text.encode("utf-8")
+                data = index
             target = temp / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
@@ -455,6 +469,7 @@ def build(root: Path, dest: Path) -> dict:
         (temp / "build-info.json").write_text(json.dumps({
             "application": "VRAMpage MD", "application_version": version,
             "package_format": 1, "version": version, "source_commit": commit,
+            **({"beta_version": beta_version} if beta_version is not None else {}),
             "wasm_genplus_commit": PINNED_UPSTREAM, "emscripten_version": EMSCRIPTEN,
             "core_sha256": core_hashes,
             "source_archive": {"path": f"source/{archive_name}", "sha256": _sha(archive_data),
@@ -500,6 +515,7 @@ def verify_website(dest: Path, root: Path) -> None:
     if set(line.split("  ", 1)[1] for line in sums_path.read_text().splitlines()) != actual - {"SHA256SUMS.txt"}:
         raise BundleError("SHA256SUMS.txt does not cover every bundle file.")
     info = json.loads((dest / "build-info.json").read_text(encoding="utf-8"))
+    beta_version = info.get("beta_version")
     archive_rel = info["source_archive"]["path"]
     if archive_rel not in actual or _sha((dest / archive_rel).read_bytes()) != info["source_archive"]["sha256"]:
         raise BundleError("Corresponding-source archive does not match build-info.json.")
@@ -530,8 +546,7 @@ def verify_website(dest: Path, root: Path) -> None:
             expected_data = ((root / RUNTIME_PROFILE / "source" / relative[len("emulator/"):]).read_bytes()
                              if relative.startswith("emulator/") else _safe_file(root, relative).read_bytes())
             if relative == "site/index.html":
-                expected_data = expected_data.decode("utf-8").replace(
-                    "<footer>", f"<footer>{SOURCE_LINK}", 1).encode("utf-8")
+                expected_data = _render_index(expected_data, beta_version)
             if archive.read(archive_name) != expected_data:
                 raise BundleError(f"Corresponding-source file differs from checkout: {relative}")
         _building, runtime_notices, lgpl_text, expected_runtime = _profile(root)
@@ -543,13 +558,12 @@ def verify_website(dest: Path, root: Path) -> None:
         if (archive_name != f"VRAMpage-MD-v{version}-corresponding-source.zip"
                 or (dest / "source-and-licences.html").read_bytes()
                 != _render_source_page(version, archive_name, archive_sha, notices,
-                                       emscripten_license, lgpl_text)):
+                                       emscripten_license, lgpl_text, beta_version)):
             raise BundleError("Source page or archive name differs from verified release metadata.")
         for relative in STATIC_FILES:
             expected_data = _safe_file(root, "site/" + relative).read_bytes()
             if relative == "index.html":
-                expected_data = expected_data.decode("utf-8").replace(
-                    "<footer>", f"<footer>{SOURCE_LINK}", 1).encode("utf-8")
+                expected_data = _render_index(expected_data, beta_version)
             if (dest / relative).read_bytes() != expected_data:
                 raise BundleError(f"Static runtime file differs from source: {relative}")
         for entry in manifest["cartridges"]:
