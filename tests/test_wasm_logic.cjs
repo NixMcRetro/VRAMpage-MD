@@ -81,6 +81,20 @@ async function create(words, config, init, dataMaskConfig, inhibitMask) {
   assert.equal(c._get_logic_write_trace_state(),0,'trace is disabled by default');tests++;
   assert.equal(c._get_logic_cpu_flags(),1);tests++;
 
+  // The pinned core permits an odd PC. Execute a distinctive raw-offset
+  // opcode stream in Work RAM with monitoring off and on.
+  for (const observe of [false, true]) {
+    c = await create([0x4ef9, 0x00ff, 0x1001], null, core => {
+      [...wordWrite(0xff1010, 0x5aa5), ...stop].forEach((opcode, index) =>
+        putWord(core, 0x1001 + 2 * index, opcode));
+      if (observe) assert.equal(core._set_work_ram_activity(1), 0);
+    });
+    assert.equal(getWord(c, 0x1010), 0x5aa5, 'Odd-PC execution preserves baseline fetches');
+    assert.equal(c._get_logic_reads(), 0, 'Monitoring does not record a fault');
+  }
+  tests++;
+
+
   c=await create([
     ...wordWrite(0xff1000,0x4008),...byteWrite(0xe01002,0),...byteWrite(0xff1003,0),
     ...wordWrite(0xff1004,0x0080),...stop
