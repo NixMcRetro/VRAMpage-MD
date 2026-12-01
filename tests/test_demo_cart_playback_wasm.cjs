@@ -3,7 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const rom = fs.readFileSync('demo-cart/show-lab/build/playback-preview/VRAMpage-MD-Demo-Cart-Playback-Preview.bin');
+const preview = 'demo-cart/show-lab/build/playback-preview';
+const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
+assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
+assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
+const rom = fs.readFileSync(path.join(preview, romFile));
+assert.ok(rom.toString('ascii', 0x120, 0x150).includes(`V${betaVersion} BETA`));
+assert.ok(rom.toString('ascii', 0x150, 0x180).includes(`V${betaVersion} BETA`));
 
 (async () => {
   for (const [region, fps] of [[1, 60], [2, 50]]) {

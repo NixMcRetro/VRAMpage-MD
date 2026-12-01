@@ -15,6 +15,7 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Isolated owner-review ROM only. Normal 180-second cartridge is untouched.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_PREVIEW=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')=='1'
+PLAYBACK_BETA_VERSION='0.3.9a'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
@@ -1676,8 +1677,10 @@ def put(start,stop,text):
     rom[start:stop]=b.ljust(stop-start,b' ')
 put(0x100,0x110,'SEGA MEGA DRIVE')
 put(0x110,0x120,'(C) MCRETRO 2026')
-put(0x120,0x150,'VRAMPAGE MD FX LAB V0.3.8 DEMOSCENE')
-put(0x150,0x180,'VRAMPAGE MD FX LAB V0.3.8 DEMOSCENE')
+title=(f'VRAMPAGE MD DEMO CART V{PLAYBACK_BETA_VERSION} BETA' if PLAYBACK_PREVIEW
+       else 'VRAMPAGE MD FX LAB V0.3.8 DEMOSCENE')
+put(0x120,0x150,title)
+put(0x150,0x180,title)
 put(0x180,0x18E,'GM 00000000-00')
 put(0x190,0x1A0,'J               ')
 rom[0x1A0:0x1A8]=struct.pack('>II',0,len(rom)-1)
@@ -1687,9 +1690,10 @@ if len(rom)%2:rom+=b'\x00'
 rom[0x1A4:0x1A8]=struct.pack('>I',len(rom)-1)
 checksum=sum(struct.unpack_from('>H',rom,i)[0] for i in range(0x200,len(rom),2))&0xFFFF
 rom[0x18E:0x190]=struct.pack('>H',checksum)
-(OUT/('VRAMpage-MD-Demo-Cart-Playback-Preview.bin' if PLAYBACK_PREVIEW
+rom_name=(f'VRAMpage-MD-Demo-Cart-v{PLAYBACK_BETA_VERSION}.bin' if PLAYBACK_PREVIEW
       else 'VRAMpage-MD-Demo-Cart-v0.3.8-Hook-Preview.bin' if HOOK_PREVIEW
-      else 'VRAMpage-MD-Demo-Cart-v0.3.8-Show.bin')).write_bytes(rom)
+      else 'VRAMpage-MD-Demo-Cart-v0.3.8-Show.bin')
+(OUT/rom_name).write_bytes(rom)
 report={
  'romSize':len(rom),'checksum':f'{checksum:04X}',
  'show':{'totalSeconds':180,'playMode':'automatic after original menu idle',
@@ -1741,6 +1745,8 @@ report={
                  'Historical public v0.5.0 unchanged; future builds may autoload this verified original cartridge',
                  '68000 drives YM2612 while Z80 stays halted in this cartridge']}
 if PLAYBACK_PREVIEW:
+    report['betaVersion']=PLAYBACK_BETA_VERSION
+    report['romFile']=rom_name
     report['show']['playMode']='FM starts at boot; visuals start after menu idle'
     report['music']['psgVblankDecay']=False
     report['music']['percussion']=[]
