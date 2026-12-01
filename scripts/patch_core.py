@@ -115,6 +115,15 @@ def patch_m68k_cpu(source: str) -> str:
          '  if (work_ram_logic_applies(WORK_RAM_FAULT_APPLY_WRITE) && work_ram_logic_address(address + 2)) work_ram_logic_write16(address + 2, (uint16)value);\n  else if (temp->write16) (*temp->write16)(ADDRESS_68K(address+2),value&0xffff);\n  else *(uint16 *)(temp->base + ((address + 2) & 0xffff)) = value;'),
     ]
     for before, after in edits:
+        word_access = 'work_ram_logic_read16(' in after or 'work_ram_logic_write16(' in after
+        if word_access:
+            address = 'address + 2' if 'work_ram_logic_write16(address + 2,' in after else 'address'
+            previous = after
+            after = re.sub(r'work_ram_logic_applies\((WORK_RAM_FAULT_APPLY_(?:READ|WRITE))\)',
+                           lambda match: f'work_ram_logic_word_applies({match[1]}, ({address}))',
+                           after, count=1)
+            if source.count(previous) == 1 and after not in source:
+                source = source.replace(previous, after, 1)
         source = replace_pinned(source, before, after, '68k CPU access')
     return source
 
