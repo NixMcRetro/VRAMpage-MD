@@ -33,7 +33,7 @@ class CartridgeManifestTests(unittest.TestCase):
                 target.parent.mkdir(parents=True,exist_ok=True)
                 target.write_bytes(b'\0asmfixture' if relative.endswith('.wasm') else b'static fixture')
 
-    def test_both_outputs_reproduce_published_identities_and_region_headers(self):
+    def test_all_outputs_reproduce_manifest_identities_and_region_headers(self):
         for entry in self.manifest['cartridges']:
             with self.subTest(cartridge=entry['id']):
                 data = (ROOT / 'site' / entry['path']).read_bytes()
@@ -174,7 +174,7 @@ class CartridgeManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.fixture(root)
-            entry = self.manifest['cartridges'][1]
+            entry = next(entry for entry in self.manifest['cartridges'] if entry['id'] == 'colour-test')
             source = root / entry['source']
             source.write_text("from pathlib import Path\nPath(__file__).with_name('VRAMpage-MD-Colour-Test.bin').write_bytes(b'wrong')\n")
             before = {path: (root / path).read_bytes() for path in approved_assets(self.manifest)}

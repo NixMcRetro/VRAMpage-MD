@@ -24,6 +24,27 @@
       "regions": ["J", "U", "E"]
     },
     {
+      "id": "demo-playback",
+      "version": "0.3.9a",
+      "displayName": "VRAMpage MD Demo Cart v0.3.9a",
+      "approved": true,
+      "path": "demo/VRAMpage-MD-Demo-Cart-v0.3.9a.bin",
+      "source": "demo-cart/show-lab/build_playback.py",
+      "build": {
+        "method": "python3",
+        "output": "demo-cart/show-lab/build/playback-preview/VRAMpage-MD-Demo-Cart-v0.3.9a.bin"
+      },
+      "size": 173152,
+      "sha256": "ac9b8cb098b6cdb9f6b62c9d00d18e15dc3dbc0d4141f6e31164fbd93ca06992",
+      "license": {
+        "type": "project-original",
+        "attribution": "VRAMpage MD project; original program and user-approved portrait and logo assets",
+        "redistribution": "Authorized by the project owner for VRAMpage MD built-in cartridges and future bundles",
+        "notice": "demo-cart/CARTRIDGE-NOTICES.md"
+      },
+      "regions": ["J", "U", "E"]
+    },
+    {
       "id": "colour-test",
       "version": "1",
       "displayName": "VRAMpage MD Colour Test",

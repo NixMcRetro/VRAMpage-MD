@@ -58,7 +58,8 @@ class ReleaseAssetTests(unittest.TestCase):
     def test_every_manifest_asset_is_present_and_exact(self):
         manifest = verify_site(ROOT)
         self.assertEqual(manifest['defaultCartridge'], 'demo')
-        self.assertEqual({entry['id'] for entry in manifest['cartridges']}, {'demo', 'colour-test'})
+        self.assertEqual({entry['id'] for entry in manifest['cartridges']},
+                         {'demo', 'demo-playback', 'colour-test'})
         app = (SITE / 'app.js').read_text()
         self.assertIn('./cartridges.json', app)
 
