@@ -3261,6 +3261,36 @@
     });
   }
 
+  let vramActivityCore = null;
+  let vramActivityNext = 0;
+
+  function updateVramAddressActivity(time) {
+    const control = $('vramAddressActivity');
+    const supported = started && vramModelId === 2 &&
+      typeof emulator?._set_vram_address_activity === 'function' &&
+      typeof emulator?._take_vram_address_activity === 'function' &&
+      Boolean(emulator._get_vram_supported_model_mask?.() & 4);
+    if (control.disabled === supported) {
+      control.disabled = !supported;
+      control.parentElement.title = supported ? '' : 'VRAM activity needs the Transaction model in VDP Mode 5.';
+    }
+    const show = supported && control.checked;
+    const help = $('vramAddressActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !vramActivityCore) return;
+    if (core !== vramActivityCore) {
+      vramActivityCore?._set_vram_address_activity(0);
+      vramActivityCore = core;
+      core?._set_vram_address_activity(1);
+      vramActivityNext = time;
+    }
+    if (time < vramActivityNext) return;
+    vramActivityNext = time + 120;
+    const sample = core?._take_vram_address_activity() ?? 0;
+    paintLineActivity(pinButtons, sample & 0x100 ? 0xff : 0, sample & 0xff);
+  }
+
   let audioActivityCore = null;
   let audioActivityNext = 0;
 
@@ -3330,6 +3360,7 @@
     requestAnimationFrame(animationFrame);
     updateAudioInputActivity(time);
     updateWorkRamActivity(time);
+    updateVramAddressActivity(time);
     if (!started || paused || document.hidden) {
       lastFrame = time;
       return;
@@ -3646,6 +3677,7 @@
       if (document.hidden) {
         updateAudioInputActivity(performance.now());
         updateWorkRamActivity(performance.now());
+        updateVramAddressActivity(performance.now());
         releaseFocusInputs();
       }
     });

@@ -17,5 +17,9 @@ void vram_tx_diagnostic_complete_write(uint16_t physical_address,
                                        uint8_t old_value,
                                        uint8_t new_value);
 extern int vram_tx_diagnostic_render_active;
+#ifdef VRAM_TX_RUNTIME
+extern int vram_tx_activity_enabled;
+void vram_tx_observe_access(uint32_t logical_address, unsigned byte_count);
+#endif
 
 #endif
