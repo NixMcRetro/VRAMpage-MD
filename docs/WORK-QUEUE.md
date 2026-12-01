@@ -1,6 +1,6 @@
 # Development work queue
 
-Updated 1 December 2026 (Sydney). This is the current queue. **Update these sections
+Updated 2 December 2026 (Sydney). This is the current queue. **Update these sections
 in place; do not prepend historical checkpoint logs.** Exact commits, CI,
 downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).
 The root [development instructions](../AGENTS.md) remain authoritative.
@@ -21,7 +21,6 @@ RAM research and soak evidence when the relevant source is unchanged.
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
-| Browser CI maintenance | Integrate the [Playwright 1.65.2 update](https://github.com/NixMcRetro/VRAMpage-MD/pull/120) after the [cache update](https://github.com/NixMcRetro/VRAMpage-MD/pull/122) | Verify the dependency and runner or browser compatibility, all seven protected checks and CodeQL on each current integration candidate, then verify main after each merge |
 | Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
 
 [PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) integrated the full
@@ -32,6 +31,38 @@ their own evidence. The [development status](DEVELOPMENT-STATUS.md) records the
 published artifacts and verification.
 [Issue #73](https://github.com/NixMcRetro/VRAMpage-MD/issues/73) remains optional;
 the accepted PAL reference and implemented controls do not establish that NTSC map.
+
+## Pull request tracking
+
+| Review item | Pull requests and current status |
+| --- | --- |
+| Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. A new listening comparison is pending. |
+| ROM controls and sound modes | [#125][pr125] covers FM at boot, D-pad scene skipping, isolated PSG Sound, FM Music Loop, and the preview guide. |
+| FM and PSG input activity | [#124][pr124] covers measurement, dot and legend layout, expected PSG behaviour for the two ROM builds, and the User Guide. |
+| Work RAM activity proposal | Review after the audio indicators. Show address transitions or data-lane activity, respecting the selected read/write direction. Preserve fault markers. The optional physical NTSC VA6 question remains in [#73][issue73]. |
+| VRAM activity proposal | Review after the audio indicators. Observe logical-byte activity in Transaction mode. Present Frame mode as unavailable for pin activity. |
+| Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
+| Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. The last hosted rollout was [McRetro.net #12][web12]. The proposed v0.5.2 rollout is waiting for separate approval before a site pull request. |
+
+The possible browser audio/visual delay raised while discussing the demo remains
+unconfirmed. A reproducible scene and measured offset would establish whether
+there is a timing issue to investigate.
+
+[pr101]: https://github.com/NixMcRetro/VRAMpage-MD/pull/101
+[pr103]: https://github.com/NixMcRetro/VRAMpage-MD/pull/103
+[pr104]: https://github.com/NixMcRetro/VRAMpage-MD/pull/104
+[pr105]: https://github.com/NixMcRetro/VRAMpage-MD/pull/105
+[pr106]: https://github.com/NixMcRetro/VRAMpage-MD/pull/106
+[pr117]: https://github.com/NixMcRetro/VRAMpage-MD/pull/117
+[pr118]: https://github.com/NixMcRetro/VRAMpage-MD/pull/118
+[pr119]: https://github.com/NixMcRetro/VRAMpage-MD/pull/119
+[pr120]: https://github.com/NixMcRetro/VRAMpage-MD/pull/120
+[pr122]: https://github.com/NixMcRetro/VRAMpage-MD/pull/122
+[pr123]: https://github.com/NixMcRetro/VRAMpage-MD/pull/123
+[pr124]: https://github.com/NixMcRetro/VRAMpage-MD/pull/124
+[pr125]: https://github.com/NixMcRetro/VRAMpage-MD/pull/125
+[issue73]: https://github.com/NixMcRetro/VRAMpage-MD/issues/73
+[web12]: https://github.com/NixMcRetro/mcretro.net/pull/12
 
 ## Continue a bounded task
 
