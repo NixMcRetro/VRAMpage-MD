@@ -1,7 +1,8 @@
 **v0.5.2**: the approved full Demo Cart v0.3.8, FM output-model selection and
 browser input/audio recovery fixes. See [release notes](RELEASE-NOTES-v0.5.2.md).
-Publication is approved after the release gates; website deployment remains
-separate. The v0.5.1 [lightweight layout](LIGHTWEIGHT-DEPLOYMENT-v0.5.1.md) and
+The [release is published](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.2).
+McRetro.net serves v0.5.1. See the [work queue](WORK-QUEUE.md) for current drafts.
+The v0.5.1 [lightweight layout](LIGHTWEIGHT-DEPLOYMENT-v0.5.1.md) and
 [licence audit](LICENCE-AUDIT-v0.5.1.md) remain historical reference records.
 
 # VRAMpage MD documentation
