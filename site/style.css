@@ -468,3 +468,22 @@ footer { padding-top:9px; font-size:10px; }
   .screen-section > .instructions { padding-block:3px; }
   .instructions p { font-size:10px; line-height:1.2; }
 }
+
+/* Activity dots sit beside the leg labels, independently of the fault wires. */
+.data-chip .chip-signal { position: relative; }
+.data-chip .input-write .chip-signal::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  inset-block-start: 0;
+  inset-inline-end: -7px;
+  background: #35c2c9;
+  opacity: .55;
+}
+.data-chip .input-changed .chip-signal::after {
+  background: #d2fbff;
+  opacity: 1;
+  box-shadow: 0 0 4px #35c2c9;
+}
