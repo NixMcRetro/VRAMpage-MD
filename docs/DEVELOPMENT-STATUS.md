@@ -1,11 +1,17 @@
 # Development status
 
-Updated 1 December 2026 (Sydney). **Update these current sections in place; do not
+Updated 2 December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
+
+[PR #123](https://github.com/NixMcRetro/VRAMpage-MD/pull/123) updated Playwright
+to 1.65.2 at main commit `b1690e48bac3b389c0342ebe4c158180a209dd28`. All seven
+[main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46642843883)
+and four [CodeQL analyses](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46642843290)
+passed.
 
 [PR #122](https://github.com/NixMcRetro/VRAMpage-MD/pull/122) pinned the cache
 actions to v6.1.0 at main commit `d46debcc9788fda4177e967c613aa196565683b5`.
