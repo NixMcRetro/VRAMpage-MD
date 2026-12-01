@@ -9,7 +9,8 @@ records verification, published checksums and publication. McRetro.net serves v0
 Start each new base version with suffix `a` and advance through `b`, `c`
 and subsequent lowercase letters. For example, Demo Cart betas can progress
 through `v0.3.9a`, `v0.3.9b` and `v0.3.9c`. Include the letter in the firmware
-title, ROM filename and build report. Build betas to their own paths for local loading.
+title, ROM filename and build report. The suffix alone marks the beta in both
+the ROM title and website footer. Build betas to their own paths for local loading.
 
 Website betas use the application's independent version series, for example
 `v0.5.3a`. Display the full beta identifier in the footer and keep the canonical
