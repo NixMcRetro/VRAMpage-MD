@@ -13,10 +13,9 @@ title, ROM filename and build report. Build betas to their own paths for local l
 
 Website betas use the application's independent version series, for example
 `v0.5.3a`. Display the full beta identifier in the footer and keep the canonical
-application version and source commit in build metadata. Publishing or deploying
-Build a [labelled static preview](https://github.com/NixMcRetro/VRAMpage-MD/pull/127)
+application version and source commit in build metadata. Build a [labelled static preview](https://github.com/NixMcRetro/VRAMpage-MD/pull/127)
 with `python3 scripts/package-website.py --output DIR --beta-version 0.5.3a`.
-a specifically identified beta requires separate approval.
+Publishing or deploying a specifically identified beta requires separate approval.
 
 VRAMpage MD is experimental, **not version 2.x**. Use semantic-looking
 `MAJOR.MINOR.PATCH` identifiers with leading `0` until a deliberately
