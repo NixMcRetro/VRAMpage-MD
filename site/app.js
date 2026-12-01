@@ -3264,8 +3264,12 @@
       typeof emulator?._set_psg_input_activity === 'function' &&
       typeof emulator?._take_fm_input_activity === 'function' &&
       typeof emulator?._take_psg_input_activity === 'function';
-    control.disabled = !supported;
-    const core = supported && control.checked && !paused && !document.hidden ? emulator : null;
+    if (control.disabled === supported) control.disabled = !supported;
+    const show = supported && control.checked;
+    const help = $('audioInputActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !audioActivityCore) return;
     if (core !== audioActivityCore) {
       audioActivityCore?._set_fm_input_activity(0);
       audioActivityCore?._set_psg_input_activity(0);
@@ -3274,7 +3278,6 @@
       core?._set_psg_input_activity(1);
       audioActivityNext = time;
     }
-    $('audioInputActivityHelp').hidden = !supported || !control.checked;
     if (time < audioActivityNext) return;
     audioActivityNext = time + 120;
     const fm = core?._take_fm_input_activity() ?? 0;
@@ -3603,7 +3606,10 @@
     window.addEventListener('focus',()=>{if(focusReleased){lastFrame=0;focusReleased=false;}});
     document.addEventListener('visibilitychange',()=>{
       lastFrame=0;clearAudioQueue();
-      if (document.hidden) releaseFocusInputs();
+      if (document.hidden) {
+        updateAudioInputActivity(performance.now());
+        releaseFocusInputs();
+      }
     });
   }
 
