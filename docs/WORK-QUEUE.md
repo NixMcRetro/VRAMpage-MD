@@ -37,11 +37,11 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | Review item | Pull requests and current status |
 | --- | --- |
 | Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. The new listening comparison is tracked by [#130][pr130]. |
-| ROM controls and sound modes | [#125][pr125] covers FM at boot, D-pad scene skipping, isolated PSG Sound, FM Music Loop, and the preview guide. |
-| FM and PSG input activity | [#124][pr124] covers measurement, dot and legend layout, expected PSG behaviour for the two ROM builds, and the User Guide. |
-| Work RAM activity proposal | [#129][pr129]. Review after the audio indicators. Show address transitions or data-lane activity, respecting the selected read/write direction. Preserve fault markers. The optional physical NTSC VA6 question remains in [#73][issue73]. |
-| VRAM activity proposal | [#128][pr128]. Review after the audio indicators. Observe logical-byte activity in Transaction mode. Present Frame mode as unavailable for pin activity. |
-| Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] adds the lettered website footer option. |
+| ROM controls and sound modes | [#125][pr125] merged. The opt-in v0.3.9a preview starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
+| FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
+| Work RAM activity | [#129][pr129] merged. The monitor shows address transitions or data-lane activity in the selected read/write direction. The optional physical NTSC VA6 question remains in [#73][issue73]. |
+| VRAM activity | [#128][pr128] merged. The monitor shows logical-byte address activity in Transaction mode. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
+| Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
 | Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. The last hosted rollout was [McRetro.net #12][web12]. The proposed v0.5.2 rollout is waiting for separate approval before a site pull request. |
 
