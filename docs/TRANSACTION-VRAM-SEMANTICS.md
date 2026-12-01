@@ -1,11 +1,10 @@
 # Transaction-level VRAM semantics
 
-**Status:** reviewed implementation contract. Originally written as documentation
+**Status:** The runtime profile implements the logical-byte transaction model
+described here. Frame projection remains available. This contract originated
 at base `97964a06adaf2668acbe975998d30b53dd121ddc` for application v0.2.7.
-Current version follows root `VERSION`. Native/diagnostic integration and
-[optional core API groundwork](VRAM-PUBLIC-MODEL-API.md) implement stages of this
-contract; public application and v0.3.0 milestone acceptance remain future work.
-It refines [the architecture and test plan](TRANSACTION-VRAM-PLAN.md).
+See the [architecture and test plan](TRANSACTION-VRAM-PLAN.md) and
+[public API notes](VRAM-PUBLIC-MODEL-API.md).
 
 Source evidence is the pinned `h1romas4/wasm-genplus` revision
 [`6090aff9e9b2f578cd28882bd4571d2e35b1d674`](https://github.com/h1romas4/wasm-genplus/tree/6090aff9e9b2f578cd28882bd4571d2e35b1d674).
