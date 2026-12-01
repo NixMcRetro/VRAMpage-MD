@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent / 'fx-lab'
 BASE_KIT = ROOT.parent / 'VRAMpage-MD-Demo-Cart-v0.1-Source-Kit.zip'
 APPROVED_KIT_SHA256 = 'fb073ee201ce73072c83a569742a644c2f8c7816e102ffd55ce723154bd67403'
 assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256, 'Base ROM source kit changed'
-# Isolated owner-review ROM only. Normal 180-second cartridge is untouched.
+# Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_PREVIEW=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')=='1'
 PLAYBACK_BETA_VERSION='0.3.9a'
@@ -1750,6 +1750,6 @@ if PLAYBACK_PREVIEW:
     report['show']['playMode']='FM starts at boot; visuals start after menu idle'
     report['music']['psgVblankDecay']=False
     report['music']['percussion']=[]
-    report['restrictions'][0]='Experimental playback preview; outside the approved cartridge manifest'
+    report['restrictions'][0]='Lettered playback build; distribution identity is recorded in site/cartridges.json'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))

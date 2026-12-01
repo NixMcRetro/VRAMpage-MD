@@ -59,11 +59,11 @@ to hear it. The visual show still starts after the menu idles.
 - **Start** returns to the menu during playback. Chroma Reactor also retains
   its A, B and C controls.
 
-Build the preview locally and open it with **Choose Cartridge → Load Your
-Own ROM**. The approved v0.3.8 cartridge has a separate build output.
+Choose **VRAMpage MD Demo Cart v0.3.9a** in the development browser or the
+v0.5.3a bundle. The playback build is also available for local ROM loading.
 
 ```sh
-VRAMPAGE_PLAYBACK_PREVIEW=1 python3 demo-cart/show-lab/build_show.py
+python3 demo-cart/show-lab/build_playback.py
 node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js
 ```
 
@@ -82,3 +82,17 @@ Historical v0.3.5 tests remain intact. Browser, package and corresponding-source
 checks are separate required gates; no test is replaced by a soundtrack claim.
 Technical output does not establish physical console performance or subjective
 music quality. Website deployment requires separate approval.
+
+## Next soundtrack listening review
+
+The owner reported that the intended ska-punk style did not come through.
+Use three separately named references for review: the approved v0.3.8
+FM/PSG soundtrack, the FM-only playback beta from [#125](https://github.com/NixMcRetro/VRAMpage-MD/pull/125),
+and the short [Music Lab audition](MUSIC_LAB_20SEC.md) from #106.
+
+Capture the same-duration excerpts from Genesis Plus GX at equal playback
+loudness. Record which arrangement, lead articulation, bass and rhythm
+choices are audible and which need revision. Use that feedback to choose
+one short passage for the next composition pass. Test the selected passage
+in NTSC and PAL, then seek listening approval before extending it into the
+full show.
