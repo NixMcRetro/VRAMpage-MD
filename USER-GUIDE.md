@@ -94,6 +94,11 @@ writes. FM includes register selection and value writes. The monitor reads
 incoming bytes before faults are applied, so a bridged or forced-low pin can
 still show activity. Sustained sound can continue between writes.
 
+The bundled v0.3.8 show uses PSG percussion alongside FM, so both panels can
+light together. The [playback preview ROM](https://github.com/NixMcRetro/VRAMpage-MD/pull/125)
+uses FM alone outside **05 PSG SOUND**. A brief PSG flash can occur when the
+preview sends mute commands at startup or when entering the PSG demo.
+
 The monitor starts off and clears when paused. It requires the runtime core
 with activity support. [Activity preview and build](https://github.com/NixMcRetro/VRAMpage-MD/pull/124)
 
