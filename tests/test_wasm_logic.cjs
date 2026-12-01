@@ -81,6 +81,16 @@ async function create(words, config, init, dataMaskConfig, inhibitMask) {
   assert.equal(c._get_logic_write_trace_state(),0,'trace is disabled by default');tests++;
   assert.equal(c._get_logic_cpu_flags(),1);tests++;
 
+  c=await create([
+    ...wordWrite(0xff1000,0x4008),...byteWrite(0xe01002,0),...byteWrite(0xff1003,0),
+    ...wordWrite(0xff1004,0x0080),...stop
+  ],null,core=>assert.equal(core._set_work_ram_activity(2),0));
+  assert.equal(c._take_work_ram_address_activity(),0x8003,'modelled A1/A2 transitions across byte and word transfers');
+  assert.equal(c._take_work_ram_data_activity()>>>0,0xffff4088,'upper/lower lane transitions include driven zeroes');
+  assert.equal(c._take_work_ram_data_activity(),0,'taking a sample clears its window');
+  assert.equal(getWord(c,0x1000),0x4008);assert.equal(getWord(c,0x1002),0);assert.equal(getWord(c,0x1004),0x0080);
+  assert.equal(c._get_logic_reads(),0);assert.equal(c._get_logic_writes(),0);tests++;
+
   // Real CPU stores retain prior bytes on selected lanes; reads stay ordinary.
   c=await create([
     ...wordWrite(0xff1000,0x1122),...wordWrite(0xff1002,0x1122),
@@ -115,7 +125,10 @@ async function create(words, config, init, dataMaskConfig, inhibitMask) {
   c.HEAPU8.set(z80rom,c._get_rom_buffer_ref(z80rom.length));c._start();
   putWord(c,0x1000,0xaabb);putWord(c,0x1002,0xccdd);
   assert.equal(c._set_logic_write_inhibit(0),0);
+  assert.equal(c._set_work_ram_activity(2),0);
   c._wasm_input_update();c._tick();c._sound();
+  assert.equal(c._take_work_ram_address_activity(),0x8000,'banked Z80 stores use the same SRAM word address');
+  assert.equal(c._take_work_ram_data_activity()>>>0,0xffff0000,'banked Z80 stores reach both lanes');
   assert.equal(getWord(c,0x1000),0x5566,'baseline banked Z80 stores both selected bytes');
   assert.equal(c.HEAPU8[c._get_z80_ram_ref()+0x1234],0x77,'Z80 local RAM receives its independent marker');
   tests++;
@@ -208,7 +221,9 @@ async function create(words, config, init, dataMaskConfig, inhibitMask) {
       ...wordWrite(0xc00004,0x9688),...wordWrite(0xc00004,0x977f),
       ...longWrite(0xc00004,0x40000080),...longWrite(0xc00004,0),
       0x3039,0x00c0,0x0000,0x33c0,0x00ff,0x1010,...stop
-    ],fault);
+    ],fault,core=>assert.equal(core._set_work_ram_activity(1),0));
+    assert.equal(c._take_work_ram_address_activity(),0x8000,'read filter observes only the DMA source');
+    assert.equal(c._take_work_ram_data_activity()>>>0,0xffff0000,'DMA reads drive both lanes');
     assert.equal(getWord(c,0x1010),fault?0:2,'VDP DMA transfer');
     assert.equal(getWord(c,0x1000),2);
     if(fault)assert.ok(c._get_logic_reads()>0);tests++;
