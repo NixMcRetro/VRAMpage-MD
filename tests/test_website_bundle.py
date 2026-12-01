@@ -44,7 +44,7 @@ def _fixture(tmp_path, *, licence=True, symlink=False, missing_source=False, mis
     for name in TOOLCHAIN_NOTICES:
         if name != "licences/EMSCRIPTEN-LICENSE.txt" and not (missing_toolchain and "LLVM" in name):
             _put(root, name, "Retained toolchain notice.\n")
-    _put(root, "site/index.html", "<!doctype html><body><footer>VRAMpage</footer></body>\n")
+    _put(root, "site/index.html", "<!doctype html><body><footer><span id=\"releaseFooter\">VRAMpage</span></footer></body>\n")
     _put(root, "site/core/genplus.js", b"// wasm glue fixture\n")
     _put(root, "site/core/genplus.wasm", b"\0asm\x01\0\0\0")
     cart = bytearray(512)
@@ -182,6 +182,24 @@ class WebsiteBundleTests(unittest.TestCase):
         assert "runtime/core/genplus.wasm" in names
         assert "project/licences/EMSCRIPTEN-LICENSE.txt" in names
 
+
+  def test_beta_footer_matches_corresponding_source(self):
+    root = _fixture(self.tmp_path)
+    dest = self.tmp_path / "beta"
+    build(root, dest, beta_version="0.5.3b")
+    verify_website(dest, root)
+    index = (dest / "index.html").read_bytes()
+    self.assertIn(b"v0.5.3b</span>", index)
+    source_page = (dest / "source-and-licences.html").read_text()
+    self.assertIn("v0.5.3b", source_page)
+    self.assertNotIn("GitHub Release Source Mirror", source_page)
+    info = json.loads((dest / "build-info.json").read_text())
+    self.assertEqual(info["beta_version"], "0.5.3b")
+    self.assertEqual(info["application_version"], "0.5.1")
+    with zipfile.ZipFile(dest / info["source_archive"]["path"]) as archive:
+        self.assertEqual(archive.read("project/site/index.html"), index)
+    with self.assertRaisesRegex(BundleError, "Beta version"):
+        build(root, self.tmp_path / "invalid", beta_version="0.5.3")
 
   def test_failed_validation_leaves_nonempty_destination_untouched(self):
     tmp_path = self.tmp_path
