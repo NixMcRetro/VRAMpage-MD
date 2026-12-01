@@ -116,7 +116,12 @@
               <div class="ram-chip-body"><strong>SRAM</strong><span>64 KiB</span><small>A1–A15</small></div>
             </div>
             <button id="chipRestoreBtn" type="button" disabled>Reconnect All A Lines</button>
+            <label class="ram-activity-toggle"><input id="workRamActivity" type="checkbox" aria-label="Show Work RAM Activity" aria-describedby="workRamActivityHelp" disabled> Activity</label>
             <p id="ramChipState" class="chip-state" aria-live="polite">Address lines are connected.</p>
+            <div id="workRamActivityHelp" class="line-activity-legend" hidden>
+              <span><i aria-hidden="true"></i> Recent Access</span>
+              <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
+            </div>
           </section>
           <section class="chip-card" data-keyboard-chip="FM" aria-label="FM chip">
             <h2>FM <small>YM2612 Register Data</small></h2>
@@ -136,9 +141,9 @@
           </section>
         </div>
         <div class="logic-actions chip-workbench-actions">
-          <div class="audio-activity-controls">
+          <div class="line-activity-controls">
             <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" disabled> Show Audio Input Activity</label>
-            <div id="audioInputActivityHelp" class="audio-activity-legend" hidden>
+            <div id="audioInputActivityHelp" class="line-activity-legend" hidden>
               <span><i aria-hidden="true"></i> Recent Write</span>
               <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
             </div>
