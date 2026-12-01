@@ -23,6 +23,16 @@ static int vram_tx_core_effective(void) {
   return vram_tx_diagnostic_effective();
 }
 
+static inline int vram_tx_core_effective_at(uint32_t logical_address, unsigned byte_count) {
+#ifdef VRAM_TX_RUNTIME
+  if (vram_tx_activity_enabled) vram_tx_observe_access(logical_address, byte_count);
+#else
+  (void)logical_address;
+  (void)byte_count;
+#endif
+  return vram_tx_core_effective();
+}
+
 static uint16_t vram_tx_core_read_address(uint32_t logical_address) {
   return vram_tx_diagnostic_resolve_read(logical_address);
 }

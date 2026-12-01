@@ -323,14 +323,15 @@ then proceed through DMA, renderer/cache, actual WASM, browser and performance
 gates in `TRANSACTION-VRAM-PLAN.md`. A passing native helper establishes this
 defined digital model only; it does not establish physical pin or fetch timing.
 
-## Proposed VRAM activity monitor
+## VRAM activity monitor
 
-Review this after the [FM and PSG indicators](https://github.com/NixMcRetro/VRAMpage-MD/pull/124).
-The Transaction model's logical-byte observation sites can report changes in
-the displayed AD0–AD7 bits. The Frame model should show that per-line activity
-is unavailable.
+Select **Transaction** and enable **Show VRAM Activity**. A dot indicates a
+recent CPU or DMA VRAM access. A brighter dot marks a change between successive
+logical byte addresses, combined across the model's row and column phases.
+The monitor samples addresses before fault mapping. It observes 68000 and Z80
+VDP data-port accesses and VDP DMA writes, copy reads/writes and fill writes.
+It does not sample renderer reads or physical VDP pin timing.
 
-Document which access paths are observed and whether a sampled address is
-before or after fault mapping. Keep the display independent of fault
-selection. Verify known logical address changes, model switches and monitoring
-disabled. Measure overhead on a busy scene before enabling the feature.
+The control is available in supported Mega Drive Mode 5. The display clears on
+pause, when leaving Transaction mode and when the monitor is disabled. The
+existing fault indicators and transaction counters retain their meaning.

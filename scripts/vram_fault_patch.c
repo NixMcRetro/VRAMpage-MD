@@ -26,6 +26,43 @@ static int vram_public_model_id = 1;
 int vram_tx_diagnostic_render_active;
 #endif
 
+#ifdef VRAM_TX_RUNTIME
+int vram_tx_activity_enabled;
+static int vram_tx_activity_previous = -1;
+static unsigned vram_tx_activity_sample;
+
+static void vram_tx_clear_activity(void) {
+    vram_tx_activity_previous = -1;
+    vram_tx_activity_sample = 0;
+}
+
+void EMSCRIPTEN_KEEPALIVE set_vram_address_activity(int enabled) {
+    vram_tx_activity_enabled = enabled != 0;
+    vram_tx_clear_activity();
+}
+
+unsigned EMSCRIPTEN_KEEPALIVE take_vram_address_activity(void) {
+    const unsigned sample = vram_tx_activity_sample;
+    vram_tx_activity_sample = 0;
+    return sample;
+}
+
+void vram_tx_observe_access(uint32_t logical_address, unsigned byte_count) {
+    if (!vram_tx_diagnostic_is_selected || !vram_tx_diagnostic_state.supported_mode) return;
+    for (unsigned lane = 0; lane < byte_count; ++lane) {
+        const unsigned address = (logical_address + lane) & 0xffffu;
+        vram_tx_activity_sample |= 0x100u;
+        if (vram_tx_activity_previous >= 0) {
+            const unsigned changed = address ^ (unsigned)vram_tx_activity_previous;
+            // Union the two modelled address phases onto AD0–AD7.
+            vram_tx_activity_sample |= ((changed >> 2) & 0xffu) |
+                (changed & 3u) | ((changed >> 8) & 0xfcu);
+        }
+        vram_tx_activity_previous = (int)address;
+    }
+}
+#endif
+
 extern uint8 vram[0x10000];
 extern uint8 bg_name_dirty[0x800];
 extern uint16 bg_name_list[0x800];
@@ -135,6 +172,9 @@ int vram_tx_diagnostic_effective(void) {
 }
 
 void vram_tx_diagnostic_reset(void) {
+#ifdef VRAM_TX_RUNTIME
+    vram_tx_clear_activity();
+#endif
     if (!vram_tx_diagnostic_initialized) {
         vram_tx_init(&vram_tx_diagnostic_state);
         vram_tx_diagnostic_initialized = 1;
@@ -152,6 +192,9 @@ void vram_tx_diagnostic_reset(void) {
 }
 
 void vram_tx_diagnostic_legacy_override(void) {
+#ifdef VRAM_TX_RUNTIME
+    vram_tx_clear_activity();
+#endif
     vram_public_model_id = 1;
     vram_tx_clear_last_frame_counters();
     if (!vram_tx_diagnostic_initialized || !vram_tx_diagnostic_is_selected) return;
@@ -196,8 +239,12 @@ void vram_tx_diagnostic_mode_changed(int mode5_supported) {
     int was_supported = vram_tx_diagnostic_state.supported_mode;
     (void)vram_tx_set_supported_mode(&vram_tx_diagnostic_state,
                                      mode5_supported);
-    if (was_supported != (mode5_supported != 0))
+    if (was_supported != (mode5_supported != 0)) {
         vram_tx_clear_last_frame_counters();
+#ifdef VRAM_TX_RUNTIME
+        vram_tx_clear_activity();
+#endif
+    }
     vram_tx_update_render_fast_flag();
     vram_tx_apply_cache_invalidation();
 }
@@ -297,6 +344,9 @@ int EMSCRIPTEN_KEEPALIVE set_vram_fault_model_c(double model_value,
         vram_tx_diagnostic_initialized = 1;
         vram_tx_diagnostic_is_selected = 0;
         vram_public_model_id = 0;
+#ifdef VRAM_TX_RUNTIME
+        vram_tx_clear_activity();
+#endif
         vram_tx_reset_frame_counters(&vram_tx_diagnostic_state);
         vram_tx_clear_last_frame_counters();
         bend_a = bend_b = -1; bend_address_mask = 0; bend_restore_cache = 1;

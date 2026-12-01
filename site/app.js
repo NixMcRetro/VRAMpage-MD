@@ -3254,6 +3254,39 @@
     refreshZ80RamControls();
   }
 
+  let vramActivityCore = null;
+  let vramActivityNext = 0;
+
+  function updateVramAddressActivity(time) {
+    const control = $('vramAddressActivity');
+    const supported = started && vramModelId === 2 &&
+      typeof emulator?._set_vram_address_activity === 'function' &&
+      typeof emulator?._take_vram_address_activity === 'function' &&
+      Boolean(emulator._get_vram_supported_model_mask?.() & 4);
+    if (control.disabled === supported) {
+      control.disabled = !supported;
+      control.parentElement.title = supported ? '' : 'VRAM activity needs the Transaction model in VDP Mode 5.';
+    }
+    const show = supported && control.checked;
+    const help = $('vramAddressActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !vramActivityCore) return;
+    if (core !== vramActivityCore) {
+      vramActivityCore?._set_vram_address_activity(0);
+      vramActivityCore = core;
+      core?._set_vram_address_activity(1);
+      vramActivityNext = time;
+    }
+    if (time < vramActivityNext) return;
+    vramActivityNext = time + 120;
+    const sample = core?._take_vram_address_activity() ?? 0;
+    pinButtons.forEach((pin, bit) => {
+      pin.classList.toggle('input-write', Boolean(sample & 0x100));
+      pin.classList.toggle('input-changed', Boolean(sample & (1 << bit)));
+    });
+  }
+
   let audioActivityCore = null;
   let audioActivityNext = 0;
 
@@ -3293,6 +3326,7 @@
   function animationFrame(time) {
     requestAnimationFrame(animationFrame);
     updateAudioInputActivity(time);
+    updateVramAddressActivity(time);
     if (!started || paused || document.hidden) {
       lastFrame = time;
       return;
@@ -3608,6 +3642,7 @@
       lastFrame=0;clearAudioQueue();
       if (document.hidden) {
         updateAudioInputActivity(performance.now());
+        updateVramAddressActivity(performance.now());
         releaseFocusInputs();
       }
     });
