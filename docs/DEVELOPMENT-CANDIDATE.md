@@ -1,12 +1,11 @@
 # Development Candidate
 
-The owner approved the full Demo Cart v0.3.8 and publication of **v0.5.2** on
-30 October 2026. Require final source CI, complete-package and exact
-corresponding-source rebuild verification for the release commit. Use
-[development status](DEVELOPMENT-STATUS.md) and
-[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) for exact source, checks
-and Actions downloads; BUILD-INFO.json identifies the packaged commit. Earlier
-published assets remain unchanged. Website deployment requires separate approval.
+This page records the scope and gates for the published **v0.5.2** release.
+[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) records source
+integration and [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118)
+records verified publication. See [development status](DEVELOPMENT-STATUS.md)
+for the exact commit and checks, or the [work queue](WORK-QUEUE.md) for active
+drafts.
 
 ## Changes Since Public v0.5.1
 
