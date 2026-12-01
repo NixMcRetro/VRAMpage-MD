@@ -9,6 +9,11 @@
  * the same 64 KiB physical array, as in the upstream memory map. */
 int work_ram_logic_address(uint32_t address);
 int work_ram_logic_applies(work_ram_fault_access operation);
+#ifdef VRAM_TX_RUNTIME
+int work_ram_logic_word_applies(work_ram_fault_access operation, uint32_t address);
+#else
+#define work_ram_logic_word_applies(operation, address) work_ram_logic_applies(operation)
+#endif
 uint8_t work_ram_logic_read8(uint32_t address);
 uint16_t work_ram_logic_read16(uint32_t address);
 void work_ram_logic_write8(uint32_t address, uint8_t value);
@@ -67,6 +72,13 @@ uint32_t get_logic_data_mask_c(void);
  * even/upper-byte stores. The selected active-low write signal is held inactive. */
 int set_logic_write_inhibit_c(double mask);
 uint32_t get_logic_write_inhibit_c(void);
+/* Access: 0 disabled, 1 read, 2 write, 3 both. Each take clears its window.
+ * Address samples have a transfer flag (bit 15) and A1..A15 changes (bits 0..14).
+ * Data samples have a lane-use mask (upper 16 bits) and bit changes (lower 16).
+ * Successive windows retain only the last address and most recent byte per lane. */
+int set_work_ram_activity(int access);
+uint32_t take_work_ram_address_activity(void);
+uint32_t take_work_ram_data_activity(void);
 #endif
 uint32_t get_logic_reads(void);
 uint32_t get_logic_writes(void);

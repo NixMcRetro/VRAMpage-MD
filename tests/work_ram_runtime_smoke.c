@@ -21,8 +21,74 @@ static void put_native_word(uint32_t offset, uint16_t value)
     *(uint16_t *)(work_ram + offset) = value;
 }
 
+#ifdef VRAM_TX_RUNTIME
+static void check_activity(void)
+{
+    work_ram_logic_start();
+    assert(!work_ram_logic_applies(WORK_RAM_FAULT_APPLY_WRITE));
+    work_ram_logic_write8(0xff0020, 0);
+    assert(!take_work_ram_address_activity() && !take_work_ram_data_activity());
+
+    assert(set_work_ram_activity(WORK_RAM_FAULT_APPLY_WRITE) == WORK_RAM_FAULT_OK);
+    assert(work_ram_logic_applies(WORK_RAM_FAULT_APPLY_WRITE));
+    assert(!work_ram_logic_applies(WORK_RAM_FAULT_APPLY_READ));
+    work_ram_logic_read16(0xff0010);
+    assert(!take_work_ram_address_activity() && !take_work_ram_data_activity());
+
+    work_ram_logic_write8(0xff0020, 0);
+    assert(take_work_ram_address_activity() == 0x8000u);
+    assert(take_work_ram_data_activity() == 0xff000000u);
+    work_ram_logic_write8(0xe00021, 0); /* same word over a mirror, lower lane */
+    assert(take_work_ram_address_activity() == 0x8000u);
+    assert(take_work_ram_data_activity() == 0x00ff0000u);
+    work_ram_logic_write16(0xff0022, 0x8102u);
+    assert(take_work_ram_address_activity() == 0x8001u);
+    assert(take_work_ram_data_activity() == 0xffff8102u);
+    assert(!take_work_ram_address_activity() && !take_work_ram_data_activity());
+    assert(!get_logic_reads() && !get_logic_writes());
+
+    assert(set_work_ram_activity(WORK_RAM_FAULT_APPLY_READ) == WORK_RAM_FAULT_OK);
+    assert(set_work_ram_activity(4) == WORK_RAM_FAULT_INVALID_CONFIG);
+    assert(work_ram_logic_word_applies(WORK_RAM_FAULT_APPLY_READ, 0xff0040));
+    assert(!work_ram_logic_word_applies(WORK_RAM_FAULT_APPLY_READ, 0xff0041));
+    put_native_word(0x40, 0x0030);
+    put_native_word(0x42, 0x0031);
+    assert(set_logic_data_mask_c(1, WORK_RAM_FAULT_APPLY_READ) == WORK_RAM_FAULT_OK);
+    assert(work_ram_logic_word_applies(WORK_RAM_FAULT_APPLY_READ, 0xff0041));
+    assert(work_ram_logic_read16(0xff0040) == 0x0030);
+    assert(work_ram_logic_read16(0xff0042) == 0x0030);
+    assert(take_work_ram_address_activity() == 0x8001u);
+    assert(take_work_ram_data_activity() == 0xffff0001u); /* read before projection */
+    assert(get_logic_reads() == 1);
+
+    assert(set_work_ram_activity(WORK_RAM_FAULT_APPLY_BOTH) == WORK_RAM_FAULT_OK);
+    work_ram_logic_read8(0xff0041);
+    work_ram_logic_write8(0xff0043, 0x80);
+    assert(take_work_ram_address_activity() == 0x8001u);
+    assert(take_work_ram_data_activity() == 0x00ff00b0u);
+    work_ram_logic_read16(0xff0040);
+    assert(recover_logic_cpu(2) == WORK_RAM_FAULT_OK);
+    assert(!take_work_ram_address_activity() && !take_work_ram_data_activity());
+
+    work_ram_logic_write16(0xff0042, 0xaabb);
+    work_ram_logic_start();
+    assert(!take_work_ram_address_activity() && !take_work_ram_data_activity());
+    assert(work_ram_logic_applies(WORK_RAM_FAULT_APPLY_WRITE));
+    work_ram_logic_write16(0xff0040, 0xaabb);
+    assert(take_work_ram_address_activity() == 0x8000u);
+    assert(take_work_ram_data_activity() == 0xffff0000u);
+    assert(set_work_ram_activity(WORK_RAM_FAULT_APPLY_NONE) == WORK_RAM_FAULT_OK);
+    work_ram_logic_read16(0xff0040);
+    assert(!work_ram_logic_applies(WORK_RAM_FAULT_APPLY_READ));
+    assert(!take_work_ram_address_activity() && !take_work_ram_data_activity());
+}
+#endif
+
 int main(void)
 {
+#ifdef VRAM_TX_RUNTIME
+    check_activity();
+#endif
     memset(work_ram, 0, sizeof(work_ram));
     work_ram_logic_start();
     assert(get_logic_ram_ref() == (uintptr_t)work_ram);
