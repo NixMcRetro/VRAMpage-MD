@@ -1677,7 +1677,7 @@ def put(start,stop,text):
     rom[start:stop]=b.ljust(stop-start,b' ')
 put(0x100,0x110,'SEGA MEGA DRIVE')
 put(0x110,0x120,'(C) MCRETRO 2026')
-title=(f'VRAMPAGE MD DEMO CART V{PLAYBACK_BETA_VERSION} BETA' if PLAYBACK_PREVIEW
+title=(f'VRAMPAGE MD DEMO CART v{PLAYBACK_BETA_VERSION}' if PLAYBACK_PREVIEW
        else 'VRAMPAGE MD FX LAB V0.3.8 DEMOSCENE')
 put(0x120,0x150,title)
 put(0x150,0x180,title)
