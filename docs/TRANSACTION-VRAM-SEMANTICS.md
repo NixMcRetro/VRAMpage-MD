@@ -1,11 +1,10 @@
 # Transaction-level VRAM semantics
 
-**Status:** reviewed implementation contract. Originally written as documentation
+**Status:** The runtime profile implements the logical-byte transaction model
+described here. Frame projection remains available. This contract originated
 at base `97964a06adaf2668acbe975998d30b53dd121ddc` for application v0.2.7.
-Current version follows root `VERSION`. Native/diagnostic integration and
-[optional core API groundwork](VRAM-PUBLIC-MODEL-API.md) implement stages of this
-contract; public application and v0.3.0 milestone acceptance remain future work.
-It refines [the architecture and test plan](TRANSACTION-VRAM-PLAN.md).
+See the [architecture and test plan](TRANSACTION-VRAM-PLAN.md) and
+[public API notes](VRAM-PUBLIC-MODEL-API.md).
 
 Source evidence is the pinned `h1romas4/wasm-genplus` revision
 [`6090aff9e9b2f578cd28882bd4571d2e35b1d674`](https://github.com/h1romas4/wasm-genplus/tree/6090aff9e9b2f578cd28882bd4571d2e35b1d674).
@@ -322,3 +321,16 @@ Only after these pass should implementation patch exact pinned source anchors,
 then proceed through DMA, renderer/cache, actual WASM, browser and performance
 gates in `TRANSACTION-VRAM-PLAN.md`. A passing native helper establishes this
 defined digital model only; it does not establish physical pin or fetch timing.
+
+## VRAM activity monitor
+
+Select **Transaction** and enable **Show VRAM Activity**. A dot indicates a
+recent CPU or DMA VRAM access. A brighter dot marks a change between successive
+logical byte addresses, combined across the model's row and column phases.
+The monitor samples addresses before fault mapping. It observes 68000 and Z80
+VDP data-port accesses and VDP DMA writes, copy reads/writes and fill writes.
+It does not sample renderer reads or physical VDP pin timing.
+
+The control is available in supported Mega Drive Mode 5. The display clears on
+pause, when leaving Transaction mode and when the monitor is disabled. The
+existing fault indicators and transaction counters retain their meaning.

@@ -95,6 +95,13 @@
             </div>
             <p id="connectionLabel" class="chip-state" aria-live="polite">NONE — NORMAL ADDRESSING</p>
             <p id="vramModelStatus" class="chip-state" role="status" aria-live="polite">Frame projection is the default model.</p>
+            <div class="line-activity-controls">
+              <label title="VRAM activity needs the Transaction model in VDP Mode 5."><input id="vramAddressActivity" type="checkbox" aria-describedby="vramAddressActivityHelp" disabled> Show VRAM Activity</label>
+              <div id="vramAddressActivityHelp" class="line-activity-legend" hidden>
+                <span><i aria-hidden="true"></i> Recent Access</span>
+                <span><i class="activity-bright" aria-hidden="true"></i> Address Changed</span>
+              </div>
+            </div>
           </section>
           <section class="chip-card" data-keyboard-chip="WRAM" aria-label="SRAM (Work RAM) chip">
             <h2>SRAM (Work RAM)</h2>
