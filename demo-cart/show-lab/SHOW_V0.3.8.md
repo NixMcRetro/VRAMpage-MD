@@ -55,3 +55,17 @@ Historical v0.3.5 tests remain intact. Browser, package and corresponding-source
 checks are separate required gates; no test is replaced by a soundtrack claim.
 Technical output does not establish physical console performance or subjective
 music quality. Website deployment requires separate approval.
+
+## Next soundtrack listening review
+
+The owner reported that the intended ska-punk style did not come through.
+Use three separately named references for review: the approved v0.3.8
+FM/PSG soundtrack, the FM-only playback beta from [#125](https://github.com/NixMcRetro/VRAMpage-MD/pull/125),
+and the short [Music Lab audition](MUSIC_LAB_20SEC.md) from #106.
+
+Capture the same-duration excerpts from Genesis Plus GX at equal playback
+loudness. Record which arrangement, lead articulation, bass and rhythm
+choices are audible and which need revision. Use that feedback to choose
+one short passage for the next composition pass. Test the selected passage
+in NTSC and PAL, then seek listening approval before extending it into the
+full show.
