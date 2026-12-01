@@ -1,11 +1,10 @@
-## v0.5.2 — Approved Release, Separate Website
+## v0.5.2 — Published Release
 
-The owner approved the full Demo Cart v0.3.8 and publishing **VRAMpage MD v0.5.2**
-on 30 October 2026. This covers the normal 180-second show from PR #106 and the
-merged browser/FM stabilisation work. It does not authorize McRetro.net changes.
-Final source CI, package and exact source-rebuild checks are required on the
-reviewed release commit; see [development status](DEVELOPMENT-STATUS.md) and
-[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) for evidence.
+The v0.5.2 release includes the full Demo Cart v0.3.8 and the browser and FM fixes.
+[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) records integration
+and [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118) records publication
+from the verified release commit. McRetro.net's v0.5.1 deployment has a separate
+approval history.
 
 Release assets are
 [VRAMpage-MD-v0.5.2-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip),

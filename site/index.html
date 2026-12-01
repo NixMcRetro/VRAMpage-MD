@@ -114,7 +114,7 @@
           <section class="chip-card" data-keyboard-chip="FM" aria-label="FM chip">
             <h2>FM <small>YM2612 Register Data</small></h2>
             <label class="chip-compact-control">Leg Action
-              <select id="fmLegMode"><option value="bridge">Bridge Two Bits</option><option value="ground" data-audio-mask>Force Selected Bits Low</option></select>
+              <select id="fmLegMode"><option value="bridge">Bridge Pair</option><option value="ground" data-audio-mask>Force Low</option></select>
             </label>
             <div id="fmChip" class="data-chip" role="group" aria-label="FM data inputs D0 through D7"></div>
             <p id="fmChipState" class="chip-state" aria-live="polite">No FM data fault.</p>
@@ -122,13 +122,20 @@
           <section class="chip-card" data-keyboard-chip="PSG" aria-label="PSG chip">
             <h2>PSG / VDP <small>Programmable Sound Data</small></h2>
             <label class="chip-compact-control">Leg Action
-              <select id="psgLegMode"><option value="bridge">Bridge Two Bits</option><option value="ground" data-audio-mask>Force Selected Bits Low</option></select>
+              <select id="psgLegMode"><option value="bridge">Bridge Pair</option><option value="ground" data-audio-mask>Force Low</option></select>
             </label>
             <div id="psgChip" class="data-chip" role="group" aria-label="PSG data inputs D0 through D7"></div>
             <p id="psgChipState" class="chip-state" aria-live="polite">No PSG data fault.</p>
           </section>
         </div>
         <div class="logic-actions chip-workbench-actions">
+          <div class="audio-activity-controls">
+            <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" disabled> Show Audio Input Activity</label>
+            <div id="audioInputActivityHelp" class="audio-activity-legend" hidden>
+              <span><i aria-hidden="true"></i> Recent Write</span>
+              <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
+            </div>
+          </div>
           <button id="disconnectAllFaultsBtn" type="button" disabled title="Attempts to clear VRAM, Work RAM, Z80 RAM, PSG, FM and RGB encoder faults. Confirmed success preserves the current run state; any uncertainty pauses before the next frame.">Disconnect All Faults</button>
         </div>
         <div class="randomiser-row" role="group" aria-label="Randomiser chip controls">
@@ -320,7 +327,7 @@
         <p class="small-note">Emulator: <a href="https://github.com/h1romas4/wasm-genplus" target="_blank" rel="noreferrer">wasm-genplus</a> / <a href="https://github.com/ekeeke/Genesis-Plus-GX" target="_blank" rel="noreferrer">Genesis Plus GX</a>. Redistributing a modified core requires its corresponding source and applicable licence notices.</p>
       </details>
     </section>
-    <footer><span>VRAMpage MD &nbsp;·&nbsp; v0.5.2 experimental</span><span id="machineFooter">NTSC Hardware Mode / Automatic Missing-Line Recovery</span></footer>
+    <footer><span id="releaseFooter">VRAMpage MD &nbsp;·&nbsp; v0.5.2 experimental</span><span id="machineFooter">NTSC Hardware Mode / Automatic Missing-Line Recovery</span></footer>
   </main>
 </body>
 </html>

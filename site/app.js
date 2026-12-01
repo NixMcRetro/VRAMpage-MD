@@ -3254,8 +3254,45 @@
     refreshZ80RamControls();
   }
 
+  let audioActivityCore = null;
+  let audioActivityNext = 0;
+
+  function updateAudioInputActivity(time) {
+    const control = $('audioInputActivity');
+    const supported = started &&
+      typeof emulator?._set_fm_input_activity === 'function' &&
+      typeof emulator?._set_psg_input_activity === 'function' &&
+      typeof emulator?._take_fm_input_activity === 'function' &&
+      typeof emulator?._take_psg_input_activity === 'function';
+    if (control.disabled === supported) control.disabled = !supported;
+    const show = supported && control.checked;
+    const help = $('audioInputActivityHelp');
+    if (help.hidden === show) help.hidden = !show;
+    const core = show && !paused && !document.hidden ? emulator : null;
+    if (!core && !audioActivityCore) return;
+    if (core !== audioActivityCore) {
+      audioActivityCore?._set_fm_input_activity(0);
+      audioActivityCore?._set_psg_input_activity(0);
+      audioActivityCore = core;
+      core?._set_fm_input_activity(1);
+      core?._set_psg_input_activity(1);
+      audioActivityNext = time;
+    }
+    if (time < audioActivityNext) return;
+    audioActivityNext = time + 120;
+    const fm = core?._take_fm_input_activity() ?? 0;
+    const psg = core?._take_psg_input_activity() ?? 0;
+    for (const [pins, sample] of [[fmPinButtons, fm], [psgPinButtons, psg]]) {
+      pins.forEach((pin, bit) => {
+        pin.classList.toggle('input-write', Boolean(sample & 0x100));
+        pin.classList.toggle('input-changed', Boolean(sample & (1 << bit)));
+      });
+    }
+  }
+
   function animationFrame(time) {
     requestAnimationFrame(animationFrame);
+    updateAudioInputActivity(time);
     if (!started || paused || document.hidden) {
       lastFrame = time;
       return;
@@ -3569,7 +3606,10 @@
     window.addEventListener('focus',()=>{if(focusReleased){lastFrame=0;focusReleased=false;}});
     document.addEventListener('visibilitychange',()=>{
       lastFrame=0;clearAudioQueue();
-      if (document.hidden) releaseFocusInputs();
+      if (document.hidden) {
+        updateAudioInputActivity(performance.now());
+        releaseFocusInputs();
+      }
     });
   }
 

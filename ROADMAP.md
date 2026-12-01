@@ -6,14 +6,11 @@ The owner accepted the [Safari local-ROM fix](https://github.com/NixMcRetro/VRAM
 Continue bounded crash/regression, browser/audio and usability stabilisation
 under the feature freeze; preserve intentional glitch/HALT outcomes.
 
-The owner approved the full Demo Cart v0.3.8 and a **v0.5.2** release. Bundle the
-normal 180-second show from PR #106; the 20-second hook audition remains separate.
-The release also includes the merged FM model, Safari file-picker, hidden-tab,
-keyboard, gamepad and interrupted-audio corrections. Preserve source/CodeQL,
-three-browser, native playback, exact source-rebuild and complete-package gates.
-Follow [development status](docs/DEVELOPMENT-STATUS.md) and
-[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) for verification of
-the exact release commit. McRetro.net deployment is outside this approval.
+The published v0.5.2 release bundles the full Demo Cart v0.3.8 and includes
+FM model and browser input and audio fixes. Current review includes the
+[FM and PSG activity preview](https://github.com/NixMcRetro/VRAMpage-MD/pull/124)
+and the [Demo Cart playback preview](https://github.com/NixMcRetro/VRAMpage-MD/pull/125).
+The [work queue](docs/WORK-QUEUE.md) tracks outstanding review.
 
 ## Completed FM Output Model Proof
 

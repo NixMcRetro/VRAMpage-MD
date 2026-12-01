@@ -14,14 +14,45 @@ static int fm_data_fault_supported(void)
     return system_hw == SYSTEM_MD;
 }
 
+/* Bit 8 records any observed write. Bits 0–7 accumulate transitions
+ * between successive incoming bytes, including across sampling windows. */
+static int fm_activity_enabled;
+static int fm_activity_previous = -1;
+static unsigned int fm_activity_sample;
+
 void fm_data_fault_runtime_reset(void)
 {
     fm_data_fault_reset();
+    fm_activity_previous = -1;
+    fm_activity_sample = 0;
+}
+
+void FM_DATA_KEEPALIVE set_fm_input_activity(int enabled)
+{
+    fm_activity_enabled = enabled != 0;
+    fm_activity_previous = -1;
+    fm_activity_sample = 0;
+}
+
+unsigned int FM_DATA_KEEPALIVE take_fm_input_activity(void)
+{
+    const unsigned int sample = fm_activity_sample;
+    fm_activity_sample = 0;
+    return sample;
 }
 
 int fm_data_fault_runtime_apply(int data)
 {
-    return fm_data_fault_apply((uint8_t)data, fm_data_fault_supported());
+    const uint8_t input = (uint8_t)data;
+    const int supported = fm_data_fault_supported();
+    if (fm_activity_enabled && supported)
+    {
+        fm_activity_sample |= 0x100;
+        if (fm_activity_previous >= 0)
+            fm_activity_sample |= fm_activity_previous ^ input;
+        fm_activity_previous = input;
+    }
+    return fm_data_fault_apply(input, supported);
 }
 
 int FM_DATA_KEEPALIVE set_fm_data_bridge_c(double enabled, double bridge_a,
