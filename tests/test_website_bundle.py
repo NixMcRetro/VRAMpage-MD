@@ -189,7 +189,7 @@ class WebsiteBundleTests(unittest.TestCase):
     build(root, dest, beta_version="0.5.3b")
     verify_website(dest, root)
     index = (dest / "index.html").read_bytes()
-    self.assertIn(b"v0.5.3b beta", index)
+    self.assertIn(b"v0.5.3b</span>", index)
     source_page = (dest / "source-and-licences.html").read_text()
     self.assertIn("v0.5.3b", source_page)
     self.assertNotIn("GitHub Release Source Mirror", source_page)
