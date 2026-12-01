@@ -45,6 +45,33 @@ A cycles Chroma Reactor bend strength, B restores clean graphics, C selects
 maximum distortion and START returns to the menu. Attract mode returns to the
 original menu and starts another full show after its idle period.
 
+## Playback Preview
+
+The [playback preview](https://github.com/NixMcRetro/VRAMpage-MD/pull/125)
+starts the FM score on the title screen. Use **Enable Sound** in the browser
+to hear it. The visual show still starts after the menu idles.
+
+- During a visual scene, **Up or Left** skips back and **Down or Right** skips
+  forward. Each press advances one scene, with wraparound at the ends.
+  The FM score continues through skips.
+- Choose **05 PSG SOUND** to hear the PSG demo on its own, or **06 FM MUSIC
+  LOOP** to listen without the visual show starting on idle.
+- **Start** returns to the menu during playback. Chroma Reactor also retains
+  its A, B and C controls.
+
+Build the preview locally and open it with **Choose Cartridge → Load Your
+Own ROM**. The approved v0.3.8 cartridge has a separate build output.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=1 python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js
+```
+
+The preview ROM is
+`demo-cart/show-lab/build/playback-preview/VRAMpage-MD-Demo-Cart-v0.3.9a.bin`.
+The optional test command uses the runtime core to verify the preview under
+NTSC and PAL.
+
 ## Verification and Limits
 
 The source suite verifies structure, checksum/header, manifest approval and
