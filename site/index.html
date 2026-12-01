@@ -128,14 +128,14 @@
             <p id="psgChipState" class="chip-state" aria-live="polite">No PSG data fault.</p>
           </section>
         </div>
-        <div class="audio-activity-controls">
-          <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" disabled> Show Audio Input Activity</label>
-          <div id="audioInputActivityHelp" class="audio-activity-legend" hidden>
-            <span><i aria-hidden="true"></i> Recent Write</span>
-            <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
-          </div>
-        </div>
         <div class="logic-actions chip-workbench-actions">
+          <div class="audio-activity-controls">
+            <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" disabled> Show Audio Input Activity</label>
+            <div id="audioInputActivityHelp" class="audio-activity-legend" hidden>
+              <span><i aria-hidden="true"></i> Recent Write</span>
+              <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
+            </div>
+          </div>
           <button id="disconnectAllFaultsBtn" type="button" disabled title="Attempts to clear VRAM, Work RAM, Z80 RAM, PSG, FM and RGB encoder faults. Confirmed success preserves the current run state; any uncertainty pauses before the next frame.">Disconnect All Faults</button>
         </div>
         <div class="randomiser-row" role="group" aria-label="Randomiser chip controls">

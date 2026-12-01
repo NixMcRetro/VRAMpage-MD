@@ -472,7 +472,7 @@ footer { padding-top:9px; font-size:10px; }
 /* Place dots toward the centre of the chip, away from the fault wires. */
 .audio-activity-controls {
   display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px;
-  margin:4px 12px 8px; color:var(--ink); font-size:11px;
+  color:var(--ink); font-size:11px;
 }
 .audio-activity-controls label, .audio-activity-legend, .audio-activity-legend span {
   display:inline-flex; align-items:center; gap:5px;
