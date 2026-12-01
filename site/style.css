@@ -470,28 +470,29 @@ footer { padding-top:9px; font-size:10px; }
 }
 
 /* Place dots toward the centre of the chip, away from the fault wires. */
-.audio-activity-controls {
+.line-activity-controls {
   display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px;
   color:var(--ink); font-size:11px;
 }
-.audio-activity-controls label, .audio-activity-legend, .audio-activity-legend span {
+.line-activity-controls label, .ram-activity-toggle, .line-activity-legend, .line-activity-legend span {
   display:inline-flex; align-items:center; gap:5px;
 }
-.audio-activity-controls input { margin:0; }
-.audio-activity-legend { color:var(--muted); gap:10px; }
-.audio-activity-legend[hidden] { display:none; }
-.data-chip .chip-signal { position:relative; }
-.data-chip .input-write .chip-signal::after, .audio-activity-legend i {
+.line-activity-controls input, .ram-activity-toggle input { margin:0; }
+.ram-activity-toggle { margin-inline-start:4px; color:var(--muted); font-size:10px; }
+.line-activity-legend { color:var(--muted); font-size:11px; gap:10px; }
+.line-activity-legend[hidden] { display:none; }
+.chip-workbench .chip-signal { position:relative; }
+.chip-workbench .input-write .chip-signal::after, .line-activity-legend i {
   width:5px; height:5px; border-radius:50%;
   background:#247b82; box-shadow:0 0 0 1px #185257;
 }
-.data-chip .input-write .chip-signal::after {
+.chip-workbench .input-write .chip-signal::after {
   content:""; position:absolute; inset-block-start:50%; translate:0 -50%;
   inset-inline-end:-5px;
 }
-.data-chip .input-write .chip-signal:first-child::after {
+.chip-workbench .input-write .chip-signal:first-child::after {
   inset-inline-end:auto; inset-inline-start:-5px;
 }
-.data-chip .input-changed .chip-signal::after, .audio-activity-legend .activity-bright {
+.chip-workbench .input-changed .chip-signal::after, .line-activity-legend .activity-bright {
   background:#a5f5f6; box-shadow:0 0 0 1px #247b82, 0 0 4px #35c2c9;
 }
