@@ -1,25 +1,21 @@
-## v0.5.2 — Approved Release Target
-
-`VERSION` is **0.5.2**. On 30 October 2026 the owner approved the full Demo Cart
-v0.3.8, bundling it and publishing this application release. Require protected
-PR/main CI, CodeQL, complete source/notice verification, native NTSC/PAL cartridge
-checks and byte-exact source rebuilds before publication. Final release checks
-are recorded in [development status](DEVELOPMENT-STATUS.md); approval does not
-establish that they have run. The artifacts are `VRAMpage-MD-v0.5.2-browser.zip`,
-`VRAMpage-MD-v0.5.2-corresponding-source.zip` and `SHA256SUMS.txt`.
-Preserve v0.5.1 and older assets. Website deployment requires separate approval.
-See [release notes](RELEASE-NOTES-v0.5.2.md) and [release procedure](DEPLOYMENT.md).
-
 # Versioning policy
 
-Current release target: **v0.5.2**, packaged as
-`VRAMpage-MD-v0.5.2-browser.zip` for Windows, macOS and Linux browsers. It adds
-the approved full Demo Cart, FM output-model selection and browser stability
-fixes while retaining recovery, checkpoints and complete source distribution.
-Public v0.5.1 and older tags/assets remain immutable. Later source work uses build
-commit metadata; never silently rebuild a public asset. Publish new milestones
-only after required CI and complete package checks pass.
-The original v0.4.0 audio and v0.3.0 VRAM release artifacts remain unchanged.
+`VERSION` is **0.5.2**, the [latest published application release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.2).
+It bundles the full Demo Cart v0.3.8. The [release audit](https://github.com/NixMcRetro/VRAMpage-MD/pull/118)
+records verification, published checksums and publication. McRetro.net serves v0.5.1.
+
+## Lettered beta builds
+
+Start each new base version with suffix `a` and advance through `b`, `c`
+and subsequent lowercase letters. For example, Demo Cart betas can progress
+through `v0.3.9a`, `v0.3.9b` and `v0.3.9c`. Include the letter in the firmware
+title, ROM filename and build report. Build betas to their own paths for local loading.
+
+Website betas use the application's independent version series, for example
+`v0.5.3a`. Display the full beta identifier in the footer and keep the canonical
+application version and source commit in build metadata. Publishing or deploying
+Build a labelled static bundle with `python3 scripts/package-website.py --output DIR --beta-version 0.5.3a`.
+a specifically identified beta requires separate approval.
 
 VRAMpage MD is experimental, **not version 2.x**. Use semantic-looking
 `MAJOR.MINOR.PATCH` identifiers with leading `0` until a deliberately
