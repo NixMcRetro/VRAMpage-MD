@@ -322,3 +322,15 @@ Only after these pass should implementation patch exact pinned source anchors,
 then proceed through DMA, renderer/cache, actual WASM, browser and performance
 gates in `TRANSACTION-VRAM-PLAN.md`. A passing native helper establishes this
 defined digital model only; it does not establish physical pin or fetch timing.
+
+## Proposed VRAM activity monitor
+
+Review this after the [FM and PSG indicators](https://github.com/NixMcRetro/VRAMpage-MD/pull/124).
+The Transaction model's logical-byte observation sites can report changes in
+the displayed AD0–AD7 bits. The Frame model should show that per-line activity
+is unavailable.
+
+Document which access paths are observed and whether a sampled address is
+before or after fault mapping. Keep the display independent of fault
+selection. Verify known logical address changes, model switches and monitoring
+disabled. Measure overhead on a busy scene before enabling the feature.
