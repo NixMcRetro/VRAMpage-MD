@@ -85,6 +85,18 @@ These controls remain available in v0.5.2. **FM Output Model** stages a choice
 between Discrete (default) and Integrated; Clean Restart or a new cartridge
 applies it. CPU Reset and Restore Checkpoint retain the active model.
 
+### Audio Input Activity Preview
+
+In the activity preview build, turn on **Show Audio Input Activity** below
+the FM and PSG diagrams. **Recent Write** marks all eight inputs used by a
+recent byte write. **Bit Changed** marks bits that differed between consecutive
+writes. FM includes register selection and value writes. The monitor reads
+incoming bytes before faults are applied, so a bridged or forced-low pin can
+still show activity. Sustained sound can continue between writes.
+
+The monitor starts off and clears when paused. It requires the runtime core
+with activity support. [Activity preview and build](https://github.com/NixMcRetro/VRAMpage-MD/pull/124)
+
 ## 💻 Run Locally
 
 Download and extract the complete **v0.5.2 browser ZIP** above. From its
