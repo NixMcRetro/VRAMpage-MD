@@ -70,7 +70,7 @@ jobs:
           test -f site/source/runtime-profile/source/scripts/fm_output_model_api.js
           node tests/test_musashi_notice_wasm.cjs site/core/genplus.wasm \
             site/source/runtime-profile/source/wasm-genplus/src/main/c/core/m68k/m68k.h \
-            035376bc8e503dd76279b02700d9396065c90efcf6ef16f636afe804f833b8aa
+            68bc4b6a48c80d0865cc031f0b25708804ca2cb71d1d1ee55d77d63b699b1644
           node tests/test_runtime_build_profile.cjs site/core/genplus.js
           node tests/test_region_profile_wasm.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
           node tests/test_session_checkpoint_runtime.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
