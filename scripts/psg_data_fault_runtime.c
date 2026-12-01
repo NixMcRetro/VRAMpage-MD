@@ -14,14 +14,45 @@ static int psg_data_fault_supported(void)
     return system_hw == SYSTEM_MD;
 }
 
+/* Bit 8 records any observed write. Bits 0–7 accumulate transitions
+ * between successive incoming bytes, including across sampling windows. */
+static int psg_activity_enabled;
+static int psg_activity_previous = -1;
+static unsigned int psg_activity_sample;
+
 void psg_data_fault_runtime_reset(void)
 {
     psg_data_fault_reset();
+    psg_activity_previous = -1;
+    psg_activity_sample = 0;
+}
+
+void PSG_DATA_KEEPALIVE set_psg_input_activity(int enabled)
+{
+    psg_activity_enabled = enabled != 0;
+    psg_activity_previous = -1;
+    psg_activity_sample = 0;
+}
+
+unsigned int PSG_DATA_KEEPALIVE take_psg_input_activity(void)
+{
+    const unsigned int sample = psg_activity_sample;
+    psg_activity_sample = 0;
+    return sample;
 }
 
 int psg_data_fault_runtime_apply(int data)
 {
-    return psg_data_fault_apply((uint8_t)data, psg_data_fault_supported());
+    const uint8_t input = (uint8_t)data;
+    const int supported = psg_data_fault_supported();
+    if (psg_activity_enabled && supported)
+    {
+        psg_activity_sample |= 0x100;
+        if (psg_activity_previous >= 0)
+            psg_activity_sample |= psg_activity_previous ^ input;
+        psg_activity_previous = input;
+    }
+    return psg_data_fault_apply(input, supported);
 }
 
 int PSG_DATA_KEEPALIVE set_psg_data_bridge_c(double enabled, double bridge_a,
