@@ -1,46 +1,28 @@
 # Development status
 
-Updated 31 October 2026 (Sydney). **Update these current sections in place; do not
+Updated 1 December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
-The active isolated branch is `release/v0.5.2-demo-v0.3.8`, based on verified main
-`3e5a204f0617e2c753bdfe813421991e06404249` (concise handoff PR #116). Its seven
-[main source/browser/package checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/41036531603)
-and four [CodeQL analyses](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/41036531138)
-passed. Earlier integration evidence remains below and in the immutable history.
+Main at `57745790c1dd810aaf0da19ebba18e7edc4718a4` refreshed the README,
+User Guide and release navigation tests. All seven
+[source/browser/package checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/45602269229)
+and four [CodeQL analyses](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/45602269214)
+passed. Dependency candidates need their own checks against current main.
 
-The owner approved the full Demo Cart v0.3.8 and a new VRAMpage MD v0.5.2 release
-on 30 October 2026. The source is PR #106 head
-`1a68c0d2c2f999af294e15364c8f06ed92db6b3a`; the separate short audition is excluded.
-The exact full ROM reproduces at 167,720 bytes, SHA-256
+[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) integrated the full
+180-second Demo Cart v0.3.8 as the default at release commit
+`bbb63443657fb96948ebec146ddbb1b00ba64b79`. The 167,720-byte ROM has SHA-256
 `1baf324f8f997029513cea9855856148589df91882e7ae5d0c2a3b8906da5ffc`.
-Its specialist source audit, five structural/preservation tests, 16 manifest/
-static/release-asset tests and actual Genesis Plus GX NTSC/PAL checks pass locally.
-The native checks include every scene's PCM, full show/menu/restart, A/B/C/START
-and byte-exact VDP clean recovery. Both approved cartridges also pass generic
-native execution in both regions. Original source-kit and portrait/logo bytes
-are retained; no generated ROM is committed.
-
-Independent specialist review approved the initial candidate
-`46183ca2001829b22cf460a76723c505b6f5f5cf`, and its CodeQL passed. The complete
-local source suite, 18 Chromium cartridge cases, actual-core startup and packaged
-17-file static site passed. Its source ZIP independently rebuilt to byte-identical
-JS/WASM with Emscripten 4.0.23; core hashes remain those recorded in the FM proof.
-
-Initial [PR #117 CI](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/41066926096)
-exposed stale v0.5.1 expectations in browser export/provenance tests. Those tests
-now read the authoritative VERSION file while retaining exact metadata and
-rejection assertions. Isolated historical fixtures remain unchanged. The failed
-run is retained as evidence; its duplicate builds were cancelled after diagnosis.
-Final integration review and protected PR/main CI, CodeQL and release checks
-must pass on the final head. Follow [PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117)
-for check results and the v0.5.2 release for exact commit/artifact identities.
-Do not infer those results from owner approval. McRetro.net deployment remains
-outside this task.
+The native NTSC/PAL checks covered both approved cartridges and the full demo's
+scene PCM, menu, restart, input and clean VDP recovery. The release commit passed
+[all seven protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/41070284563)
+and [four CodeQL analyses](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/41364397877).
+The browser core matched the corresponding-source archive, which rebuilt to
+byte-identical JS/WASM with Emscripten 4.0.23.
 
 ## Reviewed behaviour and retained evidence
 
@@ -57,7 +39,7 @@ results, not new physical interruption or listening acceptance.
 
 PR #114 guards policy-blocked gamepad reads, preserves keyboard/frame progress
 and checkpoint suppression, and completes standard A/D-pad mapping with short
-button-array safety. Its protected integration checks above are complete.
+button-array safety. Its protected integration checks passed.
 
 Reuse the completed [testing evidence](TESTING.md),
 [FM model proof](FM-MODEL-PROOF.md) and
@@ -86,12 +68,22 @@ alert lists are empty or that all dependencies are clear.
 
 ## Published and approved identities
 
-[VRAMpage MD v0.5.1](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.1)
-and [website PR #12](https://github.com/NixMcRetro/mcretro.net/pull/12) were
-published/deployed under their completed approval, including the complete
-same-origin source ZIP and matching GitHub mirror. The active v0.5.2 task authorizes a new release, without deploying the website.
-Current version/cartridge identities and future
-approval boundaries are recorded in the [queue](WORK-QUEUE.md).
+[VRAMpage MD v0.5.2](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.2)
+is published from `bbb63443657fb96948ebec146ddbb1b00ba64b79`, with full Demo Cart
+v0.3.8 and original Colour Test v1. [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118)
+records the [publication audit](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/41078489797)
+and preservation of earlier releases. The SHA-256 values are recorded in the
+[published checksum file](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt).
+
+| Asset | SHA-256 |
+| --- | --- |
+| Browser ZIP | `57d6bb4419f9fa01af11a977fdc3c9651b4b11eb59749a1be01a594dc176b44e` |
+| Corresponding source ZIP | `9ba828dcbf47cd43b2c6a62b8a7ac4d236a4034f0d69961fff692950749a5584` |
+
+The last verified McRetro.net deployment is v0.5.1 with Demo Cart v0.3.5,
+the complete same-origin source ZIP and matching GitHub mirror.
+Direct live requests returned proxy HTTP 403 during the last audit. Website
+updates require separate explicit approval. [Website PR #12](https://github.com/NixMcRetro/mcretro.net/pull/12)
 
 ## Complete historical status
 

@@ -1,6 +1,6 @@
 # Development work queue
 
-Updated 31 October 2026 (Sydney). This is the current queue. **Update these sections
+Updated 1 December 2026 (Sydney). This is the current queue. **Update these sections
 in place; do not prepend historical checkpoint logs.** Exact commits, CI,
 downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).
 The root [development instructions](../AGENTS.md) remain authoritative.
@@ -21,15 +21,15 @@ RAM research and soak evidence when the relevant source is unchanged.
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
-| Approved Demo Cart v0.3.8 and VRAMpage MD v0.5.2 release | Owner approval received 30 October 2026; full PR #106 source, separate audition excluded | Actual-core NTSC/PAL, preservation, complete packages/source rebuild, independent review, all protected checks and CodeQL, verified main, exact new release checksums |
-| Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly; this is not a source integration blocker |
+| Browser CI maintenance | Review [cache PR #119](https://github.com/NixMcRetro/VRAMpage-MD/pull/119), then [Playwright PR #120](https://github.com/NixMcRetro/VRAMpage-MD/pull/120) | Verify the dependency and runner or browser compatibility, all seven protected checks and CodeQL on each current integration candidate, then verify main after each merge |
+| Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
 
-The active task promotes the existing full v0.3.8 cartridge without restarting
-composition work. Use source head `1a68c0d2c2f999af294e15364c8f06ed92db6b3a`
-from [PR #106](https://github.com/NixMcRetro/VRAMpage-MD/pull/106); its opt-in
-20-second audition remains separate. Earlier stacked music drafts are historical
-iterations, not extra dependencies to merge. See the current status for completed
-checks and remaining release gates. Do not deploy McRetro.net under this approval.
+[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) integrated the full
+180-second Demo Cart v0.3.8, and [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118)
+records the completed [v0.5.2 publication](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.2).
+The separate 20-second Music Lab audition and the stacked demo drafts retain
+their own evidence. The [development status](DEVELOPMENT-STATUS.md) records the
+published artifacts and verification.
 [Issue #73](https://github.com/NixMcRetro/VRAMpage-MD/issues/73) remains optional;
 the accepted PAL reference and implemented controls do not establish that NTSC map.
 
@@ -47,10 +47,9 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 
 ## Approval and preservation boundaries
 
-The owner approved VERSION **0.5.2**, official full Demo Cart **v0.3.8** and its
-new release on 30 October 2026, subject to the gates above. The completed v0.5.1
-release/website approval remains historical. Preserve all public artifacts;
-McRetro.net changes/deployment still need separate explicit approval.
+The v0.5.2 release and the earlier v0.5.1 release/website rollout complete their
+respective approvals. Preserve public artifacts. Future version bumps, release
+publication and McRetro.net deployment each require separate explicit approval.
 
 [site/cartridges.json](../site/cartridges.json) owns approved identities: default
 Demo Cart **v0.3.8** and original Colour Test **v1**. The short Music Lab audition
