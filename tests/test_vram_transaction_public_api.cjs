@@ -51,6 +51,7 @@ function makeMode5Rom(core) {
   assert.equal(typeof normal._set_vram_fault_model, 'undefined');
   assert.equal(typeof normal._get_vram_supported_model_mask, 'undefined');
   assert.equal(typeof normal._run_vram_tx_test, 'undefined');
+  assert.equal(typeof normal._set_vram_address_activity, 'undefined');
   assert.equal(typeof normal._set_vram_short, 'function', 'legacy controls remain available');
 
   const runtime = await require(runtimePath)(locate(runtimePath));
@@ -220,6 +221,17 @@ function makeMode5Rom(core) {
   assert.equal(core._get_vram_supported_model_mask(), 7,
     'runtime reports transaction support in Mode 5');
   core._wasm_input_update(); core._tick(); core._sound();
+  core._set_vram_address_activity(1);
+  core._tick();
+  assert.equal(core._take_vram_address_activity(), 0, 'Frame mode has no address activity');
+  assert.equal(core._set_vram_fault_model(2, 0, -1, -1), 0);
+  core._tick();
+  assert.equal(core._take_vram_address_activity(), 0x101,
+    'Identity transaction mode observes both logical lanes of each repeated word write');
+  assert.equal(core._take_vram_address_activity(), 0, 'Read clears the activity window');
+  core._set_vram_address_activity(0);
+  core._tick();
+  assert.equal(core._take_vram_address_activity(), 0, 'Disabled monitor stops collecting');
   assert.equal(core._set_vram_fault_model(2, 8, -1, -1), 0,
     'transaction model can be selected in supported Mode 5');
   state = core._get_vram_fault_model_state();

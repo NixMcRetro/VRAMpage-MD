@@ -78,7 +78,7 @@ def replace_pinned(source: str, before: str, after: str, label: str) -> str:
 
 
 def replace_in_function(source: str, start: str, end: str,
-                        before: str, after: str, label: str) -> str:
+                        before: str, after: str, label: str, *, replace=replace_pinned) -> str:
     if source.count(start) != 1 or source.count(end) != 1:
         raise SystemExit(f'Expected pinned {label} function boundary missing or ambiguous.')
     first = source.index(start)
@@ -86,7 +86,7 @@ def replace_in_function(source: str, start: str, end: str,
     if last <= first:
         raise SystemExit(f'Expected pinned {label} function range invalid.')
     body = source[first:last]
-    body = replace_pinned(body, before, after, label)
+    body = replace(body, before, after, label)
     return source[:first] + body + source[last:]
 
 
@@ -210,6 +210,13 @@ def patch_dma(source: str) -> str:
         'VDP DMA work-RAM IO-window read')
 
 
+def replace_vram_access(source: str, before: str, after: str, label: str) -> str:
+    previous = re.sub(r"vram_tx_core_effective_at\([^()]*\)", "vram_tx_core_effective()", after)
+    if previous != after and source.count(previous) == 1 and after not in source:
+        return source.replace(previous, after, 1)
+    return replace_pinned(source, before, after, label)
+
+
 def patch_vram_transactions(source: str) -> str:
     """Add opt-in, diagnostic-only VRAM transaction accessors to pinned VDP paths."""
     if 'static uint16 sat_addr_mask;  /* Index bits of SAT */' not in source:
@@ -246,7 +253,7 @@ def patch_vram_transactions(source: str) -> str:
               '        MARK_BG_DIRTY (index);\n'
               '      }')
     after = ('#if defined(VRAM_TX_RUNTIME) || defined(VRAM_TX_DIAGNOSTIC)\n'
-             '      if (vram_tx_core_effective())\n'
+             '      if (vram_tx_core_effective_at(addr & 0xFFFE, 2))\n'
              '      {\n'
              '        uint16 lanes[2];\n'
              '        uint8 values[2];\n'
@@ -265,13 +272,13 @@ def patch_vram_transactions(source: str) -> str:
              '      }\n'
              '#else\n' + before + '\n'
              '#endif')
-    source = replace_pinned(source, before, after, '68K VDP word VRAM write')
+    source = replace_vram_access(source, before, after, '68K VDP word VRAM write')
 
-    source = replace_pinned(
+    source = replace_vram_access(
         source,
         '      data = *(uint16 *)&vram[addr & 0xFFFE];',
         '#if defined(VRAM_TX_RUNTIME) || defined(VRAM_TX_DIAGNOSTIC)\n'
-        '      if (vram_tx_core_effective())\n'
+        '      if (vram_tx_core_effective_at(addr & 0xFFFE, 2))\n'
         '      {\n'
         '        uint16 index = addr & 0xFFFE;\n'
         '        uint8 high = READ_BYTE(vram, vram_tx_core_read_address(index));\n'
@@ -289,13 +296,13 @@ def patch_vram_transactions(source: str) -> str:
         'static void vdp_z80_data_w_m4(unsigned int data)\n{',
         '      data = READ_BYTE(vram, addr ^ 1);',
         '#if defined(VRAM_TX_RUNTIME) || defined(VRAM_TX_DIAGNOSTIC)\n'
-        '      data = vram_tx_core_effective() ?\n'
+        '      data = vram_tx_core_effective_at(addr ^ 1, 1) ?\n'
         '        READ_BYTE(vram, vram_tx_core_read_address(addr ^ 1)) :\n'
         '        READ_BYTE(vram, addr ^ 1);\n'
         '#else\n'
         '      data = READ_BYTE(vram, addr ^ 1);\n'
         '#endif',
-        '68K undocumented VRAM byte read')
+        '68K undocumented VRAM byte read', replace=replace_vram_access)
 
     before = ('      /* VRAM address (write low byte to even address & high byte to odd address) */\n'
               '      int index = addr ^ 1;\n\n'
@@ -315,7 +322,7 @@ def patch_vram_transactions(source: str) -> str:
               '        MARK_BG_DIRTY (index);\n'
               '      }')
     after = ('#if defined(VRAM_TX_RUNTIME) || defined(VRAM_TX_DIAGNOSTIC)\n'
-             '      if (vram_tx_core_effective())\n'
+             '      if (vram_tx_core_effective_at(addr ^ 1, 1))\n'
              '      {\n'
              '        uint16 index = addr ^ 1;\n'
              '        uint16 physical = vram_tx_core_write_lane(index, (uint8)data);\n'
@@ -326,28 +333,28 @@ def patch_vram_transactions(source: str) -> str:
              '      }\n'
              '#else\n' + before + '\n'
              '#endif')
-    source = replace_pinned(source, before, after, 'Z80 VRAM byte write')
+    source = replace_vram_access(source, before, after, 'Z80 VRAM byte write')
     source = replace_in_function(
         source,
         'static unsigned int vdp_z80_data_r_m5(void)\n{',
         'static void vdp_z80_data_w_ms(unsigned int data)\n{',
         '      data = READ_BYTE(vram, addr ^ 1);',
         '#if defined(VRAM_TX_RUNTIME) || defined(VRAM_TX_DIAGNOSTIC)\n'
-        '      data = vram_tx_core_effective() ?\n'
+        '      data = vram_tx_core_effective_at(addr ^ 1, 1) ?\n'
         '        READ_BYTE(vram, vram_tx_core_read_address(addr ^ 1)) :\n'
         '        READ_BYTE(vram, addr ^ 1);\n'
         '#else\n'
         '      data = READ_BYTE(vram, addr ^ 1);\n'
         '#endif',
-        'Z80 VRAM byte read')
+        'Z80 VRAM byte read', replace=replace_vram_access)
 
     # Copy source lane XOR occurs before mapping. Destination XOR likewise
     # occurs before the helper, while the host lane XOR stays in READ/WRITE_BYTE.
-    source = replace_pinned(
+    source = replace_vram_access(
         source,
         '      data = READ_BYTE(vram, source ^ 1);',
         '#if defined(VRAM_TX_RUNTIME) || defined(VRAM_TX_DIAGNOSTIC)\n'
-        '      data = vram_tx_core_effective() ?\n'
+        '      data = vram_tx_core_effective_at(source ^ 1, 1) ?\n'
         '        READ_BYTE(vram, vram_tx_core_read_address(source ^ 1)) :\n'
         '        READ_BYTE(vram, source ^ 1);\n'
         '#else\n'
@@ -380,7 +387,7 @@ def patch_vram_transactions(source: str) -> str:
                       '        MARK_BG_DIRTY (addr);')
         indent = '      ' if label.startswith('VRAM copy') else '        '
         after = (indent + '#if defined(VRAM_TX_RUNTIME) || defined(VRAM_TX_DIAGNOSTIC)\n'
-                 + indent + 'if (vram_tx_core_effective())\n'
+                 + indent + 'if (vram_tx_core_effective_at(addr ^ 1, 1))\n'
                  + indent + '{\n'
                  + indent + '  uint16 physical = vram_tx_core_write_lane(addr ^ 1, data);\n'
                  + indent + '  vram_tx_core_mirror_sat(physical, data);\n'
@@ -390,7 +397,7 @@ def patch_vram_transactions(source: str) -> str:
                  + indent + '}\n'
                  + indent + '#else\n' + before + '\n'
                  + indent + '#endif')
-        source = replace_pinned(source, before, after, label)
+        source = replace_vram_access(source, before, after, label)
 
     # Mode transitions are observed at the register-write point, not just at a
     # later access, so suspend/re-entry within one tick is handled immediately.
@@ -950,7 +957,8 @@ def upgrade_vram_runtime_guards(wasm: str, dma: str, render_c: str):
         if len(positions) == 10 and runtime_guard_count == 0:
             pass
         elif (len(positions) == 1 and runtime_guard_count == 9 and
-              dma.count('vram_tx_core_effective(') == 8 and
+              (dma.count('vram_tx_core_effective(') +
+               dma.count('vram_tx_core_effective_at(')) == 8 and
               dma.count('vram_tx_core_read_address(') == 5 and
               dma.count('vram_tx_core_write_lane(') == 4):
             pass
