@@ -174,6 +174,16 @@ int work_ram_logic_applies(work_ram_fault_access operation)
     return operation_applies(operation);
 }
 
+#ifdef VRAM_TX_RUNTIME
+int work_ram_logic_word_applies(work_ram_fault_access operation, uint32_t address)
+{
+    // The native core can fetch an odd instruction address after a glitch.
+    // Preserve its raw offset unless the existing fault path is active.
+    if (address & 1u) return operation_applies(operation);
+    return work_ram_logic_applies(operation);
+}
+#endif
+
 static uint32_t mapped_byte_offset(uint32_t byte_offset,
                                    work_ram_fault_access operation)
 {

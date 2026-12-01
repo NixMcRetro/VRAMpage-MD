@@ -9,6 +9,11 @@
  * the same 64 KiB physical array, as in the upstream memory map. */
 int work_ram_logic_address(uint32_t address);
 int work_ram_logic_applies(work_ram_fault_access operation);
+#ifdef VRAM_TX_RUNTIME
+int work_ram_logic_word_applies(work_ram_fault_access operation, uint32_t address);
+#else
+#define work_ram_logic_word_applies(operation, address) work_ram_logic_applies(operation)
+#endif
 uint8_t work_ram_logic_read8(uint32_t address);
 uint16_t work_ram_logic_read16(uint32_t address);
 void work_ram_logic_write8(uint32_t address, uint8_t value);

@@ -49,9 +49,12 @@ static void check_activity(void)
 
     assert(set_work_ram_activity(WORK_RAM_FAULT_APPLY_READ) == WORK_RAM_FAULT_OK);
     assert(set_work_ram_activity(4) == WORK_RAM_FAULT_INVALID_CONFIG);
+    assert(work_ram_logic_word_applies(WORK_RAM_FAULT_APPLY_READ, 0xff0040));
+    assert(!work_ram_logic_word_applies(WORK_RAM_FAULT_APPLY_READ, 0xff0041));
     put_native_word(0x40, 0x0030);
     put_native_word(0x42, 0x0031);
     assert(set_logic_data_mask_c(1, WORK_RAM_FAULT_APPLY_READ) == WORK_RAM_FAULT_OK);
+    assert(work_ram_logic_word_applies(WORK_RAM_FAULT_APPLY_READ, 0xff0041));
     assert(work_ram_logic_read16(0xff0040) == 0x0030);
     assert(work_ram_logic_read16(0xff0042) == 0x0030);
     assert(take_work_ram_address_activity() == 0x8001u);
