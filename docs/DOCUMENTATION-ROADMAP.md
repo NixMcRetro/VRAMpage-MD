@@ -6,7 +6,11 @@
 
 The objective is to make every version reproducible without relying on chat history, distinguish hardware evidence from approximations, and ensure tests accompany all material changes. This plan complements the feature milestones in [ROADMAP.md](../ROADMAP.md). It is a work queue, **not** a declaration that planned features are implemented.
 
-## Phase A. Document and protect the working baseline (now)
+The milestones below record the original plan. The [work queue](WORK-QUEUE.md)
+tracks active work and the [development status](DEVELOPMENT-STATUS.md) records
+verified results.
+
+## Phase A. Document and protect the working baseline
 
 **Files:** [README.md](../README.md), [docs/README.md](README.md), [docs/TESTING.md](TESTING.md), [docs/VIDEO-OUTPUT.md](VIDEO-OUTPUT.md).
 
