@@ -7,6 +7,36 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
+[PR #128](https://github.com/NixMcRetro/VRAMpage-MD/pull/128) added optional
+[VRAM activity](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor) at main
+commit `f47e0cd04dc8fa19f441d403d27ce37a823edd36`. The reviewed and merged trees
+match. The actual-WASM tests cover Transaction-mode sampling, clearing the
+sample, and the unchanged Frame path. The candidate passed all seven
+[protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757639002)
+and [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757629206).
+[Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46759041702) ·
+[Main CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46759038837)
+
+[PR #129](https://github.com/NixMcRetro/VRAMpage-MD/pull/129) added optional
+[Work RAM activity](WORK-RAM-DATA.md#work-ram-activity-monitor) at main commit
+`dbe67aab912b69fe32669ef57beacb1888a7c3b5`. The reviewed integration tree
+matches the merged tree. The protected checks cover all three browser engines
+and the packaged Transaction runtime. A separate actual-WASM test exercises
+the odd instruction-fetch path with activity enabled.
+[Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757590950) ·
+[Main CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757589750)
+
+[PR #125](https://github.com/NixMcRetro/VRAMpage-MD/pull/125) added the opt-in
+Demo Cart v0.3.9a ROM at `a81bfe105d10aaac42555434bf96c5444b6471ad`.
+[PR #124](https://github.com/NixMcRetro/VRAMpage-MD/pull/124) added the FM and
+PSG input dots at `9ea5a03d03d63d323027bd789ec6686ed6f5d91c`. Both passed the
+main checks and CodeQL. The audio run passed on retry after a queue-timing
+assertion failed on the first attempt.
+[Playback checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46755868832) ·
+[Playback CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46755869726) ·
+[Audio checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46705270886) ·
+[Audio CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46705270543)
+
 [PR #123](https://github.com/NixMcRetro/VRAMpage-MD/pull/123) updated Playwright
 to 1.65.2 at main commit `b1690e48bac3b389c0342ebe4c158180a209dd28`. All seven
 [main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46642843883)
