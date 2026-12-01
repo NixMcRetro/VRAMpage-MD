@@ -68,7 +68,7 @@ node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js
 ```
 
 The preview ROM is
-`demo-cart/show-lab/build/playback-preview/VRAMpage-MD-Demo-Cart-Playback-Preview.bin`.
+`demo-cart/show-lab/build/playback-preview/VRAMpage-MD-Demo-Cart-v0.3.9a.bin`.
 The optional test command uses the runtime core to verify the preview under
 NTSC and PAL.
 
