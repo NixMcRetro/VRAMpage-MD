@@ -14,7 +14,11 @@ APPROVED_KIT_SHA256 = 'fb073ee201ce73072c83a569742a644c2f8c7816e102ffd55ce723154
 assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256, 'Base ROM source kit changed'
 # Isolated owner-review ROM only. Normal 180-second cartridge is untouched.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
+PLAYBACK_PREVIEW=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')=='1'
+if PLAYBACK_PREVIEW and HOOK_PREVIEW:
+    raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
+if PLAYBACK_PREVIEW: OUT=OUT/'playback-preview'
 if HOOK_PREVIEW: OUT=OUT/'music-lab'
 OUT.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(BASE_KIT) as archive:
@@ -169,6 +173,9 @@ PANEL_X0,PANEL_X1=8,144
 PANEL_Y0,PANEL_Y1=64,168
 CHOICES=('CHROMATIC VORTEX','NEON AURORA','SPRITE STORM','CHROMA REACTOR','PSG SOUND')
 LABEL_YS=(69,81,93,105,117)
+if PLAYBACK_PREVIEW:
+    CHOICES+=('FM MUSIC LOOP',)
+    LABEL_YS+=(129,)
 BASE_TITLE_CELLS=[int.from_bytes(TILEMAP[i:i+2],'big') for i in range(0,len(TILEMAP),2)]
 selector_pixels={}
 def label_pixels(text,x,y,colour=4):
@@ -207,6 +214,17 @@ for ty in range(28):
     for tx in range(40):
         if any(x0<=tx*8<x1 and y0<=ty*8<y1 for x0,y0,x1,y1 in UI_BLOCKS):
             title_cells[ty*40+tx]=get_ui_tile(tx,ty)
+if PLAYBACK_PREVIEW:
+    music_title_cells=title_cells[:]
+    selector_pixels.clear()
+    label_pixels('FM MUSIC LOOP',20,69,8)
+    label_pixels('START: RETURN',20,85)
+    for ty in range(PANEL_Y0//8,PANEL_Y1//8):
+        for tx in range(PANEL_X0//8,PANEL_X1//8):
+            music_title_cells[ty*40+tx]=get_ui_tile(tx,ty)
+    for ty in range(24,27):
+        for tx in range(11,32):
+            music_title_cells[ty*40+tx]=get_ui_tile(tx,ty)
 # Single 8x8 moving cursor, using the title's bright cyan in palette 0.
 # Do not let the approved static cyan arrow survive underneath it.
 arrow_rows=('10000000','11000000','11100000','11110000',
@@ -942,6 +960,14 @@ asm.movea(4,0xFF000A);asm.movew_imm_ai(4,0) # Uninitialised RAM is unsafe.
 # D7: menu selection 0..4. D3: previous 8-bit button state, for edge detection.
 # Button bits: UP=1 DOWN=2 LEFT=4 RIGHT=8 B=16 C=32 A=64 START=128.
 asm.moveq(7,0);asm.moveq(3,0)
+if PLAYBACK_PREVIEW:
+    # Preview state is independent of the FM tracker's enable/index.
+    SHOW_ACTIVE, SCENE_INDEX, SCENE_ACTION = 0xFF000E, 0xFF0010, 0xFF0012
+    for address in (SHOW_ACTIVE, SCENE_INDEX, SCENE_ACTION):
+        asm.movea(4,address);asm.movew_imm_ai(4,0)
+    for volume in (0x9F,0xBF,0xDF,0xFF):
+        asm.moveb_imm_ai(5,volume)
+    asm.bsr('music_start')
 asm.label('whole_demo')
 asm.bsr('load_title')
 asm.bsr('draw_cursor')
@@ -967,37 +993,82 @@ asm.movew_d_d(2,1);asm.andiw(1,0x000A)
 asm.bne('select_next')
 asm.dbra(6,'menu_tick')
 asm.label('auto_cycle')
-asm.bsr('music_start')
-asm.bsr('show_intro')
-for name in ('vortex','aurora','sprites','colour'):
+if PLAYBACK_PREVIEW:
+    asm.movea(4,SHOW_ACTIVE);asm.movew_imm_ai(4,1)
+    asm.moveq(0,0);asm.bra('launch_scene')
+else:
+    asm.bsr('music_start')
+    asm.bsr('show_intro')
+    for name in ('vortex','aurora','sprites','colour'):
+        asm.movea(4,0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
+        asm.beq('show_finished')
+        asm.bsr('run_'+name)
     asm.movea(4,0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
     asm.beq('show_finished')
-    asm.bsr('run_'+name)
-asm.movea(4,0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
-asm.beq('show_finished')
-asm.bsr('show_finale')
-asm.label('show_finished')
-asm.bsr('music_stop')
-asm.bra('whole_demo')
+    asm.bsr('show_finale')
+    asm.label('show_finished')
+    asm.bsr('music_stop')
+    asm.bra('whole_demo')
 asm.label('select_previous')
 asm.subq(7)
 asm.tstw(7);asm.bpl('nav_updated')
-asm.moveq(7,4);asm.bra('nav_updated')
+asm.moveq(7,len(CHOICES)-1);asm.bra('nav_updated')
 asm.label('select_next')
-asm.addq(7);asm.cmpiw(7,5);asm.bne('nav_updated')
+asm.addq(7);asm.cmpiw(7,len(CHOICES));asm.bne('nav_updated')
 asm.moveq(7,0)
 asm.label('nav_updated')
 asm.bsr('draw_cursor')
 asm.bsr('reset_idle')
 asm.bra('menu_tick')
 asm.label('manual_launch')
-for i,name in enumerate(('vortex','aurora','sprites','colour')):
-    asm.cmpiw(7,i);asm.beq('manual_'+name)
-asm.bsr('run_audio');asm.bra('whole_demo')
-for n in ('vortex','aurora','sprites','colour'):
-    asm.label('manual_'+n)
-    asm.bsr('run_'+n)
+if PLAYBACK_PREVIEW:
+    asm.cmpiw(7,4);asm.beq('manual_psg')
+    asm.cmpiw(7,5);asm.beq('manual_fm')
+    asm.movew_d_d(7,0);asm.addq(0,1)
+    asm.label('launch_scene')
+    asm.movea(4,SCENE_INDEX);asm.movew_d_ai(0,4)
+    asm.movea(4,SCENE_ACTION);asm.movew_imm_ai(4,0)
+    for index,name in enumerate(('show_intro','run_vortex','run_aurora','run_sprites','run_colour','show_finale')):
+        asm.cmpiw(0,index);asm.bne('skip_dispatch_'+name)
+        asm.bsr(name);asm.bra('scene_return')
+        asm.label('skip_dispatch_'+name)
+    asm.label('scene_return')
+    asm.movea(4,SCENE_ACTION);asm.movew_ai_d(4,0)
+    asm.cmpiw(0,2);asm.beq('return_from_show')
+    asm.tstw(0);asm.bne('step_scene')
+    asm.movea(4,SHOW_ACTIVE);asm.movew_ai_d(4,0);asm.tstw(0)
+    asm.beq('return_from_show')
+    asm.movea(4,SCENE_INDEX);asm.movew_ai_d(4,1)
+    asm.cmpiw(1,5);asm.beq('return_from_show')
+    asm.moveq(0,1)
+    asm.label('step_scene')
+    asm.movea(4,SCENE_INDEX);asm.movew_ai_d(4,1)
+    asm.addw(1,0)
+    asm.bpl('scene_nonnegative')
+    asm.moveq(0,5)
+    asm.label('scene_nonnegative')
+    asm.cmpiw(0,6);asm.bne('launch_scene')
+    asm.moveq(0,0);asm.bra('launch_scene')
+    asm.label('return_from_show')
+    asm.movea(4,SHOW_ACTIVE);asm.movew_imm_ai(4,0)
     asm.bra('whole_demo')
+    asm.label('manual_psg')
+    asm.bsr('music_stop');asm.bsr('run_audio')
+    asm.bsr('music_start');asm.bra('whole_demo')
+    asm.label('manual_fm')
+    asm.bsr('load_music_title')
+    asm.label('music_menu_tick')
+    asm.bsr('wait_vblank');asm.bsr('poll_buttons')
+    asm.andiw(2,0x80);asm.beq('music_menu_tick')
+    asm.bra('whole_demo')
+else:
+    for i,name in enumerate(('vortex','aurora','sprites','colour')):
+        asm.cmpiw(7,i);asm.beq('manual_'+name)
+    asm.bsr('run_audio');asm.bra('whole_demo')
+    for n in ('vortex','aurora','sprites','colour'):
+        asm.label('manual_'+n)
+        asm.bsr('run_'+n)
+        asm.bra('whole_demo')
 
 asm.label('reset_idle')
 asm.movea(2,0xA10001);asm.moveb_ai_d(2,0);asm.andib(0,0x40)
@@ -1033,6 +1104,27 @@ asm.eorb(3,2);asm.andb(1,2) # rising edges only
 asm.movew_d_d(1,3)
 asm.rts()
 
+def preview_scene_input(end_label):
+    # D2 retains the polled buttons for Chroma Reactor's A/B/C controls.
+    asm.bsr('preview_scene_action')
+    asm.tstw(1);asm.bne(end_label)
+
+if PLAYBACK_PREVIEW:
+    asm.label('preview_scene_action')
+    asm.movea(4,SCENE_ACTION)
+    asm.movew_d_d(2,1);asm.andiw(1,0x80)
+    asm.bne('preview_scene_return')
+    asm.movew_d_d(2,1);asm.andiw(1,0x05)
+    asm.bne('preview_scene_previous')
+    asm.movew_d_d(2,1);asm.andiw(1,0x0A)
+    asm.beq('preview_scene_input_end')
+    asm.movew_imm_ai(4,1);asm.rts()
+    asm.label('preview_scene_previous')
+    asm.movew_imm_ai(4,0xFFFF);asm.rts()
+    asm.label('preview_scene_return')
+    asm.movew_imm_ai(4,2)
+    asm.label('preview_scene_input_end');asm.rts()
+
 asm.label('run_vortex')
 asm.bsr('load_vortex')
 asm.movea(2,0xA10001);asm.moveb_ai_d(2,0);asm.andib(0,0x40)
@@ -1066,8 +1158,11 @@ asm.movew_imm_d(4,PHASES-1)
 asm.label('phase_ok_vortex')
 asm.addq(5,1)
 asm.bsr('poll_buttons')
-asm.andiw(2,0x0080)
-asm.bne('scene_abort_vortex')
+if PLAYBACK_PREVIEW:
+    preview_scene_input('scene_end_vortex')
+else:
+    asm.andiw(2,0x0080)
+    asm.bne('scene_abort_vortex')
 asm.dbra(6,'tick_vortex')
 asm.bra('scene_end_vortex')
 asm.label('scene_abort_vortex')
@@ -1108,8 +1203,11 @@ asm.movew_imm_d(4,PHASES-1)
 asm.label('phase_ok_aurora')
 asm.addq(5,1)
 asm.bsr('poll_buttons')
-asm.andiw(2,0x0080)
-asm.bne('scene_abort_aurora')
+if PLAYBACK_PREVIEW:
+    preview_scene_input('scene_end_aurora')
+else:
+    asm.andiw(2,0x0080)
+    asm.bne('scene_abort_aurora')
 asm.dbra(6,'tick_aurora')
 asm.bra('scene_end_aurora')
 asm.label('scene_abort_aurora')
@@ -1147,8 +1245,11 @@ asm.movew_imm_d(4,SPRITE_PHASES-1)
 asm.label('sprite_phase_done')
 asm.addq(5,1)
 asm.bsr('poll_buttons')
-asm.andiw(2,0x0080)
-asm.bne('scene_abort_sprites')
+if PLAYBACK_PREVIEW:
+    preview_scene_input('scene_end_sprites')
+else:
+    asm.andiw(2,0x0080)
+    asm.bne('scene_abort_sprites')
 asm.dbra(6,'tick_sprites')
 asm.bra('scene_end_sprites')
 asm.label('scene_abort_sprites')
@@ -1190,7 +1291,10 @@ asm.movew_imm_d(4,PHASES-1)
 asm.label('colour_phase_done')
 asm.bsr('poll_buttons')
 # START always exits. B restores unmodified CRAM/HScroll on the next frame.
-asm.movew_d_d(2,1);asm.andiw(1,0x0080);asm.bne('scene_abort_colour')
+if PLAYBACK_PREVIEW:
+    preview_scene_input('scene_end_colour')
+else:
+    asm.movew_d_d(2,1);asm.andiw(1,0x0080);asm.bne('scene_abort_colour')
 asm.movew_d_d(2,1);asm.andiw(1,0x0010);asm.bne('colour_bend_reset')
 # C invokes the most pronounced deliberate VDP distortion.
 asm.movew_d_d(2,1);asm.andiw(1,0x0020);asm.bne('colour_bend_max')
@@ -1308,7 +1412,7 @@ asm.movel_imm_ai(0,0x74000003) # VRAM $F400
 asm.movew_imm_d(0,319)
 asm.label('clear_sprites_loop');asm.movew_imm_ai(1,0);asm.dbra(0,'clear_sprites_loop');asm.rts()
 
-for name in ('title','vortex','aurora','sprites','colour','audio'):
+for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_title',) if PLAYBACK_PREVIEW else ()):
     asm.label('load_'+name)
     asm.bsr('disable_display')
     asm.bsr('clear_sprites')
@@ -1318,7 +1422,7 @@ for name in ('title','vortex','aurora','sprites','colour','audio'):
     # Use full-width scroll for non-FX scenes; 1-cell horizontal bands in FX scenes.
     asm.movew_imm_ai(0,0x8B02 if name in ('vortex','aurora','colour') else 0x8B00)
     if name not in ('vortex','aurora'):
-        if name=='title':
+        if name in ('title','music_title'):
             asm.bsr('load_palettes')  # Preserve approved captain and logo colours.
         else:
             # Procedural scenes need the corresponding procedural palette,
@@ -1357,7 +1461,7 @@ asm.label('sound_off');asm.moveb_imm_ai(5,0x9F);asm.rts()
 # isolated scene countdown. Manual menu launches retain their old durations.
 for name,seconds in (('vortex',30),('aurora',30),('sprites',35),('colour',40)):
     asm.label('show_duration_'+name)
-    asm.movea(4,0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
+    asm.movea(4,SHOW_ACTIVE if PLAYBACK_PREVIEW else 0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
     asm.beq('duration_done_'+name)
     asm.movea(4,0xA10001);asm.moveb_ai_d(4,0);asm.andib(0,0x40)
     asm.bne('duration_pal_'+name)
@@ -1378,8 +1482,12 @@ asm.label('intro_loop')
 asm.bsr('wait_vblank')
 asm.movel_imm_ai(0,0xC0340000);asm.movew_imm_ai(1,0x04EE)
 asm.bsr('poll_buttons')
-asm.andiw(2,0x80);asm.bne('intro_abort')
+if PLAYBACK_PREVIEW:
+    preview_scene_input('intro_preview_end')
+else:
+    asm.andiw(2,0x80);asm.bne('intro_abort')
 asm.dbra(6,'intro_loop')
+if PLAYBACK_PREVIEW: asm.label('intro_preview_end')
 asm.rts()
 asm.label('intro_abort')
 asm.movea(4,0xFF0006);asm.movew_imm_ai(4,0);asm.rts()
@@ -1394,7 +1502,10 @@ asm.label('finale_loop')
 asm.bsr('wait_vblank')
 asm.movel_imm_ai(0,0xC0340000);asm.movew_imm_ai(1,0x04EE)
 asm.bsr('poll_buttons')
-asm.andiw(2,0x80);asm.bne('finale_end')
+if PLAYBACK_PREVIEW:
+    preview_scene_input('finale_end')
+else:
+    asm.andiw(2,0x80);asm.bne('finale_end')
 asm.dbra(6,'finale_loop')
 asm.label('finale_end');asm.rts()
 
@@ -1445,7 +1556,7 @@ asm.bra('music_first_note')
 asm.label('music_region_ntsc')
 asm.movea(4,0xFF0008);asm.movew_imm_ai(4,60)
 asm.label('music_first_note')
-for volume in (0x9F,0xBF,0xDF,0xFF):
+for volume in (() if PLAYBACK_PREVIEW else (0x9F,0xBF,0xDF,0xFF)):
     asm.moveb_imm_ai(5,volume) # Reset PSG state in NTSC and PAL.
 asm.bsr('music_event');asm.rts()
 
@@ -1485,7 +1596,13 @@ asm.movea(4,0xFF0000);asm.movew_d_ai(0,4);asm.rts()
 
 asm.label('music_event')
 asm.movea(4,0xFF0002);asm.movew_ai_d(4,0)
-asm.cmpiw(0,SHOW_STEPS);asm.beq('music_event_end')
+asm.cmpiw(0,SHOW_STEPS)
+if PLAYBACK_PREVIEW:
+    asm.bne('music_event_index')
+    asm.moveq(0,0)
+    asm.label('music_event_index')
+else:
+    asm.beq('music_event_end')
 asm.addq(0,1);asm.movew_d_ai(0,4)
 asm.subq(0,1);asm.lslw(0,4)
 asm.movea_ref(4,'show_music')
@@ -1508,25 +1625,26 @@ for ch in range(6):
     asm.moveq(0,0xA0+slot_ch);asm.bsr('ym_write_high' if bank else 'ym_write')
     ym_reg(0x28,0xF0+key_channel)
     asm.label('music_rest_'+str(ch))
-# Each native PSG hit has a bounded, per-frame attenuation envelope.
-asm.moveq(2,0);asm.w(0x141C) # MOVE.B (A4)+,D2: drum code.
-for flag,(name,_,atten) in enumerate(PSG_DRUMS,1):
-    asm.cmpiw(2,flag);asm.beq('music_'+name)
-# Drum rest: stop the previous noise decay and silence the noise channel.
-asm.moveb_imm_ai(5,0xFF)
-asm.movea(4,0xFF000A);asm.movew_imm_ai(4,0)
-asm.bra('music_drum_end')
-for name,noise_control,atten in PSG_DRUMS:
-    asm.label('music_'+name)
-    asm.moveb_imm_ai(5,noise_control)
-    asm.moveb_imm_ai(5,0xF0|atten)
-    asm.movea(4,0xFF000A);asm.movew_imm_ai(4,15-atten)
-    asm.movea(4,0xFF000C);asm.movew_imm_ai(4,atten)
+if not PLAYBACK_PREVIEW:
+    # Each native PSG hit has a bounded, per-frame attenuation envelope.
+    asm.moveq(2,0);asm.w(0x141C) # MOVE.B (A4)+,D2: drum code.
+    for flag,(name,_,atten) in enumerate(PSG_DRUMS,1):
+        asm.cmpiw(2,flag);asm.beq('music_'+name)
+    # Drum rest: stop the previous noise decay and silence the noise channel.
+    asm.moveb_imm_ai(5,0xFF)
+    asm.movea(4,0xFF000A);asm.movew_imm_ai(4,0)
     asm.bra('music_drum_end')
-asm.label('music_drum_end')
-asm.w(0x141C) # Authored phrase/transition accent marker
-asm.w(0x141C) # Two reserved bytes keep 16-byte event alignment.
-asm.w(0x141C)
+    for name,noise_control,atten in PSG_DRUMS:
+        asm.label('music_'+name)
+        asm.moveb_imm_ai(5,noise_control)
+        asm.moveb_imm_ai(5,0xF0|atten)
+        asm.movea(4,0xFF000A);asm.movew_imm_ai(4,15-atten)
+        asm.movea(4,0xFF000C);asm.movew_imm_ai(4,atten)
+        asm.bra('music_drum_end')
+    asm.label('music_drum_end')
+    asm.w(0x141C) # Authored phrase/transition accent marker
+    asm.w(0x141C) # Two reserved bytes keep 16-byte event alignment.
+    asm.w(0x141C)
 asm.label('music_event_end');asm.rts()
 
 asm.append('show_music',SHOW_MUSIC)
@@ -1538,6 +1656,8 @@ asm.append('palette_static_cool',FX_PALETTES['aurora'][:128])
 for name,cell in [('title',title_cells),('vortex',VORTEX_MAP),('aurora',AURORA_MAP),('sprites',sprite_cells),('colour',colour_cells),('audio',audio_cells)]:
     asm.append('map_'+name, b''.join(struct.pack('>H',v) for v in cell)
                if name in ('vortex','aurora') else full_map(cell, fill_edges=name=='colour'))
+if PLAYBACK_PREVIEW:
+    asm.append('map_music_title',full_map(music_title_cells))
 for name in ('vortex','aurora'):
     asm.append('scroll_'+name,FX_SCROLLS[name])
     asm.append('palframes_'+name,FX_PALETTES[name])
@@ -1567,7 +1687,8 @@ if len(rom)%2:rom+=b'\x00'
 rom[0x1A4:0x1A8]=struct.pack('>I',len(rom)-1)
 checksum=sum(struct.unpack_from('>H',rom,i)[0] for i in range(0x200,len(rom),2))&0xFFFF
 rom[0x18E:0x190]=struct.pack('>H',checksum)
-(OUT/('VRAMpage-MD-Demo-Cart-v0.3.8-Hook-Preview.bin' if HOOK_PREVIEW
+(OUT/('VRAMpage-MD-Demo-Cart-Playback-Preview.bin' if PLAYBACK_PREVIEW
+      else 'VRAMpage-MD-Demo-Cart-v0.3.8-Hook-Preview.bin' if HOOK_PREVIEW
       else 'VRAMpage-MD-Demo-Cart-v0.3.8-Show.bin')).write_bytes(rom)
 report={
  'romSize':len(rom),'checksum':f'{checksum:04X}',
@@ -1586,7 +1707,7 @@ report={
           'keyCentre':'A major / F-sharp minor',
           'heldNoteMarker':255,
           'harmonies':['A','D','E','F#m','Bm'],
-          'fmChannels':[0,1,2,3,4,5],'psgNoise':True,'patches':[x[0] for x in SHOW_PATCHES],
+          'fmChannels':[0,1,2,3,4,5],'psgNoise':not PLAYBACK_PREVIEW,'patches':[x[0] for x in SHOW_PATCHES],
           'psgDrumAttenuation':{n:a for n,_,a in PSG_DRUMS},
           'psgVblankDecay':True,
           'fmPatchEnvelopeModel':'per-operator AR/D1R/D2R/SL-RR',
@@ -1619,5 +1740,10 @@ report={
                  'Intended hardware scrolling and CRAM writes require Genesis Plus GX validation',
                  'Historical public v0.5.0 unchanged; future builds may autoload this verified original cartridge',
                  '68000 drives YM2612 while Z80 stays halted in this cartridge']}
+if PLAYBACK_PREVIEW:
+    report['show']['playMode']='FM starts at boot; visuals start after menu idle'
+    report['music']['psgVblankDecay']=False
+    report['music']['percussion']=[]
+    report['restrictions'][0]='Experimental playback preview; outside the approved cartridge manifest'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))
