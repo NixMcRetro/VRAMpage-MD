@@ -1,3 +1,13 @@
+## Development Update — Bus Activity and Demo Cart Controls
+
+- Show recent FM and PSG input writes and bit changes in the audio chip panels.
+- Show recent address or data-line activity in Work RAM for the selected access
+  direction. In VRAM Transaction mode, show address-line changes from modelled
+  CPU and DMA accesses.
+- Build the opt-in Demo Cart v0.3.9a with FM at startup, D-pad scene skipping,
+  and separate PSG Sound and FM Music Loop menu entries.
+- Support letter suffixes for prerelease cartridge and website versions.
+
 ## v0.5.2 — Full Demo Cart and Browser Stabilisation
 
 - Promote the owner-approved full Demo Cart v0.3.8 from PR #106 to the manifest
