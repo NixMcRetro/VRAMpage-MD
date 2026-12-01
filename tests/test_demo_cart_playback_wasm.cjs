@@ -8,8 +8,8 @@ const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'ro
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
 const rom = fs.readFileSync(path.join(preview, romFile));
-assert.ok(rom.toString('ascii', 0x120, 0x150).includes(`V${betaVersion} BETA`));
-assert.ok(rom.toString('ascii', 0x150, 0x180).includes(`V${betaVersion} BETA`));
+assert.equal(rom.toString('ascii', 0x120, 0x150).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
+assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 
 (async () => {
   for (const [region, fps] of [[1, 60], [2, 50]]) {
