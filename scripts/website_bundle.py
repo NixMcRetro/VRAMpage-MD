@@ -234,7 +234,7 @@ def _render_index(data: bytes, beta_version: str | None) -> bytes:
             raise BundleError("Beta version must be three numbers and one lowercase letter, such as 0.5.3a.")
         html, count = re.subn(
             r'<span id="releaseFooter">[^<]*</span>',
-            f'<span id="releaseFooter">VRAMpage MD &nbsp;·&nbsp; v{beta_version} beta</span>',
+            f'<span id="releaseFooter">VRAMpage MD &nbsp;·&nbsp; v{beta_version}</span>',
             html,
         )
         if count != 1:
