@@ -21,7 +21,7 @@ RAM research and soak evidence when the relevant source is unchanged.
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
-| Browser CI maintenance | Review [cache PR #119](https://github.com/NixMcRetro/VRAMpage-MD/pull/119), then [Playwright PR #120](https://github.com/NixMcRetro/VRAMpage-MD/pull/120) | Verify the dependency and runner or browser compatibility, all seven protected checks and CodeQL on each current integration candidate, then verify main after each merge |
+| Browser CI maintenance | Integrate the [Playwright 1.65.2 update](https://github.com/NixMcRetro/VRAMpage-MD/pull/120) after the [cache update](https://github.com/NixMcRetro/VRAMpage-MD/pull/122) | Verify the dependency and runner or browser compatibility, all seven protected checks and CodeQL on each current integration candidate, then verify main after each merge |
 | Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
 
 [PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) integrated the full

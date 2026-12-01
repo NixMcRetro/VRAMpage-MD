@@ -7,11 +7,15 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
-Main at `57745790c1dd810aaf0da19ebba18e7edc4718a4` refreshed the README,
-User Guide and release navigation tests. All seven
-[source/browser/package checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/45602269229)
-and four [CodeQL analyses](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/45602269214)
-passed. Dependency candidates need their own checks against current main.
+[PR #122](https://github.com/NixMcRetro/VRAMpage-MD/pull/122) pinned the cache
+actions to v6.1.0 at main commit `d46debcc9788fda4177e967c613aa196565683b5`.
+The final integration candidate passed all seven
+[protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46639812171)
+and four [CodeQL analyses](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46639806745).
+The merged tree matches the reviewed candidate. The earlier
+[documentation and release navigation update](https://github.com/NixMcRetro/VRAMpage-MD/pull/121)
+passed its own [source checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/45602269229)
+and [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/45602269214).
 
 [PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) integrated the full
 180-second Demo Cart v0.3.8 as the default at release commit
