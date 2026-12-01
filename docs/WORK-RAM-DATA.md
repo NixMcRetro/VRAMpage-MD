@@ -62,6 +62,8 @@ selector and remains independent of the active fault and its markers.
   longword, including RAM instruction fetches. It also covers banked Z80 stores
   into Work RAM and VDP DMA reads that the emulator routes through Work RAM.
   Z80 reads of the Work RAM window follow the emulator's unused-read path.
+  Odd word addresses without a fault retain the core's native path and are
+  outside the activity sample.
 - Values are observed before data fault projection. A read sees the value at
   the mapped address before any read data fault. A write sees the incoming value
   before data masking or write inhibition. The **Writes** view still shows
