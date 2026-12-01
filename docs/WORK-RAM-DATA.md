@@ -45,3 +45,18 @@ Cuts approximate a disconnected input as stuck low; they do not predict floating
 voltages, contention, refresh failure or physical short-circuit behavior. Region
 clock selection does not establish a motherboard revision. Add a physical model
 selector only when a second evidenced model has meaningful implemented differences.
+
+## Proposed Work RAM activity monitor
+
+The [FM and PSG indicator review](https://github.com/NixMcRetro/VRAMpage-MD/pull/124)
+establishes the display convention. Review a Work RAM monitor after the
+audio indicators have been accepted.
+
+- In Address view, show changes in the modelled A1–A15 address bits.
+- In Data view, show which byte lanes carried a transfer and which bits
+  changed between observed values. A zero still occupies a lane.
+- Respect the active Read, Write, or Read + Write filter. Keep activity
+  independent of the fault mechanism and leave the fault markers visible.
+- Verify odd and even byte accesses, words, reset and monitor disable.
+  Record coverage of any additional CPU or DMA paths being observed.
+  Retain the qualified PAL topology reference for the illustration.
