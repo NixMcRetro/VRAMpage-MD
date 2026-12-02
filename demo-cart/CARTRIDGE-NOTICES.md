@@ -20,6 +20,10 @@ contains no commercial recordings or transcribed commercial music. The separate
 20-second Music Lab audition is experimental and is not a bundled cartridge.
 The earlier `fx-lab/build_fx.py` remains available for historical regressions.
 
+On 2 December 2026 (Sydney), the owner authorized bundling the playback ROM
+v0.3.9a. `show-lab/build_playback.py` builds this selectable variant from the
+same original program and artwork. The manifest records both ROMs.
+
 The **Colour Test** is the VRAMpage MD project's original program and graphics
 created for the VRAMpage MD blog illustration. Its source was copied byte for
 byte from the original published `build_colour_test.py`; the published ZIP's

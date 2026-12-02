@@ -16,10 +16,12 @@ def main(argv=None):
     parser.add_argument("--output", required=True, type=Path,
                         help="new or empty directory for the website bundle")
     parser.add_argument("--beta-version", help="footer beta identifier, such as 0.5.3a")
+    parser.add_argument("--published-beta", action="store_true",
+                        help="link to the GitHub source mirror for the supplied beta version")
     args = parser.parse_args(argv)
     destination = args.output.expanduser().absolute()
     try:
-        result = build(ROOT, destination, beta_version=args.beta_version)
+        result = build(ROOT, destination, beta_version=args.beta_version, published_beta=args.published_beta)
         verify_website(destination, ROOT)
     except (BundleError, CartridgeError, OSError, ValueError) as error:
         print(f"Cannot build website bundle: {error}", file=sys.stderr)

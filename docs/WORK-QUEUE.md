@@ -37,7 +37,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | Review item | Pull requests and current status |
 | --- | --- |
 | Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. The new listening comparison is tracked by [#130][pr130]. |
-| ROM controls and sound modes | [#125][pr125] merged. The opt-in v0.3.9a preview starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
+| ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
 | Work RAM activity | [#129][pr129] merged. The monitor shows address transitions or data-lane activity in the selected read/write direction. The optional physical NTSC VA6 question remains in [#73][issue73]. |
 | VRAM activity | [#128][pr128] merged. The monitor shows logical-byte address activity in Transaction mode. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
@@ -88,8 +88,8 @@ respective approvals. Preserve public artifacts. Future version bumps, release
 publication and McRetro.net deployment each require separate explicit approval.
 
 [site/cartridges.json](../site/cartridges.json) owns approved identities: default
-Demo Cart **v0.3.8** and original Colour Test **v1**. The short Music Lab audition
-is experimental and excluded.
+Demo Cart **v0.3.8**, selectable Demo Cart **v0.3.9a** and original Colour Test
+**v1**. The short Music Lab audition remains an experimental listening reference.
 Every future complete browser/static bundle includes all manifest-approved
 cartridges, matching source and notices under the
 [cartridge maintenance policy](BUILT-IN-CARTRIDGES.md). Preserve original Demo Cart

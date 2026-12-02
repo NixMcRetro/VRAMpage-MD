@@ -7,6 +7,13 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
+The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
+v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256
+`ac9b8cb098b6cdb9f6b62c9d00d18e15dc3dbc0d4141f6e31164fbd93ca06992`.
+The Genesis Plus GX WebAssembly checks passed in NTSC-U and PAL for all
+three cartridges, including FM at boot, D-pad skipping and the standalone
+sound modes in v0.3.9a.
+
 [PR #128](https://github.com/NixMcRetro/VRAMpage-MD/pull/128) added optional
 [VRAM activity](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor) at main
 commit `f47e0cd04dc8fa19f441d403d27ce37a823edd36`. The reviewed and merged trees

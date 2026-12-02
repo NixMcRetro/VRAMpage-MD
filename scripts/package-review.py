@@ -12,6 +12,7 @@ import zipfile
 
 from cartridges import (CartridgeError, approved_assets, load_manifest, source_paths,
                         verify_asset, verify_site)
+from website_bundle import BundleError as WebsiteBundleError, label_beta_footer
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,7 +94,7 @@ def _git_tracked_paths():
     return [os.fsdecode(item) for item in result.stdout.split(b"\0") if item]
 
 
-def _collect_paths(output_path):
+def _collect_paths(output_path, beta_version=None):
     manifest = verify_site(ROOT, load_manifest(ROOT))
     assets = approved_assets(manifest)
     paths = set(_git_tracked_paths())
@@ -115,6 +116,8 @@ def _collect_paths(output_path):
             continue
         data = source.read_bytes()
         verify_asset(relative, data, assets)
+        if relative == "site/index.html" and beta_version is not None:
+            data = label_beta_footer(data, beta_version)
         selected.append((relative, source, data))
 
     by_name = {name: data for name, _source, data in selected}
@@ -131,7 +134,7 @@ def _collect_paths(output_path):
     return selected
 
 
-def _build_info():
+def _build_info(beta_version=None):
     """Tie a runnable download to a clean, committed application source tree."""
     try:
         dirty = subprocess.check_output(
@@ -145,14 +148,17 @@ def _build_info():
     if dirty:
         raise BundleError("Commit tracked source changes before packaging so BUILD-INFO.json identifies the exact source.")
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    return json.dumps({"application": "VRAMpage MD", "application_version": version,
-                       "source_commit": commit, "package_format": 1}, indent=2).encode() + b"\n"
+    metadata = {"application": "VRAMpage MD", "application_version": version,
+                "source_commit": commit, "package_format": 1}
+    if beta_version is not None:
+        metadata["beta_version"] = beta_version
+    return json.dumps(metadata, indent=2).encode() + b"\n"
 
 
-def create_package(output_path):
+def create_package(output_path, *, beta_version=None):
     output_path = Path(output_path).expanduser().absolute()
-    selected = _collect_paths(output_path)
-    build_info = _build_info()
+    selected = _collect_paths(output_path, beta_version)
+    build_info = _build_info(beta_version)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED,
                          compresslevel=9) as archive:
@@ -176,10 +182,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path,
                         help="path for the ZIP file to create")
+    parser.add_argument("--beta-version", help="footer beta identifier, such as 0.5.3a")
     args = parser.parse_args(argv)
     try:
-        count = create_package(args.output)
-    except (BundleError, CartridgeError) as error:
+        count = create_package(args.output, beta_version=args.beta_version)
+    except (BundleError, CartridgeError, WebsiteBundleError) as error:
         print(f"Cannot create local review bundle: {error}", file=sys.stderr)
         return 1
     print(f"Created {args.output.expanduser().absolute()} with {count} files.")
