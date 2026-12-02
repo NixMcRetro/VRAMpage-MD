@@ -1,7 +1,7 @@
 # Built-In Cartridges
 
-The **Choose Cartridge** menu offers the approved Demo Cart, original Colour
-Test and **Load Your Own ROM…**. The latest approved Demo Cart starts by default.
+The **Choose Cartridge** menu offers the approved Demo Cart builds, original
+Colour Test and **Load Your Own ROM…**. Demo Cart v0.3.8 starts by default.
 Explicit selections always outrank older downloads, hashes and file reads.
 Selecting the file picker cancels an outstanding load even if dismissed.
 
@@ -23,6 +23,10 @@ not a built-in. The original v0.1 source kit, portrait and logo remain unchanged
 The manifest below records the exact reproducible approved identity. Earlier
 public packages retain their original cartridge bytes.
 
+On 2 December 2026 (Sydney), the owner approved bundling the latest playback
+ROM v0.3.9a with the latest browser. It appears as a separate cartridge in the
+v0.5.3a bundle and development builds. The v0.3.8 show is the startup choice.
+
 [`site/cartridges.json`](../site/cartridges.json) is the only current version,
 display name, path, source/build method, byte length, SHA-256 and licensing
 authority. `defaultCartridge` identifies the approved Demo Cart. Entries must
@@ -31,7 +35,7 @@ directories, branch names, tags or version numbers. Historical assets remain
 listed separately for exact preservation. The browser version in `VERSION`
 does not change when a cartridge changes.
 
-Both current built-ins are original project homebrew. The Colour Test source
+All built-ins are original project homebrew. The Colour Test source
 reproduces the existing blog download byte for byte and contains original
 program instructions and tile graphics, with no commercial game/SDK data.
 Owner approval authorizes its inclusion. Preserve the factual

@@ -196,10 +196,44 @@ class WebsiteBundleTests(unittest.TestCase):
     info = json.loads((dest / "build-info.json").read_text())
     self.assertEqual(info["beta_version"], "0.5.3b")
     self.assertEqual(info["application_version"], "0.5.1")
-    with zipfile.ZipFile(dest / info["source_archive"]["path"]) as archive:
+    self.assertNotIn("published_beta", info)
+    archive_rel = "source/VRAMpage-MD-v0.5.3b-corresponding-source.zip"
+    self.assertEqual(info["source_archive"]["path"], archive_rel)
+    self.assertIn(f'href="{archive_rel}"', source_page)
+    with zipfile.ZipFile(dest / archive_rel) as archive:
         self.assertEqual(archive.read("project/site/index.html"), index)
+        source = json.loads(archive.read("SOURCE-INFO.json"))
+        self.assertEqual(source["version"], "0.5.1")
+        self.assertEqual(source["beta_version"], "0.5.3b")
+        self.assertNotIn("published_beta", source)
     with self.assertRaisesRegex(BundleError, "Beta version"):
         build(root, self.tmp_path / "invalid", beta_version="0.5.3")
+    with self.assertRaisesRegex(BundleError, "published beta requires a beta version"):
+        build(root, self.tmp_path / "missing-beta", published_beta=True)
+
+  def test_published_beta_mirror_and_source_metadata(self):
+    root = _fixture(self.tmp_path)
+    dest = self.tmp_path / "published-beta"
+    build(root, dest, beta_version="0.5.3a", published_beta=True)
+    verify_website(dest, root)
+    page = (dest / "source-and-licences.html").read_text()
+    archive_name = "VRAMpage-MD-v0.5.3a-corresponding-source.zip"
+    self.assertIn(f'href="source/{archive_name}"', page)
+    self.assertIn(f'href="https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3a/{archive_name}"', page)
+    info_path = dest / "build-info.json"
+    info = json.loads(info_path.read_text())
+    self.assertEqual(info["application_version"], "0.5.1")
+    self.assertEqual(info["beta_version"], "0.5.3a")
+    self.assertIs(info["published_beta"], True)
+    source_info = verify_source_archive(dest / "source" / archive_name)
+    self.assertEqual(source_info["version"], "0.5.1")
+    self.assertEqual(source_info["beta_version"], "0.5.3a")
+    self.assertIs(source_info["published_beta"], True)
+    del info["published_beta"]
+    info_path.write_text(json.dumps(info))
+    _refresh_bundle_checksums(dest)
+    with self.assertRaisesRegex(BundleError, "beta metadata does not match"):
+        verify_website(dest, root)
 
   def test_failed_validation_leaves_nonempty_destination_untouched(self):
     tmp_path = self.tmp_path

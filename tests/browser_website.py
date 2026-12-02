@@ -43,6 +43,8 @@ window.Module=opts=>coreFactory(opts).then(core=>{window.testCore=core;return co
                         page.route('**/core/genplus.js', lambda route: route.fulfill(
                             content_type='application/javascript', body=core_js))
                         page.goto(origin + root.name + '/')
+                        release_version = build.get('beta_version', build['application_version'])
+                        expect(page.locator('#releaseFooter')).to_contain_text(f'v{release_version}')
                         default = next(c for c in manifest['cartridges'] if c['id'] == manifest['defaultCartridge'])
                         expect(page.locator('#romName')).to_have_text(default['displayName'].upper())
                         for cartridge in manifest['cartridges']:
@@ -75,7 +77,7 @@ window.Module=opts=>coreFactory(opts).then(core=>{window.testCore=core;return co
                         self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 390)
                         source_link = page.locator('a[href^="source/"][href$="-corresponding-source.zip"]')
                         expect(page.get_by_role('link', name='GitHub Release Source Mirror', exact=True)).to_have_attribute(
-                            'href', f'https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v{build["application_version"]}/VRAMpage-MD-v{build["application_version"]}-corresponding-source.zip')
+                            'href', f'https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v{release_version}/VRAMpage-MD-v{release_version}-corresponding-source.zip')
                         response = page.request.get(source_link.evaluate('node=>node.href'))
                         self.assertEqual(response.status, 200)
                         data = response.body()
@@ -83,6 +85,7 @@ window.Module=opts=>coreFactory(opts).then(core=>{window.testCore=core;return co
                         with zipfile.ZipFile(io.BytesIO(data)) as sources:
                             info = json.loads(sources.read('SOURCE-INFO.json'))
                             self.assertEqual(info['source_commit'], build['source_commit'])
+                            self.assertEqual(info.get('beta_version'), build.get('beta_version'))
                             for name, digest in info['core_sha256'].items():
                                 self.assertEqual(hashlib.sha256(sources.read('runtime/core/' + name)).hexdigest(), digest)
                                 self.assertEqual(hashlib.sha256((root / 'core' / name).read_bytes()).hexdigest(), digest)

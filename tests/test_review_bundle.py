@@ -11,6 +11,9 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from cartridges import source_paths  # noqa: E402
+
 PACKAGER = ROOT / "scripts" / "package-review.py"
 MANIFEST = json.loads((ROOT / "site/cartridges.json").read_text())
 ASSET_PATHS = ["site/" + entry["path"] for entry in MANIFEST["cartridges"]] + [asset["path"] for asset in MANIFEST["preservedAssets"]]
@@ -24,7 +27,7 @@ def make_checkout(root, *, wasm=True, include_rom=False):
         "START.command": b"#!/bin/bash\n",
         "docs/RUNNING-LOCALLY.md": b"Run guide",
         "scripts/serve.py": b"print('serve')\n",
-        "site/index.html": b"<html></html>",
+        "site/index.html": b'<html><footer><span id="releaseFooter">VRAMpage MD v0.2.7</span></footer></html>',
         "site/style.css": b"body {}",
         "site/app.js": b"// app",
         "site/cartridges.js": b"// cartridge helper",
@@ -52,8 +55,7 @@ def make_checkout(root, *, wasm=True, include_rom=False):
     # A complete current source fixture always carries the manifest, builders,
     # notices and every approved binary; no app.js marker changes this policy.
     sources = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', 'demo-cart'], text=True).splitlines()
-    for relative in set(sources + ASSET_PATHS + [
-            'site/cartridges.json', 'scripts/cartridges.py', 'scripts/build-demo-cart.py']):
+    for relative in set(sources + ASSET_PATHS) | source_paths(MANIFEST) | {'scripts/website_bundle.py'}:
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, target)
@@ -75,8 +77,8 @@ class ReviewBundleTests(unittest.TestCase):
         subprocess.run([sys.executable, str(ROOT / 'scripts/build-demo-cart.py')],
                        check=True, capture_output=True, text=True)
 
-    def run_packager(self, launcher, output):
-        return subprocess.run([sys.executable, str(launcher), "--output", str(output)],
+    def run_packager(self, launcher, output, *options):
+        return subprocess.run([sys.executable, str(launcher), "--output", str(output), *options],
                               capture_output=True, text=True, timeout=20)
 
     def test_package_has_launch_metadata_source_and_only_approved_roms(self):
@@ -120,6 +122,31 @@ class ReviewBundleTests(unittest.TestCase):
             rebuilt = subprocess.run([sys.executable, str(Path(directory) / "extracted/VRAMpage-MD/scripts/build-demo-cart.py")],
                                      capture_output=True, text=True)
             self.assertEqual(rebuilt.returncode, 0, rebuilt.stderr)
+
+    def test_beta_package_labels_footer_and_preserves_canonical_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "checkout"
+            root.mkdir()
+            launcher = make_checkout(root)
+            output = Path(directory) / "review.zip"
+            result = self.run_packager(launcher, output, "--beta-version", "0.5.3a")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            with zipfile.ZipFile(output) as archive:
+                root_info = archive.read("VRAMpage-MD/BUILD-INFO.json")
+                self.assertEqual(root_info, archive.read("VRAMpage-MD/site/build-info.json"))
+                metadata = json.loads(root_info)
+                self.assertEqual(metadata["application_version"], "0.2.7")
+                self.assertEqual(metadata["beta_version"], "0.5.3a")
+                index = archive.read("VRAMpage-MD/site/index.html")
+                self.assertIn(b"v0.5.3a</span>", index)
+                self.assertNotIn(b"source-and-licences.html", index)
+            self.assertIn(b"v0.2.7</span>", (root / "site/index.html").read_bytes())
+
+            invalid = Path(directory) / "invalid.zip"
+            result = self.run_packager(launcher, invalid, "--beta-version", "0.5.3")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Beta version", result.stderr)
+            self.assertFalse(invalid.exists())
 
     def test_all_manifest_assets_are_required_without_an_app_marker(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -22,6 +22,7 @@ approval.
 The **Choose Cartridge** menu offers:
 
 - **VRAMpage MD Demo Cart** — the approved v0.3.8 full show, started automatically.
+- **VRAMpage MD Demo Cart v0.3.9a** — available in the v0.5.3a browser and development builds. Starts FM at boot, supports D-pad scene skipping, and includes **05 PSG Sound** and **06 FM Music Loop**.
 - **VRAMpage MD Colour Test** — our original silent colour-pattern cartridge.
 - **Load Your Own ROM…** — select a compatible Mega Drive ROM; it stays local.
 
