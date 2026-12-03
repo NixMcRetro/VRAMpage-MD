@@ -4,11 +4,11 @@
 
 A browser workbench for experimental circuit-bending of the Sega Mega Drive / Genesis. Poke at video memory, play with Work RAM, and make the FM and PSG chips do wonderfully strange things.
 
-[**🎮 Play on McRetro.net**](https://mcretro.net/homepages/vrampage-md/) | [**📦 Download v0.5.2**](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip) | [**📚 Full guide**](USER-GUIDE.md)
+🎮 [**Play on McRetro.net**](https://mcretro.net/homepages/vrampage-md/) | 📦 [**Download v0.5.2**](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip) | 📚 [**Full guide**](USER-GUIDE.md)
 
 **Download:** v0.5.2. **Hosted version:** v0.5.1. Website updates are approved separately.
 
-## ⚡ What can you bend?
+## ⚡ What Can You Bend?
 
 | | |
 | --- | --- |
@@ -20,7 +20,7 @@ A browser workbench for experimental circuit-bending of the Sega Mega Drive / Ge
 
 These are experimental digital models, not electrically accurate motherboard simulations. Faults can freeze games or leave corrupted state.
 
-## 🎮 Built-in cartridges
+## 🎮 Built-In Cartridges
 
 - 🎆 **Demo Cart:** An original three-minute show (v0.3.8 in the v0.5.2 download).
 - 🌈 **Colour Test:** An original silent colour-pattern cartridge.
@@ -28,7 +28,7 @@ These are experimental digital models, not electrically accurate motherboard sim
 
 Try the demo, enable sound, and see how far you can bend the bits. No commercial games are bundled.
 
-## 🚀 Try it
+## 🚀 Try It
 
 [Open the hosted app](https://mcretro.net/homepages/vrampage-md/) in your browser, or download the complete browser ZIP and extract it.
 
@@ -41,7 +41,7 @@ For local use, open a terminal in the extracted VRAMpage-MD folder and run:
 
 Keep the terminal open; Ctrl+C stops the server. macOS users can also use START.command. Python 3 is required for local use, but no emulator compilation is necessary. GitHub's Code / Download ZIP is source-only.
 
-## 📚 Dig a little deeper
+## 📚 Dig a Little Deeper
 
 - [Full user and technical guide](USER-GUIDE.md) - controls, cartridges, recovery, and credits
 - [v0.5.2 release notes](docs/RELEASE-NOTES-v0.5.2.md) - what's new
@@ -53,12 +53,12 @@ Keep the terminal open; Ctrl+C stops the server. macOS users can also use START.
 - [Release history](docs/RELEASE-HISTORY.md) - older packages and source history
 - [Roadmap](ROADMAP.md) - what's next
 
-## ❤️ Source and credits
+## ❤️ Source and Credits
 
 VRAMpage MD by Nix McRetro, with Codex assistance. Built on Genesis Plus GX by Eke-Eke (building on Charles Mac Donald's Genesis Plus), with the WebAssembly port by h1romas4 and contributions from the original emulator component authors. See the [full credits](USER-GUIDE.md#-source-and-credits).
 
 The emulator's upstream terms include non-commercial distribution and complete corresponding-source requirements. Runnable packages include modified emulator source and notices. These terms do not grant rights to games.
 
-[📦 Corresponding source v0.5.2](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-corresponding-source.zip) | [🔐 Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt) | [📜 Third-party notices](THIRD-PARTY-NOTICES.md)
+📦 [Corresponding source v0.5.2](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-corresponding-source.zip) | 🔐 [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt) | 📜 [Third-party notices](THIRD-PARTY-NOTICES.md)
 
 **Happy bending! ⚡**
