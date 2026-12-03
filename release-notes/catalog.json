@@ -1,7 +1,29 @@
 {
-  "current": "v0.5.0",
+  "current": "v0.5.2",
   "repository": "NixMcRetro/VRAMpage-MD",
   "releases": [
+    {
+      "tag": "v0.5.2",
+      "title": "VRAMpage MD v0.5.2",
+      "source_commit": "bbb63443657fb96948ebec146ddbb1b00ba64b79",
+      "assets": [
+        "VRAMpage-MD-v0.5.2-browser.zip",
+        "VRAMpage-MD-v0.5.2-corresponding-source.zip",
+        "SHA256SUMS.txt"
+      ],
+      "update_notes": false
+    },
+    {
+      "tag": "v0.5.1",
+      "title": "VRAMpage MD v0.5.1",
+      "source_commit": "bc7369c943f1f7cda5167632077235b7630ad41b",
+      "assets": [
+        "VRAMpage-MD-v0.5.1-browser.zip",
+        "VRAMpage-MD-v0.5.1-corresponding-source.zip",
+        "SHA256SUMS.txt"
+      ],
+      "update_notes": false
+    },
     {
       "tag": "v0.5.0",
       "title": "VRAMpage MD v0.5.0",
@@ -140,6 +162,20 @@
       "title": "VRAMpage MD v0.1.0",
       "source_commit": "a391c4a715b11c810b07aee5ba8d1d032f3aa223",
       "assets": []
+    }
+  ],
+  "prereleases": [
+    {
+      "tag": "v0.5.3a",
+      "title": "VRAMpage MD v0.5.3a",
+      "source_commit": "75afb0a35a009489304eeb1b1d726b702012cbe3",
+      "assets": [
+        "VRAMpage-MD-v0.5.3a-browser.zip",
+        "VRAMpage-MD-v0.5.3a-corresponding-source.zip",
+        "SHA256SUMS.txt"
+      ],
+      "update_notes": false,
+      "prerelease": true
     }
   ]
 }
