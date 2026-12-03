@@ -83,8 +83,7 @@ class ReleaseCurationTests(unittest.TestCase):
         self.assertIn(current, history_targets, "Missing current browser download in history")
 
         # Derive the preservation requirements from the existing curation
-        # catalogue. Its scope is the historical releases through v0.5.0,
-        # not the newer separately managed releases.
+        # catalogue, including the newer protected stable releases.
         for entry in DATA["releases"]:
             tag = entry["tag"]
             packages = [name for name in entry["assets"] if name.endswith(".zip")]
@@ -164,7 +163,8 @@ class ReleaseCurationTests(unittest.TestCase):
             data["current"] = tag
             entry = {"tag": tag, "title": f"VRAMpage MD {tag}",
                      "source_commit": "b" * 40,
-                     "assets": [f"VRAMpage-MD-{tag}-browser.zip", "SHA256SUMS.txt"]}
+                     "assets": [f"VRAMpage-MD-{tag}-browser.zip", "SHA256SUMS.txt",
+                                f"VRAMpage-MD-{tag}-corresponding-source.zip"]}
             data["releases"].insert(0, entry)
             (root / "VERSION").write_text(tag[1:])
             (root / f"release-notes/{tag}.md").write_text(
@@ -191,30 +191,33 @@ class ReleaseCurationTests(unittest.TestCase):
                 self.validate_fixture(mutate)
 
     def test_remote_preflight_rejects_changed_tag_assets_and_unknown_release(self):
+        entries = DATA["releases"] + DATA.get("prereleases", [])
         def remote(path, changed=None):
             if path == "releases?per_page=100":
-                releases = [{"tag_name": e["tag"], "draft": False} for e in DATA["releases"]]
+                releases = [{"tag_name": e["tag"], "draft": False} for e in entries]
                 if changed == "unknown":
                     releases.append({"tag_name": "v0.99.0", "draft": False})
                 return releases
             tag = path.rsplit("/", 1)[-1]
-            entry = next(e for e in DATA["releases"] if e["tag"] == tag)
+            entry = next(e for e in entries if e["tag"] == tag)
             if path.startswith("git/ref/"):
                 return {"object": {"type": "commit", "sha": "0" * 40 if changed == "tag" else entry["source_commit"]}}
             assets = entry["assets"] + (["unexpected.bin"] if changed == "assets" else [])
-            return {"tag_name": tag, "draft": False, "prerelease": False,
+            return {"tag_name": tag, "draft": False, "prerelease": (not entry.get("prerelease", False) if changed == "status" else entry.get("prerelease", False)),
                     "assets": [{"name": name} for name in assets]}
         with patch.object(curator, "gh_get", side_effect=lambda repo, path: remote(path)):
-            self.assertEqual(len(curator.preflight(DATA)), len(DATA["releases"]))
-        for changed in ("tag", "assets", "unknown"):
+            self.assertEqual(len(curator.preflight(DATA)), len(entries))
+        for changed in ("tag", "assets", "unknown", "status"):
             with self.subTest(changed=changed), patch.object(curator, "gh_get", side_effect=lambda repo, path: remote(path, changed)):
                 with self.assertRaises(curator.CurationError):
                     curator.preflight(DATA)
 
     def test_protected_milestones_are_catalogued_without_note_rewrites(self):
         protected = {entry["tag"] for entry in DATA["releases"] if not entry.get("update_notes", True)}
-        self.assertEqual(protected, {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0"})
-        self.assertEqual(len(DATA["releases"]), 18)
+        self.assertEqual(protected, {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2"})
+        self.assertEqual(len(DATA["releases"]), 20)
+        self.assertEqual([e["tag"] for e in DATA["prereleases"]], ["v0.5.3a"])
+        self.assertTrue(all(e["prerelease"] and not e["update_notes"] for e in DATA["prereleases"]))
         self.assertEqual(len(CURATED), 14)
         self.validate_fixture(lambda data, root: None)
 

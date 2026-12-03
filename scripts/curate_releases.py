@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "release-notes/catalog.json"
-PRESERVED_RELEASES = {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0"}
+PRESERVED_RELEASES = {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2"}
 
 
 class CurationError(Exception):
@@ -50,6 +50,8 @@ def load_catalog():
                     if version >= (0, 5, 0) else
                     [f"VRAMpage-MD-{tag}-macos.zip", "SHA256SUMS.txt"]
                     if version >= (0, 2, 4) else [])
+        if version >= (0, 5, 1):
+            expected.append(f"VRAMpage-MD-{tag}-corresponding-source.zip")
         if sorted(entry["assets"]) != sorted(expected):
             raise CurationError(f"Unexpected asset policy for {tag}")
         if not update_notes:
@@ -63,6 +65,19 @@ def load_catalog():
             raise CurationError(f"Historical {tag} must state source-only status.")
     if tags != sorted(tags, key=lambda tag: tuple(map(int, tag[1:].split("."))), reverse=True):
         raise CurationError("Release entries must be newest first.")
+    prereleases = data.get("prereleases", [])
+    for entry in prereleases:
+        tag = entry["tag"]
+        if (not re.fullmatch(r"v0\.\d+\.\d+[a-z]", tag) or tag in tags or
+                entry.get("prerelease") is not True or entry.get("update_notes") is not False or
+                entry["title"] != f"VRAMpage MD {tag}" or
+                not re.fullmatch("[a-f0-9]{40}", entry["source_commit"])):
+            raise CurationError(f"Invalid protected prerelease: {tag}")
+        expected = [f"VRAMpage-MD-{tag}-browser.zip",
+                    f"VRAMpage-MD-{tag}-corresponding-source.zip", "SHA256SUMS.txt"]
+        if sorted(entry["assets"]) != sorted(expected):
+            raise CurationError(f"Unexpected prerelease assets: {tag}")
+        tags.append(tag)
     return data
 
 
@@ -78,19 +93,21 @@ def preflight(data):
     """Check every immutable source tag and attached file BEFORE changing notes."""
     remote = {}
     published = gh_get(data["repository"], "releases?per_page=100")
-    known = {item["tag"] for item in data["releases"]}
+    entries = data["releases"] + data.get("prereleases", [])
+    known = {item["tag"] for item in entries}
     if len(published) >= 100:
         raise CurationError("Release listing needs pagination; refusing incomplete preflight.")
     unexpected = [item["tag_name"] for item in published
                   if not item.get("draft") and item["tag_name"] not in known]
     if unexpected:
         raise CurationError(f"New published releases are missing from curation: {unexpected}")
-    for item in data["releases"]:
+    for item in entries:
         tag = item["tag"]
         rel = gh_get(data["repository"], f"releases/tags/{tag}")
         ref = gh_get(data["repository"], f"git/ref/tags/{tag}")
         assets = sorted(asset["name"] for asset in rel.get("assets", []))
-        if rel["tag_name"] != tag or rel.get("draft") or rel.get("prerelease"):
+        if (rel["tag_name"] != tag or rel.get("draft") or
+                bool(rel.get("prerelease")) != item.get("prerelease", False)):
             raise CurationError(f"Unexpected published release status: {tag}")
         if assets != sorted(item["assets"]):
             raise CurationError(f"Release assets differ for {tag}: {assets}")

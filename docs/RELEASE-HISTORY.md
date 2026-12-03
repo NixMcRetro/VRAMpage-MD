@@ -1,6 +1,6 @@
 # VRAMpage MD Releases and Source History
 
-**Latest published release:** v0.5.2 bundles the full Demo Cart v0.3.8 and
+**Latest stable release:** v0.5.2 bundles the full Demo Cart v0.3.8 and
 includes FM output-model selection and browser input and audio fixes.
 [PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) records integration
 and [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118) records verification
@@ -9,6 +9,8 @@ and publication. McRetro.net serves v0.5.1.
 [Download VRAMpage-MD-v0.5.2-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip) ·
 [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-corresponding-source.zip) ·
 [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt).
+
+**Optional prerelease:** [v0.5.3a](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3a) is available for testing; v0.5.2 remains the stable download.
 
 The earlier **v0.5.1** release remains unchanged:
 [Complete Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.1/VRAMpage-MD-v0.5.1-browser.zip) ·
