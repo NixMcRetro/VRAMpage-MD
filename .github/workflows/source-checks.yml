@@ -38,8 +38,8 @@ jobs:
             echo 'Potential ROM file found in tracked content'
             exit 1
           fi
-          if git ls-files | grep -E '^vendor/|^site/source/|^site/core/genplus\.(js|wasm)$'; then
-            echo 'Generated emulator/vendor output committed unexpectedly'
+          if git ls-files | grep -E '^vendor/|^site/source/|^site/core/genplus\.(js|wasm)$|^release/|^artifacts/'; then
+            echo 'Generated emulator/vendor/release/artifact output committed unexpectedly'
             exit 1
           fi
 
