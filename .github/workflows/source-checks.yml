@@ -2,7 +2,9 @@ name: VRAMpage MD source checks
 
 on:
   push:
-    branches: [main, 'import/**', 'feature/**', 'release/**', 'integration/**']
+    # PRs (including stacked PRs) already test branch changes.
+    # Unsubmitted branches can use manual dispatch; main retains exact-commit checks.
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
