@@ -5,6 +5,8 @@
 /site/source/
 /build/
 /dist/
+/release/
+/artifacts/
 *.o
 *.a
 *.wasm.map
