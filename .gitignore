@@ -5,6 +5,8 @@
 /site/source/
 /build/
 /dist/
+/release/
+/artifacts/
 *.o
 *.a
 *.wasm.map
@@ -49,7 +51,6 @@ SONIC.MD
 # User backups or local debug outputs
 *.before-vrampage-v0.1
 *.log
-.DS_Store
 
 # Reproducible original cartridge reports and generated artwork previews
 /demo-cart/fx-lab/build/
