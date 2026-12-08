@@ -36,13 +36,15 @@ commands for native/actual-WASM, three-browser/package, CodeQL, checksums and
 fresh archive rebuild verification before publication. Existing source/licence
 obligations and the historical [licence assessment](LICENCE-AUDIT-v0.5.1.md) remain.
 
-After protected PR/main checks and CodeQL pass on the final source, run
-**Prepare v0.5.2 browser release draft**. It verifies packaged source/version,
-core hashes, both ZIP checksums and the exact tag commit, creates only an absent
-tag and refuses to replace a public release. Review the downloaded draft assets
-and publish the approved v0.5.2 release only after every gate passes. See
-[release notes](RELEASE-NOTES-v0.5.2.md). A website deployment needs its own
-approval and reviewed website PR.
+The v0.5.2 draft publication workflow has completed its purpose and is retired.
+Its historical source and validation remain in the release and Git history.
+For a future separately approved version, run **Build VRAMpage MD website
+bundle** on the exact reviewed commit after protected PR/main checks and
+CodeQL pass. Verify the package's source commit/version, core hashes, matching
+corresponding-source archive, both ZIP checksums and exact tag identity before
+any release publication. Never move an existing public tag or replace its
+assets. See [release notes](RELEASE-NOTES-v0.5.2.md). A website deployment needs
+its own approval and reviewed website PR.
 
 ## Historical v0.5.1 Lightweight Website — Completed Release
 
