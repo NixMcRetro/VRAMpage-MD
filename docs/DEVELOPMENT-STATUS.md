@@ -127,10 +127,11 @@ and preservation of earlier releases. The SHA-256 values are recorded in the
 | Browser ZIP | `57d6bb4419f9fa01af11a977fdc3c9651b4b11eb59749a1be01a594dc176b44e` |
 | Corresponding source ZIP | `9ba828dcbf47cd43b2c6a62b8a7ac4d236a4034f0d69961fff692950749a5584` |
 
-The last verified McRetro.net deployment is v0.5.1 with Demo Cart v0.3.5,
-the complete same-origin source ZIP and matching GitHub mirror.
-Direct live requests returned proxy HTTP 403 during the last audit. Website
-updates require separate explicit approval. [Website PR #12](https://github.com/NixMcRetro/mcretro.net/pull/12)
+McRetro.net serves v0.5.3a with Demo Cart v0.3.8 at startup and v0.3.9a
+as a selectable cartridge. All 18 live files matched the deployed package,
+including the same-origin source ZIP and its GitHub mirror.
+[Website PR #432](https://github.com/NixMcRetro/mcretro.net/pull/432) ·
+[Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/46885781608/job/143477265668)
 
 ## Complete historical status
 

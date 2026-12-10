@@ -14,8 +14,9 @@ with video memory, Work RAM and FM/PSG sound through a modified emulator.
 Discrete/Integrated FM output selection and browser input/audio recovery fixes.
 See the [release notes](docs/RELEASE-NOTES-v0.5.2.md). Complete corresponding
 source and licence notices accompany the package. Earlier public assets remain
-unchanged. The hosted app remains at v0.5.1; a website update requires separate
-approval.
+unchanged. The hosted app serves the
+[v0.5.3a prerelease](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3a).
+The footer shows the version of the build in use.
 
 ## 🎮 Built-In Cartridges
 

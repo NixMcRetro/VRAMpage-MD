@@ -6,7 +6,7 @@ A browser workbench for experimental circuit-bending of the Sega Mega Drive / Ge
 
 🎮 [**Play on McRetro.net**](https://mcretro.net/homepages/vrampage-md/) | 📦 [**Download v0.5.2**](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip) | 📚 [**Full guide**](USER-GUIDE.md)
 
-**Download:** v0.5.2. **Hosted version:** v0.5.1. Website updates are approved separately.
+**Stable download:** v0.5.2. **Hosted version:** [v0.5.3a](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3a).
 
 ## ⚡ What Can You Bend?
 
