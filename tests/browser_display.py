@@ -115,6 +115,20 @@ class BrowserDisplayTests(unittest.TestCase):
         self.page.set_viewport_size({'width': 1366, 'height': 768})
         self.assertGreater(self.geometry()['canvas']['width'], 630)
 
+    def test_wide_workbench_uses_space_without_stretching_chip_cards(self):
+        self.page.set_viewport_size({'width': 3440, 'height': 1440})
+        self.assert_native(self.geometry())
+        shell, video, vram, ram, control = self.page.evaluate("""() =>
+            ['.shell', '#screen', '.chip-card[data-keyboard-chip=VRAM]',
+             '.chip-card[data-keyboard-chip=WRAM]', '#logicAccess']
+                .map(selector => document.querySelector(selector).getBoundingClientRect().toJSON())
+        """)
+        self.assertGreaterEqual(shell['width'], 1600)
+        self.assertGreater(video['width'], 900)
+        self.assertAlmostEqual(vram['top'], ram['top'], delta=1)
+        self.assertLess(vram['height'], ram['height'])
+        self.assertGreaterEqual(control['height'], 28)
+
     def test_raw_recovery_resize_and_scroll(self):
         self.page.locator('#pauseBtn').click()
         def pixel():
