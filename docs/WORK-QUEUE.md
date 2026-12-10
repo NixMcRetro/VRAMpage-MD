@@ -43,7 +43,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | VRAM activity | [#128][pr128] merged. The monitor shows logical-byte address activity in Transaction mode. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
 | Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
-| Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. The last hosted rollout was [McRetro.net #12][web12]. The proposed v0.5.2 rollout is waiting for separate approval before a site pull request. |
+| Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. |
 
 The possible browser audio/visual delay raised while discussing the demo remains
 unconfirmed. A reproducible scene and measured offset would establish whether
@@ -67,7 +67,7 @@ there is a timing issue to investigate.
 [pr129]: https://github.com/NixMcRetro/VRAMpage-MD/pull/129
 [pr130]: https://github.com/NixMcRetro/VRAMpage-MD/pull/130
 [issue73]: https://github.com/NixMcRetro/VRAMpage-MD/issues/73
-[web12]: https://github.com/NixMcRetro/mcretro.net/pull/12
+[web432]: https://github.com/NixMcRetro/mcretro.net/pull/432
 
 ## Continue a bounded task
 
