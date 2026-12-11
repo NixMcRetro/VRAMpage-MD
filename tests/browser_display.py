@@ -129,6 +129,24 @@ class BrowserDisplayTests(unittest.TestCase):
         self.assertLess(vram['height'], ram['height'])
         self.assertGreaterEqual(control['height'], 28)
 
+    def test_mobile_disclosures_and_fault_jump_are_keyboard_accessible(self):
+        self.page.set_viewport_size({'width': 390, 'height': 844})
+        for panel, control in [('displaySystem', 'rawVideoToggle'), ('advancedContacts', 'z80RamBridgeA'),
+                               ('advancedAudio', 'psgBridgeA')]:
+            with self.subTest(panel=panel):
+                summary = self.page.locator(f'#{panel} > summary')
+                expect(self.page.locator(f'#{control}')).to_be_hidden()
+                summary.focus()
+                self.page.keyboard.press('Enter')
+                expect(self.page.locator(f'#{control}')).to_be_visible()
+                self.page.keyboard.press('Space')
+                expect(self.page.locator(f'#{control}')).to_be_hidden()
+        self.page.get_by_role('link', name='Faults', exact=True).focus()
+        self.page.keyboard.press('Enter')
+        expect(self.page.locator('#patchbay')).to_be_focused()
+        expect(self.page.get_by_role('button', name='Clean Restart', exact=True)).to_have_count(1)
+        expect(self.page.locator('#recovery #resetBtn')).to_be_visible()
+
     def test_raw_recovery_resize_and_scroll(self):
         self.page.locator('#pauseBtn').click()
         def pixel():
@@ -136,6 +154,7 @@ class BrowserDisplayTests(unittest.TestCase):
         expect(self.page.locator('#videoStatus')).to_contain_text('112 missing output lines recovered')
         recovered = pixel()
         self.assertEqual(recovered, [74, 64, 192, 255])
+        self.page.locator('#displaySystem > summary').click()
         self.page.locator('#rawVideoToggle').check()
         expect(self.page.locator('#videoStatus')).to_have_text('Video: raw core pixels')
         self.assertEqual(pixel(), [0, 0, 0, 255])

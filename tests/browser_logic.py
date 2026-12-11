@@ -167,6 +167,7 @@ class BrowserLogicTests(unittest.TestCase):
             expect(page.locator("#logicStatus")).to_have_text("Rebuild core for logic faults")
         elif not demo_rom or stalled_demo:
             expect(page.locator("#logicStatus")).to_contain_text("Load a ROM")
+        page.evaluate("document.querySelector('#displaySystem').open = true; document.querySelector('#advancedContacts').open = true; document.querySelector('#advancedAudio').open = true;")
         details = page.locator("#logicExperiment")
         if not details.evaluate("node => node.open"):
             details.locator(":scope > summary").click()
@@ -370,7 +371,7 @@ class BrowserLogicTests(unittest.TestCase):
         expect(page.locator('#romName')).to_have_text('SYNTHETIC-TEST.BIN')
         self.assertEqual(page.evaluate('({starts:mockCore.starts,psg:JSON.stringify(mockCore.psg)})'),before)
         expect(page.locator('#restoreCheckpointBtn')).to_be_enabled()
-        page.locator('#compactResetBtn').click()
+        page.locator('#resetBtn').click()
         expect(page.locator('#romName')).to_have_text('SYNTHETIC-TEST.BIN')
         page.unroute('**/'+self.colour_cart['path'])
         choose_cartridge(page,'colour-test')
@@ -437,8 +438,10 @@ class BrowserLogicTests(unittest.TestCase):
         choose_cartridge(page,'colour-test')
         expect(page.locator('#placeholderTitle')).to_have_text('CARTRIDGE ACTIVATION UNCERTAIN')
         expect(page.locator('#powerLabel')).to_have_text('WAITING FOR ROM')
+        page.locator('#placeholderRecovery').click()
+        expect(page.locator('#recovery')).to_be_focused()
         page.evaluate('mockCore.rejectVramModel=false')
-        page.locator('#compactResetBtn').click()
+        page.locator('#resetBtn').click()
         expect(page.locator('#romName')).to_have_text('SYNTHETIC-TEST.BIN')
         expect(page.locator('#powerLabel')).to_have_text('CONSOLE ON')
         self.assertEqual(page.evaluate('mockCore.starts'),3)
@@ -568,6 +571,8 @@ class BrowserLogicTests(unittest.TestCase):
         starts=page.evaluate('mockCore.starts');ticks=page.evaluate('mockCore.ticks')
         page.locator('#regionSelect').select_option('2')
         expect(page.locator('#regionStatus')).to_contain_text('Pending')
+        page.locator('#displaySystem > summary').click()
+        expect(page.locator('#systemPending')).to_be_visible()
         expect(page.locator('#machineSummary')).to_contain_text('NTSC-U')
         self.assertEqual(page.evaluate('mockCore.starts'),starts)
         self.assertEqual(page.evaluate('mockCore.ticks'),ticks)
@@ -577,6 +582,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(page.locator('#restoreCheckpointBtn')).to_be_enabled()
         page.locator('#resetBtn').click()
         expect(page.locator('#machineSummary')).to_contain_text('PAL (Europe)')
+        expect(page.locator('#systemPending')).to_be_hidden()
+        page.locator('#displaySystem > summary').click()
         expect(page.locator('#regionStatus')).to_contain_text('Active')
         expect(page.locator('#restoreCheckpointBtn')).to_be_disabled()
         self.assertEqual(page.evaluate("[document.getElementById('screen').width,document.getElementById('screen').height]"),[320,240])
@@ -1178,9 +1185,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(page.locator("#powerLabel")).to_have_text("WAITING FOR ROM")
         expect(page.locator("#placeholderTitle")).to_have_text("CARTRIDGE ACTIVATION UNCERTAIN")
         self.assertTrue(page.locator("#resetBtn").is_enabled())
-        self.assertTrue(page.locator("#compactResetBtn").is_enabled())
         page.evaluate("window.mockCore.rejectVramModel=false")
-        page.locator("#compactResetBtn").click()
+        page.locator("#resetBtn").click()
         expect(page.locator("#powerLabel")).to_have_text("CONSOLE ON")
         expect(page.locator("#romName")).to_have_text("SYNTHETIC-TEST.BIN")
         self.assertEqual(page.evaluate("window.mockCore.starts"), 3)
@@ -2573,7 +2579,7 @@ class BrowserLogicTests(unittest.TestCase):
         self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.assertEqual(self.page.locator('.randomiser-row button').all_text_contents(),
-                         ['PSG','FM','VRAM','Force Resume: Off','CPU Recovery: Off','CPU Reset','Clean Restart'])
+                         ['PSG','FM','VRAM'])
         expect(self.page.locator('#randomiserStatus')).to_have_text('Choose PSG, FM, or VRAM to randomise a chip.')
         before=self.page.evaluate('({starts:mockCore.starts,ramCalls:mockCore.logic.setterCalls.length,fm:mockCore.fm.calls.length,vram:mockCore.vramModel.calls.length})')
         def randomise(selector, value):
@@ -3885,10 +3891,12 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('mockCore.vramAddressMask'),1)
         self.assertEqual(self.page.evaluate('mockCore.vramModel.bridgeA'),-1)
 
-    def test_clean_restart_copy_uses_same_handler_as_toolbar(self):
+    def test_clean_restart_is_available_once_in_recovery(self):
         self.load_rom()
+        expect(self.page.get_by_role('button', name='Clean Restart', exact=True)).to_have_count(1)
+        expect(self.page.locator('.recovery-panel #resetBtn')).to_be_visible()
         before=self.page.evaluate('mockCore.starts')
-        self.page.locator('#compactResetBtn').click()
+        self.page.locator('#resetBtn').click()
         expect(self.page.locator('#randomiserStatus')).to_be_visible()
         self.assertEqual(self.page.evaluate('mockCore.starts'),before+1)
 
@@ -4150,7 +4158,7 @@ class BrowserLogicTests(unittest.TestCase):
         for selector,label in [('#logicResumeBtn','Force Resume: On'),('#armCpuRecoveryBtn','CPU Recovery: On')]:
             expect(page.locator(selector)).to_have_text(label)
             expect(page.locator(selector)).to_have_attribute('aria-pressed','true')
-            self.assertTrue(page.locator(selector).evaluate("button=>!!button.closest('.randomiser-row')"))
+            self.assertTrue(page.locator(selector).evaluate("button=>!!button.closest('.recovery-panel')"))
         page.evaluate('window.scrollTo(0,0)')
         bounds=page.locator('[data-ram-frame-pair="13,14"]').evaluate('button=>button.getBoundingClientRect().bottom')
         self.assertLessEqual(bounds,768,'Default-On recovery switches must retain the compact RAM button budget')

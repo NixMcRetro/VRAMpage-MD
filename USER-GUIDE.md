@@ -45,6 +45,13 @@ not update published downloads or the live website.
 
 ## 🎮 Try It
 
+In development builds with the reorganised workbench, open **Display & System**
+for raw output, region, and FM output model. The heading shows when a change
+needs **Clean Restart**. On a narrow screen, **Faults** jumps to the chip panels.
+Use **Recovery** for Disconnect All Faults, CPU Reset, and Clean Restart. The
+**Advanced Contacts** and **Advanced Audio** panels hold the additional sound
+RAM, encoder, and register-input controls.
+
 Open the live app and try the built-in demo, then choose **Enable Sound**. Cartridge files
 stay in your browser and are not uploaded. Use your own legally usable ROM, or
 start with the free original test program:
