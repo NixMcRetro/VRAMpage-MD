@@ -54,6 +54,8 @@ class CartridgeManifestTests(unittest.TestCase):
             ('source', '../build.py'), ('regions', []), ('license', {}),
             ('build', {'method': 'sh', 'output': 'demo-cart/colour-test/test.bin'}),
             ('build', {'method': 'python3', 'output': '../outside.bin'}),
+            ('build', {'method': 'python3', 'output': 'demo-cart/colour-test/test.bin',
+                       'inputs': ['../outside.py']}),
         ]
         for field, value in changes:
             manifest = copy.deepcopy(self.manifest)
