@@ -1,11 +1,17 @@
 # Development status
 
-Updated 2 December 2026 (Sydney). **Update these current sections in place; do not
+Updated 11 December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
+
+[PR #139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display
+& System, Recovery and advanced controls at main commit
+`5bc045a`. Its reviewed tree matched the merged tree.
+[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693720572) ·
+[CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693715477)
 
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
 v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256
