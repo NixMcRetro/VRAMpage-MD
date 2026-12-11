@@ -44,7 +44,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | VRAM activity | [#128][pr128] merged. The monitor shows logical-byte address activity in Transaction mode. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
 | Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
-| Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. |
+| Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. [McRetro.net #514](https://github.com/NixMcRetro/mcretro.net/pull/514) deployed v0.5.3b. |
 
 The possible browser audio/visual delay raised while discussing the demo remains
 unconfirmed. A reproducible scene and measured offset would establish whether
@@ -89,8 +89,8 @@ respective approvals. Preserve public artifacts. Future version bumps, release
 publication and McRetro.net deployment each require separate explicit approval.
 
 [site/cartridges.json](../site/cartridges.json) owns approved identities: default
-Demo Cart **v0.3.8**, selectable Demo Cart **v0.3.9a** and original Colour Test
-**v1**. The short Music Lab audition remains an experimental listening reference.
+Demo Cart **v0.3.9b** and original Colour Test **v1** in new builds. The older
+Demo Carts remain in their published bundles. The short Music Lab audition remains an experimental listening reference.
 Every future complete browser/static bundle includes all manifest-approved
 cartridges, matching source and notices under the
 [cartridge maintenance policy](BUILT-IN-CARTRIDGES.md). Preserve original Demo Cart

@@ -84,7 +84,7 @@ jobs:
         run: |
           node tests/test_fm_output_model_runtime.cjs \
             site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
-      - name: Verify approved Demo Cart v0.3.8 inside real Genesis Plus GX
+      - name: Verify current and historical Demo Carts inside real Genesis Plus GX
         shell: bash
         run: |
           python3 scripts/build-demo-cart.py

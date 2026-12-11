@@ -3604,8 +3604,9 @@
     try {
       const [manifest]=await Promise.all([cartridgeManifestPromise,coreReadyPromise]);
       if (generation!==romLoadGeneration || started || !emulator) return;
-      const id=cartridgePreference() ?? manifest.defaultCartridge;
-      if (id==='local') return;
+      const preference=cartridgePreference();
+      if (preference==='local') return;
+      const id=manifest.cartridges.some(cart=>cart.id===preference) ? preference : manifest.defaultCartridge;
       await loadBuiltInCartridge(id,{automatic:true,generation});
     } catch(error) { cartridgeLoadError(error,generation,true); }
   }

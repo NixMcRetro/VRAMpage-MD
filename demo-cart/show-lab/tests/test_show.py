@@ -129,18 +129,11 @@ class OriginalShowTests(unittest.TestCase):
         self.assertIn(bytes.fromhex("00a04002"),self.rom)
         self.assertIn(bytes.fromhex("00a04003"),self.rom)
 
-    def test_approved_default_is_the_exact_full_show_not_the_audition(self):
-        manifest=json.loads((ROOT/"site/cartridges.json").read_text())
-        self.assertEqual(manifest["defaultCartridge"],"demo")
-        demo=next(entry for entry in manifest["cartridges"] if entry["id"]=="demo")
-        self.assertTrue(demo["approved"])
-        self.assertEqual(demo["version"],"0.3.8")
-        self.assertEqual(demo["source"],SOURCE.relative_to(ROOT).as_posix())
-        self.assertEqual(demo["build"]["output"],ROM.relative_to(ROOT).as_posix())
-        self.assertEqual(demo["size"],len(self.rom))
-        self.assertEqual(demo["sha256"],hashlib.sha256(self.rom).hexdigest())
+    def test_historical_full_show_remains_reproducible(self):
+        self.assertEqual(len(self.rom),167720)
+        self.assertEqual(hashlib.sha256(self.rom).hexdigest(),
+                         "1baf324f8f997029513cea9855856148589df91882e7ae5d0c2a3b8906da5ffc")
         self.assertFalse(self.report["music"]["musicLabPreview"])
-        self.assertNotIn("music-lab",json.dumps(manifest))
 
     def test_rom_keeps_the_original_portrait_and_logo_patterns_byte_exact(self):
         with zipfile.ZipFile(self.values["BASE_KIT"]) as kit:

@@ -59,7 +59,7 @@ class ReleaseAssetTests(unittest.TestCase):
         manifest = verify_site(ROOT)
         self.assertEqual(manifest['defaultCartridge'], 'demo')
         self.assertEqual({entry['id'] for entry in manifest['cartridges']},
-                         {'demo', 'demo-playback', 'colour-test'})
+                         {'demo', 'colour-test'})
         app = (SITE / 'app.js').read_text()
         self.assertIn('./cartridges.json', app)
 
