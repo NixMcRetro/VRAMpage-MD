@@ -1372,11 +1372,17 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('mockCore.logic.dataMask'),512)
         expect(self.page.locator('#pauseBtn')).to_have_text('Resume')
         expect(self.page.locator('#logicStatus')).to_contain_text('outcome is unknown')
+        ram_card=self.page.locator('[data-keyboard-chip="WRAM"]')
+        expect(ram_card.locator('.chip-unconfirmed-label')).to_be_visible()
+        expect(ram_card.locator('.chip-fault-label')).to_be_hidden()
         self.page.evaluate('mockCore.throwDataMaskAfter=false')
         self.page.locator('#disconnectAllFaultsBtn').click()
         self.assertEqual(self.page.evaluate('mockCore.logic.dataMask'),0)
+        expect(ram_card.locator('.chip-unconfirmed-label')).to_be_hidden()
         self.page.evaluate('mockCore.throwDataMaskState=true')
         self.page.locator('[data-chip-line]').nth(0).click()
+        expect(ram_card.locator('.chip-unconfirmed-label')).to_be_visible()
+        expect(ram_card.locator('.chip-fault-label')).to_be_hidden()
         expect(self.page.locator('#logicStatus')).to_contain_text('could not be confirmed')
         self.assertIsNone(self.export_payload()['logic']['dataMask'])
         self.page.locator('#circuitConfigDownload').click()
@@ -3506,11 +3512,16 @@ class BrowserLogicTests(unittest.TestCase):
         target=self.page.locator('#keyboardTarget')
         expect(target).to_have_text('Keyboard Fault Target: VRAM')
         expect(self.page.locator('[data-keyboard-chip="VRAM"]')).to_have_class('chip-card keyboard-target')
+        expect(self.page.locator('.chip-keyboard-label:visible')).to_have_count(1)
+        expect(self.page.locator('[data-keyboard-chip="VRAM"] .chip-keyboard-label')).to_be_visible()
+        expect(self.page.locator('.chip-fault-label:visible')).to_have_count(0)
         self.assertFalse(self.page.locator('[data-keyboard-chip="VRAM"]').evaluate("node=>node.classList.contains('fault-active')"))
         self.assertEqual(self.page.locator('[data-keyboard-chip="VRAM"] .chip-middle').evaluate("node=>getComputedStyle(node).outlineStyle"),'none')
         vram_body_color=self.page.locator('[data-keyboard-chip="VRAM"] .chip-middle').evaluate("node=>getComputedStyle(node).backgroundColor")
         self.page.keyboard.press('Digit0')
         expect(target).to_have_text('Keyboard Fault Target: WRAM')
+        expect(self.page.locator('[data-keyboard-chip="WRAM"] .chip-keyboard-label')).to_be_visible()
+        expect(self.page.locator('[data-keyboard-chip="VRAM"] .chip-keyboard-label')).to_be_hidden()
         wram_body_color=self.page.locator('[data-keyboard-chip="WRAM"] .ram-chip-body').evaluate("node=>getComputedStyle(node).backgroundColor")
         self.page.keyboard.down('Digit1')
         self.assertTrue(self.page.evaluate('mockCore.logic.active'))
@@ -3545,6 +3556,38 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.locator('[data-keyboard-chip="VRAM"] .chip-middle').evaluate("node=>getComputedStyle(node).backgroundColor"),'rgb(220, 235, 216)')
         self.assertTrue(self.page.locator('[data-keyboard-chip="FM"]').evaluate("node=>node.classList.contains('fault-active')"))
         self.assertTrue(self.page.locator('[data-keyboard-chip="PSG"]').evaluate("node=>node.classList.contains('fault-active')"))
+
+    def test_bridge_selection_stays_distinct_from_an_applied_fault(self):
+        self.page.close()
+        self.page=self.new_page(circuit_config=True)
+        self.load_rom()
+        chips = (
+            ('VRAM', '#vramMode', '#pinGrid .pin', '#connectionLabel', 'AD0'),
+            ('WRAM', '#ramLegAction', '#ramChip .chip-pin', '#ramChipState', 'A1'),
+            ('FM', '#fmLegMode', '#fmChip .pin', '#fmChipState', 'D0'),
+            ('PSG', '#psgLegMode', '#psgChip .pin', '#psgChipState', 'D0'),
+        )
+        for chip, mode, pins, status, first_name in chips:
+            with self.subTest(chip=chip):
+                self.page.locator('#disconnectAllFaultsBtn').click()
+                self.page.locator(mode).select_option('bridge')
+                first = self.page.locator(pins).nth(0)
+                second = self.page.locator(pins).nth(1)
+                fault = self.page.locator(f'[data-keyboard-chip="{chip}"] .chip-fault-label')
+                description = self.page.locator(status)
+                first.click()
+                expect(first).to_have_css('border-top-style', 'dashed')
+                expect(description).to_contain_text(f'{first_name} selected. Choose a second pin.')
+                expect(fault).to_be_hidden()
+                second.click()
+                expect(fault).to_be_visible()
+                expect(description).not_to_contain_text('Choose a second pin.')
+                first.click()
+                expect(fault).to_be_visible()
+                expect(description).to_contain_text('Choose a second pin.')
+                first.click()
+                expect(description).not_to_contain_text('Choose a second pin.')
+                expect(fault).to_be_visible()
 
     def test_audio_fault_outline_requires_supported_runtime_state(self):
         self.page.close();self.page=self.new_page(circuit_config=True)

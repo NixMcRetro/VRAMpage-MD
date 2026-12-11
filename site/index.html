@@ -85,7 +85,13 @@
           <p id="keyboardTarget" class="keyboard-target" role="status" aria-live="polite">Keyboard Fault Target: VRAM</p>
         <div class="chip-workbench-grid">
           <section class="chip-card" data-keyboard-chip="VRAM" aria-label="VRAM chip">
-            <h2>VRAM (Video RAM) <small>VDP Address Nets</small></h2>
+            <header class="chip-heading">
+              <h2>VRAM (Video RAM) <small>VDP Address Nets</small></h2>
+              <div class="chip-indicators">
+                <span class="chip-keyboard-label">Keys 1–9</span>
+                <span class="chip-fault-label">Fault Active</span>
+              </div>
+            </header>
             <label class="chip-compact-control">Model
               <select id="vramModel" aria-describedby="vramModelStatus">
                 <option value="1">Frame</option><option value="2">Transaction</option>
@@ -108,7 +114,14 @@
             </div>
           </section>
           <section class="chip-card" data-keyboard-chip="WRAM" aria-label="SRAM (Work RAM) chip">
-            <h2>SRAM (Work RAM)</h2>
+            <header class="chip-heading">
+              <h2>SRAM (Work RAM)</h2>
+              <div class="chip-indicators">
+                <span class="chip-keyboard-label">Keys 1–9</span>
+                <span class="chip-fault-label">Fault Active</span>
+                <span class="chip-unconfirmed-label">Fault Unconfirmed</span>
+              </div>
+            </header>
             <div class="ram-chip-options">
               <select id="ramChipSignals" aria-label="Work RAM Signals" title="Work RAM Signals"><option value="1">Address</option><option value="2">Data</option><option value="3">Writes</option></select>
               <select id="logicAccess" aria-label="Work RAM Access" title="Apply to Reads, Writes or Both"><option value="1">Read</option><option value="2">Write</option><option value="3">Read + Write</option></select>
@@ -128,7 +141,13 @@
             </div>
           </section>
           <section class="chip-card" data-keyboard-chip="FM" aria-label="FM chip">
-            <h2>FM <small>YM2612 Register Data</small></h2>
+            <header class="chip-heading">
+              <h2>FM <small>YM2612 Register Data</small></h2>
+              <div class="chip-indicators">
+                <span class="chip-keyboard-label">Keys 1–9</span>
+                <span class="chip-fault-label">Fault Active</span>
+              </div>
+            </header>
             <label class="chip-compact-control">Leg Action
               <select id="fmLegMode"><option value="bridge">Bridge Pair</option><option value="ground" data-audio-mask>Force Low</option></select>
             </label>
@@ -136,7 +155,13 @@
             <p id="fmChipState" class="chip-state" aria-live="polite">No FM data fault.</p>
           </section>
           <section class="chip-card" data-keyboard-chip="PSG" aria-label="PSG chip">
-            <h2>PSG / VDP <small>Programmable Sound Data</small></h2>
+            <header class="chip-heading">
+              <h2>PSG / VDP <small>Programmable Sound Data</small></h2>
+              <div class="chip-indicators">
+                <span class="chip-keyboard-label">Keys 1–9</span>
+                <span class="chip-fault-label">Fault Active</span>
+              </div>
+            </header>
             <label class="chip-compact-control">Leg Action
               <select id="psgLegMode"><option value="bridge">Bridge Pair</option><option value="ground" data-audio-mask>Force Low</option></select>
             </label>

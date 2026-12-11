@@ -1,6 +1,6 @@
 # Development work queue
 
-Updated 2 December 2026 (Sydney). This is the current queue. **Update these sections
+Updated 11 December 2026 (Sydney). This is the current queue. **Update these sections
 in place; do not prepend historical checkpoint logs.** Exact commits, CI,
 downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).
 The root [development instructions](../AGENTS.md) remain authoritative.
@@ -36,6 +36,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 
 | Review item | Pull requests and current status |
 | --- | --- |
+| Workbench usability | [#138](https://github.com/NixMcRetro/VRAMpage-MD/pull/138) improved layout and version presentation. [#139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display & System, Recovery and advanced controls. Pass 3 adds chip-local keyboard targeting and fault indicators. |
 | Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. The new listening comparison is tracked by [#130][pr130]. |
 | ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |

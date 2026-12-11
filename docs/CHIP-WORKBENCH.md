@@ -88,9 +88,14 @@ corruption intact. Audio faults can coexist. See [RAM pulses](RAM-PULSES.md).
 ## Development-source keyboard chip target
 
 Press **0** to cycle **VRAM → WRAM → FM → PSG** without applying or removing a
-fault. The keyboard-target label identifies which chip receives **1–9**. A pale green
-chip fill and outline indicate an active fault on that chip, independently of
-keyboard selection. Idle chips retain their normal theme colours. Active bodies
+fault. The **Keys 1–9** badge and card border identify which chip receives those
+shortcuts. A **Fault Active** badge, pale green body and outline identify an
+active fault independently of keyboard selection. A dashed pin border and a
+prompt identify the first pin of a pending bridge. Selecting it again cancels
+the pending selection. A previous fault can remain active while the new pair
+is pending. Work RAM shows **Fault Unconfirmed** if the result of applying or
+clearing a fault cannot be verified. Hollow dots show recent activity and filled dots show bit
+changes when an activity monitor is enabled. Active bodies
 use dark text while applied/hovered pins retain their readable theme accents. Clearing a
 fault removes its outline; previous RAM or sound-chip corruption can persist. Existing
 Reconnect/Disconnect buttons remove faults; 0 no longer reconnects them in the
