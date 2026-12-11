@@ -48,8 +48,8 @@ selector only when a second evidenced model has meaningful implemented differenc
 
 ## Work RAM activity monitor
 
-Enable **Activity** in the **SRAM (Work RAM)** panel. A dim dot marks a line
-used during the last sample and a bright dot marks a bit that changed between
+Enable **Activity** in the **SRAM (Work RAM)** panel. A hollow dot marks a line
+used during the last sample and a filled dot marks a bit that changed between
 observed transfers. The monitor follows the **Read**, **Write** or **Read + Write**
 selector and remains independent of the active fault and its markers.
 

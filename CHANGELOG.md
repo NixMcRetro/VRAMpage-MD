@@ -1,3 +1,9 @@
+## Development Update — Workbench Fault Status
+
+- Mark the keyboard target and active faults on their chip cards.
+- Show the first pin of a pending bridge and distinguish recent pin activity
+  from bit changes with hollow and filled dots.
+
 ## Development Update — Bus Activity and Demo Cart Controls
 
 - Show recent FM and PSG input writes and bit changes in the audio chip panels.
