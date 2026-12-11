@@ -28,18 +28,18 @@
 
     <div class="main-grid">
       <section class="screen-section" aria-label="Mega Drive emulator">
-        <div class="section-heading"><h2>01 <span>/</span> Game</h2><span id="machineSummary">MODEL 1 · NTSC-U · 59.92 Hz</span></div>
+        <div class="section-heading"><h2>Emulator</h2><span id="machineSummary">MODEL 1 · NTSC-U · 59.92 Hz</span></div>
         <div class="screen-well">
           <div class="screen-frame" id="displayViewport">
             <canvas id="screen" width="320" height="224" aria-label="Mega Drive video output"></canvas>
             <div id="screenPlaceholder" class="screen-placeholder">
               <strong id="placeholderTitle">NO CARTRIDGE</strong>
-              <p id="placeholderMessage">Choose a built-in cartridge or load your own ROM. The emulator runs entirely in your browser.</p>
+              <p id="placeholderMessage" role="status">Choose a built-in cartridge or load your own ROM. The emulator runs entirely in your browser.</p>
+              <a id="placeholderRecovery" href="#recovery" hidden>Go to Recovery</a>
             </div>
           </div>
         </div>
         <div class="screen-info"><span id="romName">NO CARTRIDGE INSERTED</span><span id="fpsIndicator">— FPS</span></div>
-        <div class="video-options"><label><input id="rawVideoToggle" type="checkbox"> Raw Emulator Output</label><span id="videoStatus" role="status" aria-live="polite">Video: native pixels</span></div>
         <div class="toolbar">
           <details id="cartridgeChooser" class="cartridge-chooser">
             <summary>Choose Cartridge</summary>
@@ -48,36 +48,40 @@
             </div>
           </details>
           <input id="romFile" type="file" accept=".bin,.md,.gen,application/octet-stream" aria-label="Load Mega Drive ROM" tabindex="-1">
-          <button id="resetBtn" type="button" disabled title="Disconnect faults and reboot from the same cartridge">Clean Restart</button>
           <button id="pauseBtn" type="button" disabled>Pause</button>
           <button id="soundBtn" type="button" disabled aria-pressed="false">Enable Sound</button>
           <button id="fullscreenBtn" type="button" aria-pressed="false">Fullscreen</button>
+          <a class="fault-jump" href="#patchbay">Faults</a>
         </div>
-        <div class="machine-options">
-          <div class="machine-option-group">
-            <label for="regionSelect">Region</label>
-            <select id="regionSelect" aria-describedby="regionStatus" disabled>
-              <option value="1">NTSC-U</option><option value="3">NTSC-J</option>
-              <option value="2">PAL (Europe)</option><option value="0">Auto (ROM Header)</option>
-              <option value="4">Japan PAL (Core Mode)</option>
-            </select>
-            <span id="regionStatus" role="status" aria-live="polite">Checking Region Support…</span>
+        <details id="displaySystem" class="display-system">
+          <summary>Display &amp; System <span id="systemPending" hidden>Changes Pending · Use Clean Restart</span></summary>
+          <div class="video-options"><label><input id="rawVideoToggle" type="checkbox"> Raw Emulator Output</label><span id="videoStatus" role="status" aria-live="polite">Video: native pixels</span></div>
+          <div class="machine-options">
+            <div class="machine-option-group">
+              <label for="regionSelect">Region</label>
+              <select id="regionSelect" aria-describedby="regionStatus" disabled>
+                <option value="1">NTSC-U</option><option value="3">NTSC-J</option>
+                <option value="2">PAL (Europe)</option><option value="0">Auto (ROM Header)</option>
+                <option value="4">Japan PAL (Core Mode)</option>
+              </select>
+              <span id="regionStatus" role="status" aria-live="polite">Checking Region Support…</span>
+            </div>
+            <div class="machine-option-group">
+              <label for="fmOutputModelSelect">FM Output Model</label>
+              <select id="fmOutputModelSelect" aria-describedby="fmOutputModelStatus" disabled>
+                <option value="" disabled>Unavailable</option><option value="0">Discrete</option><option value="1">Integrated</option>
+              </select>
+              <span id="fmOutputModelStatus" role="status" aria-live="polite">Checking FM Output Model Support…</span>
+            </div>
           </div>
-          <div class="machine-option-group">
-            <label for="fmOutputModelSelect">FM Output Model</label>
-            <select id="fmOutputModelSelect" aria-describedby="fmOutputModelStatus" disabled>
-              <option value="" disabled>Unavailable</option><option value="0">Discrete</option><option value="1">Integrated</option>
-            </select>
-            <span id="fmOutputModelStatus" role="status" aria-live="polite">Checking FM Output Model Support…</span>
-          </div>
-        </div>
+        </details>
         <div class="instructions">
           <p><strong>PLAY</strong> Arrows / Z X C / Enter <span class="help-divider">|</span> <strong>FAULTS</strong> 1–9 toggle / Shift+1–9 hold / 0 next chip / P pause</p>
           <p id="faultHint" class="fault-hint" hidden>A previous VRAM fault may have changed VRAM. Clean Restart resets emulation; it cannot correct missing emulator output rows.</p>
         </div>
       </section>
 
-      <aside class="chip-workbench" aria-label="Console chip fault workbench">
+      <aside class="chip-workbench" id="patchbay" tabindex="-1" aria-label="Console chip fault workbench">
           <p id="keyboardTarget" class="keyboard-target" role="status" aria-live="polite">Keyboard Fault Target: VRAM</p>
         <div class="chip-workbench-grid">
           <section class="chip-card" data-keyboard-chip="VRAM" aria-label="VRAM chip">
@@ -148,19 +152,12 @@
               <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
             </div>
           </div>
-          <button id="disconnectAllFaultsBtn" type="button" disabled title="Attempts to clear VRAM, Work RAM, Z80 RAM, PSG, FM and RGB encoder faults. Confirmed success preserves the current run state; any uncertainty pauses before the next frame.">Disconnect All Faults</button>
         </div>
         <div class="randomiser-row" role="group" aria-label="Randomiser chip controls">
           <strong>Randomiser</strong>
           <button id="randomPsgBtn" type="button" disabled>PSG</button>
           <button id="randomFmBtn" type="button" disabled>FM</button>
           <button id="randomVramBtn" type="button" disabled>VRAM</button>
-          <span class="compact-recovery-actions">
-          <button id="logicResumeBtn" class="recovery-switch" type="button" aria-pressed="true">Force Resume: On</button>
-          <button id="armCpuRecoveryBtn" class="recovery-switch" type="button" aria-pressed="true">CPU Recovery: On</button>
-          <button id="logicCpuResetBtn" type="button" disabled title="CPU-only reset: clears RAM/VRAM faults, preserves PSG/FM faults, and keeps the current run state.">CPU Reset</button>
-          <button id="compactResetBtn" type="button" disabled title="Disconnect faults and reboot from the same cartridge">Clean Restart</button>
-          </span>
         </div>
         <div class="ram-frame-pairs" role="group" aria-label="RAM write pairs">
           <strong>RAM Write</strong>
@@ -168,27 +165,48 @@
           <div id="ramFramePairs" class="ram-frame-pair-buttons"></div>
         </div>
         <p id="randomiserStatus" class="randomiser-status" role="status" aria-live="polite">Load a ROM to randomise a chip.</p>
-        <p id="cpuRecoveryStatus" class="randomiser-status" role="status" aria-live="polite">Automatic Recovery Ready After ROM Load</p>
-        <div class="ram-frame-pairs z80-ram-controls" role="group" aria-label="Z80 Sound RAM Write Bridge" aria-describedby="z80RamBridgeStatus" title="Changes future sound-RAM writes. Removing a bridge leaves earlier stored corruption.">
-          <strong>Z80 RAM Write</strong>
-          <label>Address A <select id="z80RamBridgeA" disabled></select></label>
-          <label>Address B <select id="z80RamBridgeB" disabled></select></label>
-          <button id="z80RamBridgeApply" type="button" disabled>Apply Bridge</button>
-          <button id="z80RamBridgeRemove" type="button" disabled>Remove Bridge</button>
-        </div>
-        <p class="randomiser-status"><span id="z80RamBridgeStatus" role="status" aria-live="polite">Z80 RAM Write Off</span> <span id="z80RamBridgeCounts"></span></p>
-        <div id="rgbEncoderControls" class="ram-frame-pairs rgb-encoder-controls" role="group" aria-label="RGB Encoder Input Contacts" aria-describedby="rgbEncoderStatus" title="RGB input approximation: cuts terminate to black; a joined pair has equal source impedance. Composite video, sync and audio are not simulated.">
-          <strong>RGB Encoder</strong><span>Input Approximation</span>
-          <button type="button" data-rgb-cut="0" aria-pressed="false" disabled>Cut R</button>
-          <button type="button" data-rgb-cut="1" aria-pressed="false" disabled>Cut G</button>
-          <button type="button" data-rgb-cut="2" aria-pressed="false" disabled>Cut B</button>
-          <button type="button" data-rgb-pair="0,1" aria-pressed="false" disabled>Join R ↔ G</button>
-          <button type="button" data-rgb-pair="0,2" aria-pressed="false" disabled>Join R ↔ B</button>
-          <button type="button" data-rgb-pair="1,2" aria-pressed="false" disabled>Join G ↔ B</button>
-          <button id="rgbEncoderClear" type="button" disabled>Reconnect RGB</button>
-        </div>
-        <p id="rgbEncoderStatus" class="randomiser-status" role="status" aria-live="polite">Load a ROM for RGB Encoder Contacts.</p>
-        <p id="disconnectAllFaultsStatus" class="logic-status" role="status" aria-live="polite">Load a ROM to disconnect all fault domains.</p>
+        <section class="recovery-panel" id="recovery" tabindex="-1" aria-labelledby="recoveryHeading">
+          <h2 id="recoveryHeading">Recovery</h2>
+          <div class="logic-actions recovery-actions">
+            <button id="disconnectAllFaultsBtn" type="button" disabled title="Attempts to clear VRAM, Work RAM, Z80 RAM, PSG, FM and RGB encoder faults. Confirmed success preserves the current run state; any uncertainty pauses before the next frame.">Disconnect All Faults</button>
+            <button id="logicCpuResetBtn" type="button" disabled title="CPU-only reset: clears RAM/VRAM faults, preserves PSG/FM faults, and keeps the current run state.">CPU Reset</button>
+            <button id="resetBtn" type="button" disabled title="Disconnect faults and reboot from the same cartridge">Clean Restart</button>
+          </div>
+          <p class="recovery-caption">Disconnect attempts to clear faults without rebooting. CPU Reset resets the CPU. Clean Restart reboots the cartridge and discards the checkpoint.</p>
+          <div class="logic-actions recovery-actions">
+            <button id="logicResumeBtn" class="recovery-switch" type="button" aria-pressed="true">Force Resume: On</button>
+            <button id="armCpuRecoveryBtn" class="recovery-switch" type="button" aria-pressed="true">CPU Recovery: On</button>
+            <button id="manualForceResumeBtn" type="button" disabled>Disconnect and Force Resume</button>
+          </div>
+          <details class="recovery-options">
+            <summary>Recovery Behaviour</summary>
+            <p class="logic-note">CPU recovery disconnects Work RAM, VRAM and Z80 RAM faults, leaves PSG/FM faults unchanged, preserves corrupted RAM and may immediately stop again. CPU-only reset leaves other chips running. The Force Resume and CPU Recovery switches start On. Two eligible HALT frames trigger one Force Resume; eight further HALT frames permit one CPU-only reset. Turning Force Resume Off skips directly to one CPU reset after two HALT frames. STOP alone does not trigger recovery. A new fault action, toggle change or explicit Resume permits another sequence. This does not detect software loops or a browser locked inside a frame. Disconnect All Faults pauses only when clearing a domain is unavailable, partial or unverified; Clean Restart fully reboots.</p>
+          </details>
+          <p id="cpuRecoveryStatus" class="randomiser-status" role="status" aria-live="polite">Automatic Recovery Ready After ROM Load</p>
+          <p id="disconnectAllFaultsStatus" class="logic-status" role="status" aria-live="polite">Load a ROM to disconnect all fault domains.</p>
+        </section>
+        <details class="chip-settings" id="advancedContacts">
+          <summary>Advanced Contacts · Z80 RAM and RGB Encoder</summary>
+          <div class="ram-frame-pairs z80-ram-controls" role="group" aria-label="Z80 Sound RAM Write Bridge" aria-describedby="z80RamBridgeStatus" title="Changes future sound-RAM writes. Removing a bridge leaves earlier stored corruption.">
+            <strong>Z80 RAM Write</strong>
+            <label>Address A <select id="z80RamBridgeA" disabled></select></label>
+            <label>Address B <select id="z80RamBridgeB" disabled></select></label>
+            <button id="z80RamBridgeApply" type="button" disabled>Apply Bridge</button>
+            <button id="z80RamBridgeRemove" type="button" disabled>Remove Bridge</button>
+          </div>
+          <p class="randomiser-status"><span id="z80RamBridgeStatus" role="status" aria-live="polite">Z80 RAM Write Off</span> <span id="z80RamBridgeCounts"></span></p>
+          <div id="rgbEncoderControls" class="ram-frame-pairs rgb-encoder-controls" role="group" aria-label="RGB Encoder Input Contacts" aria-describedby="rgbEncoderStatus" title="RGB input approximation: cuts terminate to black; a joined pair has equal source impedance. Composite video, sync and audio are not simulated.">
+            <strong>RGB Encoder</strong><span>Input Approximation</span>
+            <button type="button" data-rgb-cut="0" aria-pressed="false" disabled>Cut R</button>
+            <button type="button" data-rgb-cut="1" aria-pressed="false" disabled>Cut G</button>
+            <button type="button" data-rgb-cut="2" aria-pressed="false" disabled>Cut B</button>
+            <button type="button" data-rgb-pair="0,1" aria-pressed="false" disabled>Join R ↔ G</button>
+            <button type="button" data-rgb-pair="0,2" aria-pressed="false" disabled>Join R ↔ B</button>
+            <button type="button" data-rgb-pair="1,2" aria-pressed="false" disabled>Join G ↔ B</button>
+            <button id="rgbEncoderClear" type="button" disabled>Reconnect RGB</button>
+          </div>
+          <p id="rgbEncoderStatus" class="randomiser-status" role="status" aria-live="polite">Load a ROM for RGB Encoder Contacts.</p>
+        </details>
         <details class="chip-settings" id="vramSettings">
           <summary>VRAM Presets, Counters and Model Notes</summary>
           <p id="vramModeHint" class="explain"></p>
@@ -211,7 +229,7 @@
     </div>
 
     <details class="logic-panel" id="logicExperiment">
-      <summary class="section-heading"><h2>05 <span>/</span> Logic / SRAM (Work RAM)</h2><span>Experimental · 68000 Bus Model</span></summary>
+      <summary class="section-heading"><h2>Work RAM Lab</h2><span>Experimental · 68000 Bus Model</span></summary>
       <p class="logic-intro">Bridge one pair of modeled Work RAM lines. Apply a fault explicitly; the selectors do not activate it by themselves.</p>
       <div class="logic-controls" aria-label="Logic fault configuration">
         <label>Line Type
@@ -230,10 +248,7 @@
         <button id="logicDisconnectBtn" type="button" disabled>Disconnect RAM</button>
         <button id="logicExperimentBtn" type="button" disabled>Download Experiment JSON</button>
       </div>
-      <div class="logic-actions">
-        <button id="manualForceResumeBtn" type="button" disabled>Disconnect and Force Resume</button>
-      </div>
-        <p class="logic-note">CPU recovery disconnects Work RAM, VRAM and Z80 RAM faults, leaves PSG/FM faults unchanged, preserves corrupted RAM and may immediately stop again. CPU-only reset leaves other chips running. The Randomiser-row Force Resume and CPU Recovery switches start On. Two eligible HALT frames trigger one Force Resume; eight further HALT frames permit one CPU-only reset. Turning Force Resume Off skips directly to one CPU reset after two HALT frames. STOP alone does not trigger recovery. A new fault action, toggle change or explicit Resume permits another sequence. This does not detect software loops or a browser locked inside a frame. Disconnect All Faults pauses only when clearing a domain is unavailable, partial or unverified; Clean Restart fully reboots.</p>
+      <h3 class="workbench-subheading">Session Checkpoint</h3>
       <div class="logic-actions">
         <button id="saveCheckpointBtn" type="button" disabled>Save Checkpoint</button>
         <button id="restoreCheckpointBtn" type="button" disabled>Restore Checkpoint</button>
@@ -265,9 +280,11 @@
       <p class="logic-note"><strong>Model limits.</strong> This is an experimental transaction model, not an exact physical pin or cycle-level simulation. Read faults affect returned values; write faults alter stored RAM and those changes persist after disconnecting. CPU STOP/HALT indicators report flags only; automatic HALT recovery follows the switches above. Turn both Off for unassisted experiments. Data pairs must stay within D0–D7 or D8–D15. VRAM and logic/Work RAM faults remain mutually exclusive; the Z80 RAM write bridge is independent.</p>
     </details>
 
-    <section class="bottom-grid">
+    <details class="logic-panel" id="advancedAudio">
+      <summary class="section-heading"><h2>Advanced Audio</h2></summary>
+      <div class="bottom-grid audio-grid">
       <section class="notes-block psg-panel" aria-label="PSG Input Bridge">
-        <div class="section-heading"><h2>06 <span>/</span> PSG Input Bridge</h2><span>D0-D7</span></div>
+        <div class="section-heading"><h2>PSG Input Bridge</h2><span>D0-D7</span></div>
         <p>Bridge two PSG data inputs. If either requested bit is low, both bridged inputs are forced low on each future PSG write.</p>
         <div class="logic-controls psg-controls">
           <label>Input A <select id="psgBridgeA"></select></label>
@@ -285,7 +302,7 @@
         <p class="small-note">The counters aggregate at the PSG write sink and do not identify which CPU initiated a write. Disconnecting changes future writes only. The model does not repair current PSG chip state.</p>
       </section>
       <section class="notes-block fm-panel" aria-label="FM Register Input Bridge">
-        <div class="section-heading"><h2>07 <span>/</span> FM Register Input Bridge</h2><span>D0-D7</span></div>
+        <div class="section-heading"><h2>FM Register Input Bridge</h2><span>D0-D7</span></div>
         <p>Bridge two FM data inputs. The selected low-dominant inputs are applied to each register-address and register-data byte before the chip decodes it.</p>
         <div class="logic-controls psg-controls">
           <label>Input A <select id="fmBridgeA"></select></label>
@@ -302,8 +319,12 @@
         </div>
         <p class="small-note">Counters aggregate at the shared FM write boundary and do not identify which CPU initiated a write. Removing the bridge affects future writes only; it does not repair current chip state. Full sound reset clears the bridge. Z80-only reset preserves the bridge connection and counters.</p>
       </section>
+      </div>
+    </details>
+
+    <section class="bottom-grid" aria-label="Configuration, exports, and reference">
       <section class="notes-block circuit-config-panel" aria-label="Circuit Configuration files">
-        <div class="section-heading"><h2>08 <span>/</span> Circuit Configuration</h2><span>Versioned JSON</span></div>
+        <div class="section-heading"><h2>Circuit Configuration</h2><span>Versioned JSON</span></div>
         <p>Save fault settings without ROM data or execution history. Loading a file only stages a preview; faults change only after you choose Apply.</p>
         <div class="logic-actions">
           <button id="circuitConfigDownload" type="button">Download Configuration</button>
@@ -316,7 +337,7 @@
         <pre id="circuitConfigPreview" class="circuit-config-preview" hidden></pre>
       </section>
       <section class="notes-block experiment-comparison" aria-label="Experiment comparison">
-        <div class="section-heading"><h2>09 <span>/</span> Compare Exports</h2><span>Local · Read-Only</span></div>
+        <div class="section-heading"><h2>Compare Exports</h2><span>Local · Read-Only</span></div>
         <p>Load two experiment JSON exports to compare recorded identity, fault settings, counters and outcomes. Files are read in this browser only. Unknown values may be absent, invalid, or unavailable; long values are shortened. Comparison does not establish causal or gameplay equivalence.</p>
         <div class="logic-actions">
           <label id="compareFileALabel" class="load-btn" for="compareFileA" role="button" tabindex="0">Load Export A</label><input id="compareFileA" type="file" accept=".json,application/json" aria-label="Load experiment export A" tabindex="-1">
@@ -327,12 +348,12 @@
         <div id="compareOutput" role="region" tabindex="0" aria-label="Comparison results; scroll to see all fields" aria-live="polite"></div>
       </section>
       <details class="log-block">
-        <summary class="section-heading"><h2>03 <span>/</span> Event Log</h2><span>View Activity</span></summary>
+        <summary class="section-heading"><h2>Event Log</h2><span>View Activity</span></summary>
         <button id="clearLogBtn" type="button" class="clear-log">Clear Log</button>
         <ol id="experimentLog" aria-live="polite"></ol>
       </details>
       <details class="notes-block">
-        <summary class="section-heading"><h2>04 <span>/</span> Build Notes</h2><span>Technical Details</span></summary>
+        <summary class="section-heading"><h2>Build Notes</h2><span>Technical Details</span></summary>
         <p>Includes approved original homebrew cartridges. Your own cartridge files stay in this browser and are never uploaded.</p>
         <p>Sound is available with <strong>Enable Sound</strong>. The separate logic/Work RAM panel is an experimental 68000 transaction model.</p>
         <p class="small-note">The game display automatically fills consistently missing framebuffer rows. Select <strong>Raw Emulator Output</strong> to inspect untouched pixels. This does not alter emulated VRAM or hardware faults.</p>
