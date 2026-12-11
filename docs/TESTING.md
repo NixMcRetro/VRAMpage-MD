@@ -1,9 +1,12 @@
-# Approved Demo Cart v0.3.8
+# Demo Cart Playback and Historical Full Show
 
-Build the manifest-approved cartridges with `python3 scripts/build-demo-cart.py`,
-then run `python3 -m unittest discover -s demo-cart/show-lab/tests -v` and
+Build the current cartridges with `python3 scripts/build-demo-cart.py` and run
+`node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js`. This checks
+the native title and FM Music Loop frame in NTSC-U and PAL, startup FM audio,
+scene skipping, and both sound modes. For the historical v0.3.8 ROM, run
+`python3 -m unittest discover -s demo-cart/show-lab/tests -v` and
 `node tests/test_demo_cart_v038_wasm.cjs site/core/genplus.js`. The version-specific
-suite verifies the exact manifest hash/size, six-scene 180-second score and
+suite verifies the published hash/size, six-scene 180-second score, and
 unchanged original portrait/logo patterns. Actual Genesis Plus GX executes both
 NTSC-U and PAL, records six native PCM excerpts per region, completes a full
 show/menu/restart cycle and tests A/B/C/START with byte-exact clean VDP recovery.
