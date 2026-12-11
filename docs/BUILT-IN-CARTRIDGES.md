@@ -1,7 +1,7 @@
 # Built-In Cartridges
 
-The **Choose Cartridge** menu offers the approved Demo Cart builds, original
-Colour Test and **Load Your Own ROM…**. Demo Cart v0.3.8 starts by default.
+The **Choose Cartridge** menu offers Demo Cart v0.3.9b, original Colour Test,
+and **Load Your Own ROM…**. Demo Cart v0.3.9b starts by default in new builds.
 Explicit selections always outrank older downloads, hashes and file reads.
 Selecting the file picker cancels an outstanding load even if dismissed.
 
@@ -25,7 +25,10 @@ public packages retain their original cartridge bytes.
 
 On 2 December 2026 (Sydney), the owner approved bundling the latest playback
 ROM v0.3.9a with the latest browser. It appears as a separate cartridge in the
-v0.5.3a bundle and development builds. The v0.3.8 show is the startup choice.
+v0.5.3a and v0.5.3b bundles, where v0.3.8 starts by default. The owner has now
+retired v0.3.8 from new bundles. Demo Cart v0.3.9b replaces both older entries
+and restores the lower frame around the title-screen instructions. Existing
+release downloads retain their original cartridge bytes.
 
 [`site/cartridges.json`](../site/cartridges.json) is the only current version,
 display name, path, source/build method, byte length, SHA-256 and licensing
@@ -55,7 +58,8 @@ python3 scripts/cartridges.py stage-site /workspace/VRAMpage-MD-static
 The compatibility-named build command generates **all** approved built-ins from
 their manifest sources using Python 3. No network or assembler is needed.
 New generated ROM binaries remain ignored by Git. The Demo Cart v0.1 binary,
-source kit, captain portrait and logo stay unchanged.
+source kit, captain portrait and logo stay unchanged. Build in a fresh worktree
+when changing revisions so stale generated ROMs do not enter the package.
 
 ZIP and static staging require every approved cartridge with exact size/hash,
 and reject unknown/altered ROMs. They include matching cartridge source and

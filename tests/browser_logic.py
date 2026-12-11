@@ -209,9 +209,11 @@ class BrowserLogicTests(unittest.TestCase):
     def test_cartridge_selector_switches_builtins_and_keeps_session_choice(self):
         page=self.new_page(demo_rom=True)
         options=page.locator('#cartridgeChooser button').all_text_contents()
-        self.assertIn(self.demo_cart['displayName']+' v'+self.demo_cart['version'],options)
-        self.assertIn(self.colour_cart['displayName']+' v'+self.colour_cart['version'],options)
-        self.assertIn('Load Your Own ROM…',options)
+        self.assertEqual(options,[
+            'VRAMpage MD Demo Cart v'+self.demo_cart['version'],
+            self.colour_cart['displayName']+' v'+self.colour_cart['version'],
+            'Load Your Own ROM…',
+        ])
         choose_cartridge(page,'colour-test')
         expect(page.locator('#romName')).to_have_text('VRAMPAGE MD COLOUR TEST')
         self.assertEqual(page.evaluate('mockCore.starts'),2)
@@ -221,6 +223,13 @@ class BrowserLogicTests(unittest.TestCase):
         choose_cartridge(page,'demo')
         expect(page.locator('#romName')).to_have_text('VRAMPAGE MD DEMO CART')
         self.assertEqual(page.evaluate('mockCore.starts'),2)
+
+    def test_retired_cartridge_preference_loads_the_current_default(self):
+        page=self.new_page(demo_rom=True)
+        page.evaluate("sessionStorage.setItem('vrampage-cartridge-preference','demo-playback')")
+        page.reload()
+        expect(page.locator('#romName')).to_have_text('VRAMPAGE MD DEMO CART')
+        self.assertEqual(page.evaluate('mockCore.starts'),1)
 
     def test_cartridge_picker_cancels_pending_demo_even_when_dismissed(self):
         page=self.new_page(demo_rom=True,stalled_demo=True)

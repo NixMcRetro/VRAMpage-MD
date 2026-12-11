@@ -1,3 +1,9 @@
+## Development Update — Demo Cart v0.3.9b
+
+- Restore the frame around the lower title-screen instructions.
+- Start v0.3.9b by default, retire the earlier Demo Cart entries from new
+  bundles, and show the cartridge version once in the chooser.
+
 ## Development Update — Workbench Fault Status
 
 - Mark the keyboard target and active faults on their chip cards.

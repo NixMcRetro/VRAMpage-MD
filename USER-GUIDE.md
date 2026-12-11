@@ -15,15 +15,17 @@ Discrete/Integrated FM output selection and browser input/audio recovery fixes.
 See the [release notes](docs/RELEASE-NOTES-v0.5.2.md). Complete corresponding
 source and licence notices accompany the package. Earlier public assets remain
 unchanged. The hosted app serves the
-[v0.5.3a prerelease](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3a).
+[v0.5.3b prerelease](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3b).
 The footer shows the version of the build in use.
 
 ## 🎮 Built-In Cartridges
 
-The **Choose Cartridge** menu offers:
+The development build starts **VRAMpage MD Demo Cart v0.3.9b** automatically.
+It starts FM at boot, supports D-pad scene skipping, and includes **05 PSG Sound**
+and **06 FM Music Loop**. The title-screen instructions sit inside the repaired
+frame. The hosted v0.5.3b build still starts v0.3.8 and offers v0.3.9a separately.
 
-- **VRAMpage MD Demo Cart** — the approved v0.3.8 full show, started automatically.
-- **VRAMpage MD Demo Cart v0.3.9a** — available in the v0.5.3a browser and development builds. Starts FM at boot, supports D-pad scene skipping, and includes **05 PSG Sound** and **06 FM Music Loop**.
+The **Choose Cartridge** menu also offers:
 - **VRAMpage MD Colour Test** — our original silent colour-pattern cartridge.
 - **Load Your Own ROM…** — select a compatible Mega Drive ROM; it stays local.
 
@@ -109,10 +111,10 @@ consecutive writes. FM includes register selection and value writes. The monitor
 incoming bytes before faults are applied, so a bridged or forced-low pin can
 still show activity. Sustained sound can continue between writes.
 
-The bundled v0.3.8 show uses PSG percussion alongside FM, so both panels can
-light together. The [playback preview ROM](https://github.com/NixMcRetro/VRAMpage-MD/pull/125)
-uses FM alone outside **05 PSG SOUND**. A brief PSG flash can occur when the
-preview sends mute commands at startup or when entering the PSG demo.
+The older v0.3.8 show uses PSG percussion alongside FM, so both panels can
+light together. Demo Cart v0.3.9b uses FM alone outside **05 PSG Sound**. A brief
+PSG flash can occur when the cartridge sends mute commands at startup or when
+entering the PSG demo.
 
 For **SRAM (Work RAM)**, enable **Activity** and select **Address** or **Data**.
 The dots follow the selected read/write direction. A filled dot marks a bit
