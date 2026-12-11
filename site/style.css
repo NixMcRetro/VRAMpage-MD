@@ -342,6 +342,16 @@ footer { padding-top:9px; font-size:10px; }
 .chip-workbench { min-width:0; }
 .chip-workbench-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:8px; }
 .chip-card { min-width:0; padding:9px; border:1px solid var(--rule); background:var(--surface); }
+.chip-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:4px; }
+.chip-indicators { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:2px; }
+.chip-indicators span {
+  display:none; padding:1px 4px; border:1px solid currentColor; border-radius:2px;
+  font:700 10px/1.2 Arial,Helvetica,sans-serif; white-space:nowrap;
+}
+.chip-card.keyboard-target { border-color:var(--accent); }
+.chip-card.keyboard-target .chip-keyboard-label { display:block; color:var(--accent); }
+.chip-card.fault-unconfirmed .chip-unconfirmed-label { display:block; color:var(--accent); }
+.chip-card.fault-active .chip-fault-label { display:block; background:#dcebd8; color:#243d27; }
 #keyboardTarget { padding:0 12px 2px; color:var(--ink); font:700 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; }
 .chip-card.fault-active .chip-middle,
 .chip-card.fault-active .ram-chip-body {
@@ -389,6 +399,7 @@ footer { padding-top:9px; font-size:10px; }
 .data-chip .chip-middle span { color:var(--muted); font:10px ui-monospace,SFMono-Regular,Consolas,monospace; }
 .chip-workbench .pin.selected { background:var(--surface); color:var(--ink); border-color:var(--ink); }
 .chip-workbench .pin.cut, .chip-workbench .pin.bridged { color:var(--accent); background:var(--surface); border-color:var(--accent); }
+.chip-workbench :is(.pin,.chip-pin).selected { border-color:currentColor; border-style:dashed; }
 .chip-state { min-height:1.25em; margin:2px 0 0; color:var(--muted); font:10px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
 .chip-card > button { align-self:stretch; min-height:28px; margin-top:4px; padding:4px 6px; font-size:11px; }
 .chip-settings { margin-top:8px; border:1px solid var(--rule); background:var(--surface); }
@@ -474,18 +485,18 @@ footer { padding-top:9px; font-size:10px; }
 .line-activity-legend[hidden] { display:none; }
 .chip-workbench .chip-signal { position:relative; }
 .chip-workbench .input-write .chip-signal::after, .line-activity-legend i {
-  width:5px; height:5px; border-radius:50%;
-  background:#247b82; box-shadow:0 0 0 1px #185257;
+  box-sizing:border-box; width:7px; height:7px; border:1.5px solid #398b92; border-radius:50%;
+  background:transparent;
 }
 .chip-workbench .input-write .chip-signal::after {
   content:""; position:absolute; inset-block-start:50%; translate:0 -50%;
-  inset-inline-end:-5px;
+  inset-inline-end:-7px;
 }
 .chip-workbench .input-write .chip-signal:first-child::after {
-  inset-inline-end:auto; inset-inline-start:-5px;
+  inset-inline-end:auto; inset-inline-start:-7px;
 }
 .chip-workbench .input-changed .chip-signal::after, .line-activity-legend .activity-bright {
-  background:#a5f5f6; box-shadow:0 0 0 1px #247b82, 0 0 4px #35c2c9;
+  background:#398b92;
 }
 
 /* Keep the RAM write controls in view on short desktop and laptop displays. */

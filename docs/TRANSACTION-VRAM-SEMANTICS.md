@@ -324,8 +324,8 @@ defined digital model only; it does not establish physical pin or fetch timing.
 
 ## VRAM activity monitor
 
-Select **Transaction** and enable **Show VRAM Activity**. A dot indicates a
-recent CPU or DMA VRAM access. A brighter dot marks a change between successive
+Select **Transaction** and enable **Show VRAM Activity**. A hollow dot indicates a
+recent CPU or DMA VRAM access. A filled dot marks a change between successive
 logical byte addresses, combined across the model's row and column phases.
 The monitor samples addresses before fault mapping. It observes 68000 and Z80
 VDP data-port accesses and VDP DMA writes, copy reads/writes and fill writes.

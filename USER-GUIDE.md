@@ -94,12 +94,18 @@ These controls remain available in v0.5.2. **FM Output Model** stages a choice
 between Discrete (default) and Integrated; Clean Restart or a new cartridge
 applies it. CPU Reset and Restore Checkpoint retain the active model.
 
-### Chip Activity in Development Builds
+### Keyboard Target, Faults, and Chip Activity
+
+Press **0** to move the **Keys 1–9** badge between VRAM, Work RAM, FM, and
+PSG. **Fault Active** stays with the affected chip when you change keyboard
+target. In **Bridge Pair** mode, the first pin gets a dashed border and a
+prompt to choose a second pin. Select the first pin again to cancel that
+selection. An existing fault stays active while you choose the new pair.
 
 In a development build, turn on **Show Audio Input Activity** below the FM
-and PSG diagrams. **Recent Write** marks all eight inputs used by a
-recent byte write. **Bit Changed** marks bits that differed between consecutive
-writes. FM includes register selection and value writes. The monitor reads
+and PSG diagrams. A hollow **Recent Write** dot marks each input used by a recent
+byte write. A filled **Bit Changed** dot marks bits that differed between
+consecutive writes. FM includes register selection and value writes. The monitor reads
 incoming bytes before faults are applied, so a bridged or forced-low pin can
 still show activity. Sustained sound can continue between writes.
 
@@ -109,11 +115,11 @@ uses FM alone outside **05 PSG SOUND**. A brief PSG flash can occur when the
 preview sends mute commands at startup or when entering the PSG demo.
 
 For **SRAM (Work RAM)**, enable **Activity** and select **Address** or **Data**.
-The dots follow the selected read/write direction. A brighter dot marks a bit
+The dots follow the selected read/write direction. A filled dot marks a bit
 that changed. [Work RAM activity details](docs/WORK-RAM-DATA.md#work-ram-activity-monitor)
 
 For **VRAM**, select the **Transaction** model and enable **Show VRAM Activity**.
-The dots show recent modelled CPU and DMA address activity. A brighter dot marks
+The dots show recent modelled CPU and DMA address activity. A filled dot marks
 an address-bit change. [VRAM activity details](docs/TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor)
 
 The monitors start off and clear when paused. They require a development build
