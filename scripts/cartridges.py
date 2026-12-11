@@ -84,6 +84,10 @@ def validate_manifest(manifest):
         if (not source.startswith('demo-cart/') or not source.endswith('.py')
                 or not isinstance(build, dict) or build.get('method') != 'python3'):
             raise CartridgeError('Approved cartridges require an original Python source builder')
+        inputs = build.get('inputs', [])
+        if (not isinstance(inputs, list)
+                or any(not safe_path(path).startswith('demo-cart/') for path in inputs)):
+            raise CartridgeError('Build inputs must stay within demo-cart/')
         output = safe_path(build.get('output'))
         if not output.startswith(str(PurePosixPath(source).parent) + '/') or not output.endswith('.bin'):
             raise CartridgeError('Build output must stay within the cartridge source directory')
@@ -170,6 +174,7 @@ def source_paths(manifest):
     paths = {'scripts/cartridges.py', 'scripts/build-demo-cart.py', 'site/cartridges.json'}
     for entry in manifest['cartridges']:
         paths.update((entry['source'], entry['license']['notice']))
+        paths.update(entry['build'].get('inputs', []))
         if 'originalNotice' in entry['license']:
             paths.add(entry['license']['originalNotice'])
     paths.update(asset['path'] for asset in manifest['preservedAssets']

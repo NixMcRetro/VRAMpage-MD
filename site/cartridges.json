@@ -11,6 +11,7 @@
       "source": "demo-cart/show-lab/build_playback.py",
       "build": {
         "method": "python3",
+        "inputs": ["demo-cart/show-lab/build_show.py"],
         "output": "demo-cart/show-lab/build/playback-preview/VRAMpage-MD-Demo-Cart-v0.3.9b.bin"
       },
       "size": 173568,
