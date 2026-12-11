@@ -43,6 +43,7 @@ h1 span { color:var(--accent); }
 .screen-placeholder[hidden] { display:none; }
 .screen-placeholder strong { font:700 13px ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.07em; color:#e4e6de; }
 .screen-placeholder p { font-size:12px; line-height:1.5; max-width:330px; }
+.screen-placeholder a { color:#f3aa8c; font-size:12px; }
 .screen-info { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:9px 16px; color:#505956; background:var(--surface-2); border-block:1px solid var(--rule); font:11px ui-monospace,SFMono-Regular,Consolas,monospace; }
 .toolbar { padding:14px 15px; display:flex; flex-wrap:wrap; gap:8px; }
 .toolbar button, .load-btn { flex:1; min-width:88px; min-height:40px; text-align:center; font-size:12px; font-weight:700; }
@@ -400,7 +401,6 @@ footer { padding-top:9px; font-size:10px; }
 .chip-workbench .ram-chip .chip-pin { min-height:24px; }
 .randomiser-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:3px 12px 6px; }
 .randomiser-row strong { margin-right:3px; font-size:11px; }
-.compact-recovery-actions { display:inline-flex; flex-wrap:wrap; gap:5px; }
 .recovery-switch[aria-pressed="true"] { font-weight:700; }
 .randomiser-row button { appearance:none; min-width:40px; min-height:28px; padding:5px 8px; font-size:11px; }
 /* Keep unavailable actions from looking pressed while a RAM contact is held. */
@@ -420,10 +420,6 @@ footer { padding-top:9px; font-size:10px; }
 .ram-frame-pair-buttons button { min-width:0; padding:4px 2px; font-size:9px; white-space:nowrap; }
 @media (max-width:420px) {
   .chip-workbench-grid { grid-template-columns:1fr; }
-}
-
-@media (min-width:1121px) {
-  .compact-recovery-actions button { padding-inline:5px; }
 }
 
 .machine-options { display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px 14px; padding:0 10px; border-bottom:1px solid var(--rule); font-size:11px; }
@@ -517,4 +513,29 @@ footer { padding-top:9px; font-size:10px; }
   .chip-workbench .ram-chip { grid-template-rows:repeat(8,40px); }
   .chip-workbench .pin, .chip-workbench .ram-chip .chip-pin,
   .chip-compact-control select, .ram-chip-options select { min-height:40px; }
+}
+
+.display-system > summary, .recovery-options > summary {
+  cursor:pointer; padding:5px 10px; color:var(--ink); font-size:12px;
+}
+.display-system > summary { border-top:1px solid var(--rule); }
+#systemPending { margin-inline-start:6px; color:var(--accent); font-size:11px; }
+.recovery-panel { margin-top:8px; padding-top:8px; border:1px solid var(--rule); background:var(--surface); }
+.recovery-panel h2 { margin:0 10px 6px; font-size:13px; }
+.recovery-actions { padding:0 10px 6px; }
+.recovery-caption { margin:0 10px 6px; font-size:11px; color:var(--muted); }
+.recovery-options { border-top:1px solid var(--rule); margin-bottom:6px; }
+.workbench-subheading { margin:10px 12px 5px; }
+.audio-grid { grid-template-columns:repeat(2,minmax(0,1fr)); padding:0 10px 10px; }
+.fault-jump { display:none; }
+@media (max-width:959px) {
+  .fault-jump {
+    display:grid; place-items:center; flex:1 1 70px; min-height:32px;
+    padding:5px; border:1px solid var(--rule); border-radius:2px;
+    color:var(--ink); font-size:11px; font-weight:700;
+  }
+}
+@media (max-width:700px) {
+  .audio-grid { grid-template-columns:1fr; }
+  .fault-jump { min-height:40px; }
 }

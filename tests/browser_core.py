@@ -115,6 +115,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                         page.context.route('**/*',lambda route:route.continue_()
                                            if route.request.url.startswith(origin+'/') else route.abort())
                         page.goto(f'{origin}/{OPTIONS.site_root.name}/')
+                        page.evaluate("document.getElementById('displaySystem').open = true;")
                         expect(page.locator('#romName')).to_have_text('VRAMPAGE MD DEMO CART')
                         expect(page.locator('#powerLabel')).to_have_text('CONSOLE ON')
                         page.wait_for_function('window.testCore?._get_logic_frame()>12')
@@ -191,6 +192,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                             });\n'''
                         page.route('**/core/genplus.js', lambda route: route.fulfill(content_type='text/javascript', body=core_js))
                         page.goto(f'http://127.0.0.1:{server.server_port}/')
+                        page.evaluate("document.getElementById('displaySystem').open = true;")
                         page.wait_for_function('!!window.testCore', polling=10)
                         # Header Europe deliberately disagrees with forced NTSC modes.
                         rom = bytearray(original_cartridge())
@@ -289,6 +291,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                     page.route('**/core/genplus.wasm', lambda route: route.fulfill(
                         content_type='application/wasm', path=str(normal_wasm)))
                     page.goto(f'http://127.0.0.1:{server.server_port}/')
+                    page.evaluate("document.getElementById('advancedContacts').open = true; document.getElementById('advancedAudio').open = true;")
                     page.wait_for_function('!!window.testCore')
                     page.locator('#romFile').set_input_files({
                         'name': 'original-normal-config.bin',
@@ -386,6 +389,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                     page.route('**/core/genplus.js', lambda route: route.fulfill(
                         content_type='text/javascript', body=core_js))
                     page.goto(f'http://127.0.0.1:{server.server_port}/')
+                    page.evaluate("document.getElementById('advancedContacts').open = true;")
                     page.wait_for_function('!!window.testCore')
                     page.locator('#romFile').set_input_files({
                         'name': 'original-circuit-config.bin',
@@ -844,7 +848,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
             finally:
                 server.shutdown()
 
-    def test_chip_shortcuts_held_writes_and_compact_restart_use_runtime_core(self):
+    def test_chip_shortcuts_held_writes_and_clean_restart_use_runtime_core(self):
         handler = partial(SimpleHTTPRequestHandler, directory=OPTIONS.site_root)
         with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -873,12 +877,11 @@ class ActualCoreBrowserTests(unittest.TestCase):
                     page.goto(f'http://127.0.0.1:{server.server_port}/')
                     page.wait_for_function('!!window.testCore')
                     expect(page.locator('#resetBtn')).to_be_disabled()
-                    expect(page.locator('#compactResetBtn')).to_be_disabled()
                     page.locator('#romFile').set_input_files({
                         'name': 'original-shortcut-hold.bin',
                         'mimeType': 'application/octet-stream', 'buffer': original_cartridge()})
                     expect(page.locator('#romName')).to_have_text('ORIGINAL-SHORTCUT-HOLD.BIN')
-                    expect(page.locator('#compactResetBtn')).to_be_enabled()
+                    expect(page.locator('#resetBtn')).to_be_enabled()
                     page.wait_for_function('testCore._get_logic_frame()>3')
                     page.locator('#pauseBtn').click()
                     page.locator('h1').click()
@@ -946,13 +949,12 @@ class ActualCoreBrowserTests(unittest.TestCase):
                     page.keyboard.press('Digit0')
                     expect(page.locator('#keyboardTarget')).to_contain_text('VRAM')
                     self.assertEqual(page.evaluate('nativeCalls._start.length'), 1)
-                    for index, reset in enumerate(['#compactResetBtn', '#resetBtn'], start=2):
-                        page.locator(reset).click()
+                    for index in (2, 3):
+                        page.locator('#resetBtn').click()
                         page.wait_for_function('(n)=>nativeCalls._start.length===n', arg=index)
                         self.assertFalse(page.evaluate('testCore._get_fm_data_bridge_state().configured'))
                         self.assertFalse(page.evaluate('testCore._get_psg_data_bridge_state().configured'))
                         expect(page.locator('#resetBtn')).to_be_enabled()
-                        expect(page.locator('#compactResetBtn')).to_be_enabled()
                     self.assertEqual(page.evaluate('nativeCalls._recover_logic_cpu'), [[2]])
                     self.assertEqual(page.locator('.chip-card.fault-active').count(), 0)
                     page.locator('#pauseBtn').click()
@@ -1027,6 +1029,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                     page.on('response', lambda response: wasm_responses.append(response)
                             if response.url.endswith('/core/genplus.wasm') else None)
                     page.goto(f'http://127.0.0.1:{server.server_port}/{OPTIONS.site_root.name}/')
+                    page.evaluate("document.getElementById('advancedAudio').open = true;")
                     page.wait_for_function('!!window.testCore')
                     self.assertTrue(wasm_responses, 'Core WASM must load from the hosting subdirectory')
                     self.assertTrue(all(response.ok and response.headers.get('content-type') == 'application/wasm'
@@ -1312,6 +1315,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                                     page.route('**/core/genplus.wasm',lambda route:route.fulfill(
                                         content_type='application/wasm',body=(core_dir/'genplus.wasm').read_bytes()))
                                 page.goto(f'http://127.0.0.1:{server.server_port}/')
+                                page.evaluate("document.getElementById('displaySystem').open = true; document.getElementById('advancedContacts').open = true;")
                                 expect(page.locator('[data-rgb-cut="0"]')).to_be_disabled()
                                 page.locator('#romFile').set_input_files({'name':'original-rgb.bin','mimeType':'application/octet-stream','buffer':original_cartridge()})
                                 expect(page.locator('#romName')).to_have_text('ORIGINAL-RGB.BIN')
@@ -1361,7 +1365,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                                     expect(page.locator('#pauseBtn')).to_have_text('Resume')
                                     expect(page.locator('[data-rgb-pair="0,2"]')).to_have_attribute('aria-pressed','false')
                                 page.locator('[data-rgb-cut="2"]').click()
-                                page.locator('#compactResetBtn').click()
+                                page.locator('#resetBtn').click()
                                 expect(page.locator('[data-rgb-cut="2"]')).to_have_attribute('aria-pressed','false')
                                 expect(page.locator('#rgbEncoderClear')).to_be_disabled()
                                 self.assertEqual(errors,[])
@@ -1392,6 +1396,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                             });\n'''
                         page.route('**/core/genplus.js',lambda route:route.fulfill(content_type='text/javascript',body=core_js))
                         page.goto(f'http://127.0.0.1:{server.server_port}/')
+                        page.evaluate("document.getElementById('displaySystem').open = true;")
                         page.locator('#romFile').set_input_files({'name':'original-checkpoint.bin','mimeType':'application/octet-stream','buffer':original_cartridge()})
                         expect(page.locator('#powerLabel')).to_have_text('CONSOLE ON')
                         page.evaluate('for(let i=0;i<32;i++)stepTestFrame()')
@@ -1488,6 +1493,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                         page.route('**/core/genplus.js',lambda route:route.fulfill(content_type='text/javascript',body=core_js))
                         page.route('**/core/genplus.wasm',lambda route:route.fulfill(content_type='application/wasm',path=str(OPTIONS.site_root/'core/genplus.wasm')))
                         page.goto(f'http://127.0.0.1:{server.server_port}/')
+                        page.evaluate("document.getElementById('displaySystem').open = true;")
                         page.locator('#romFile').set_input_files({'name':'fm-region-checkpoint.bin','mimeType':'application/octet-stream','buffer':original_cartridge()})
                         expect(page.locator('#powerLabel')).to_have_text('CONSOLE ON')
                         self.assertEqual(page.evaluate('testCore._get_fm_output_model_state().effectiveModel'),'discrete')
@@ -1541,6 +1547,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                         page.route('**/core/genplus.js',lambda route:route.fulfill(content_type='text/javascript',body=core_js))
                         page.route('**/core/genplus.wasm',lambda route:route.fulfill(content_type='application/wasm',path=str(OPTIONS.site_root/'core/genplus.wasm')))
                         page.goto(f'http://127.0.0.1:{server.server_port}/')
+                        page.evaluate("document.getElementById('displaySystem').open = true;")
                         page.locator('#romFile').set_input_files({'name':'fm-read-recovery.bin','mimeType':'application/octet-stream','buffer':original_cartridge()})
                         expect(page.locator('#powerLabel')).to_have_text('CONSOLE ON')
                         page.locator('#pauseBtn').click()
@@ -1662,6 +1669,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                                 });\n'''
                                 page.route('**/core/genplus.js',lambda route:route.fulfill(content_type='text/javascript',body=core_js))
                                 page.goto(f'http://127.0.0.1:{server.server_port}/')
+                                page.evaluate("document.getElementById('advancedAudio').open = true;")
                                 expect(page.locator('#logicResumeBtn')).to_have_text('Force Resume: On')
                                 expect(page.locator('#armCpuRecoveryBtn')).to_have_text('CPU Recovery: On')
                                 expect(page.locator('#logicResumeBtn')).to_have_attribute('aria-pressed','true')
@@ -1761,6 +1769,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                         core_js+='''\nconst originalFactory=window.Module;window.testModuleCount=0;window.Module=opts=>{window.testModuleCount++;return originalFactory(opts).then(c=>{window.testCore=c;window.soakCalls={ticks:0,starts:0,samples:0,recovery:[]};for(const key of ['_tick','_start','_sound','_recover_logic_cpu']){const native=c[key];c[key]=(...args)=>{if(key===\"_tick\")soakCalls.ticks++;if(key===\"_start\")soakCalls.starts++;if(key===\"_recover_logic_cpu\")soakCalls.recovery.push(args[0]);const result=Reflect.apply(native,c,args);if(key===\"_sound\")soakCalls.samples=result;return result;};}return c;});};\n'''
                         page.route('**/core/genplus.js',lambda route:route.fulfill(content_type='text/javascript',body=core_js))
                         page.goto(f'http://127.0.0.1:{server.server_port}/')
+                        page.evaluate("document.getElementById('displaySystem').open = true; document.getElementById('advancedContacts').open = true;")
                         # RAF is controlled by this test; readiness must use timer polling.
                         page.wait_for_function('!!window.testCore',polling=10)
                         page.locator('#romFile').set_input_files({'name':'original-mixed-z80.bin','mimeType':'application/octet-stream','buffer':original_z80_store_cartridge()})
