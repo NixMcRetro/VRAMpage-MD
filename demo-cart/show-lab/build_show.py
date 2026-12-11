@@ -14,8 +14,9 @@ APPROVED_KIT_SHA256 = 'fb073ee201ce73072c83a569742a644c2f8c7816e102ffd55ce723154
 assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256, 'Base ROM source kit changed'
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
-PLAYBACK_PREVIEW=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')=='1'
-PLAYBACK_BETA_VERSION='0.3.9a'
+PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
+PLAYBACK_PREVIEW=PLAYBACK_MODE in ('1','0.3.9b')
+PLAYBACK_BETA_VERSION='0.3.9b' if PLAYBACK_MODE=='0.3.9b' else '0.3.9a'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
@@ -197,7 +198,14 @@ label_pixels('START: RETURN',100,205,4)
 
 # Each UI tile is newly generated only inside approved text regions. The untouched
 # viewport elsewhere retains its original pattern IDs, palette bank and flips.
-UI_BLOCKS=((PANEL_X0,PANEL_Y0,PANEL_X1,PANEL_Y1),(88,192,256,216))
+FOOTER_X0,FOOTER_Y0,FOOTER_X1,FOOTER_Y1=88,192,256,216
+UI_BLOCKS=((PANEL_X0,PANEL_Y0,PANEL_X1,PANEL_Y1),
+           (FOOTER_X0,FOOTER_Y0,FOOTER_X1,FOOTER_Y1))
+# Continue the adjacent palette-1 rails across the old text cutout.
+footer_rails = {(x,y):colour for y,colour in ((192,15),(213,6),(215,15))
+                for x in range(FOOTER_X0,FOOTER_X1)} if PLAYBACK_MODE=='0.3.9b' else {}
+assert not selector_pixels.keys() & footer_rails.keys()
+selector_pixels.update(footer_rails)
 extra_patterns=[];new_tile_ids={}
 def get_ui_tile(tx,ty):
     pixels=[]
@@ -223,8 +231,9 @@ if PLAYBACK_PREVIEW:
     for ty in range(PANEL_Y0//8,PANEL_Y1//8):
         for tx in range(PANEL_X0//8,PANEL_X1//8):
             music_title_cells[ty*40+tx]=get_ui_tile(tx,ty)
-    for ty in range(24,27):
-        for tx in range(11,32):
+    selector_pixels.update(footer_rails)
+    for ty in range(FOOTER_Y0//8,FOOTER_Y1//8):
+        for tx in range(FOOTER_X0//8,FOOTER_X1//8):
             music_title_cells[ty*40+tx]=get_ui_tile(tx,ty)
 # Single 8x8 moving cursor, using the title's bright cyan in palette 0.
 # Do not let the approved static cyan arrow survive underneath it.

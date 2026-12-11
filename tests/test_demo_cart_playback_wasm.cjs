@@ -1,4 +1,4 @@
-/* Build with VRAMPAGE_PLAYBACK_PREVIEW=1, then run with a runtime core path. */
+/* Build approved cartridges, then run with a runtime core path. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,6 +8,10 @@ const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'ro
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
 const rom = fs.readFileSync(path.join(preview, romFile));
+const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
+const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
+assert.equal(demo.version, betaVersion);
+assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
 assert.equal(rom.toString('ascii', 0x120, 0x150).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 
@@ -37,6 +41,16 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     function run(frames) { for (let i = 0; i < frames; i++) frame(); }
     function press(button) { frame(button); run(5); }
+    function checkFooterRails() {
+      const base = core._get_frame_buffer_ref();
+      const pixel = (x, y) => memory.getUint32(base + (y * 640 + x) * 4, true);
+      for (const y of [192, 213, 215]) {
+        const rail = pixel(88, y);
+        assert.notEqual(rail & 0xffffff, 0, `visible reference rail at row ${y}`);
+        for (let x = 89; x < 256; x++)
+          assert.equal(pixel(x, y), rail, `continuous footer rail at (${x}, ${y})`);
+      }
+    }
     let peak = 0;
     for (let i = 0; i < 25; i++) {
       const count = frame();
@@ -44,8 +58,10 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     assert.ok(peak > 0.0001, 'FM audio before the idle show');
     assert.equal(word(14), 0);
+    checkFooterRails();
     press('up'); // Wrap 01 to 06.
     press('A');
+    checkFooterRails();
     run(11 * fps);
     assert.equal(word(14), 0, 'Music Loop suppresses the idle attract show');
     press('START');
