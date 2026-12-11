@@ -43,6 +43,7 @@ window.Module=opts=>coreFactory(opts).then(core=>{window.testCore=core;return co
                         page.route('**/core/genplus.js', lambda route: route.fulfill(
                             content_type='application/javascript', body=core_js))
                         page.goto(origin + root.name + '/')
+                        page.evaluate("document.getElementById('displaySystem').open = true;")
                         release_version = build.get('beta_version', build['application_version'])
                         expect(page.locator('#releaseFooter')).to_contain_text(f'v{release_version}')
                         default = next(c for c in manifest['cartridges'] if c['id'] == manifest['defaultCartridge'])

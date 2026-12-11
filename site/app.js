@@ -109,6 +109,11 @@
       height:started?s?.height??null:null,interlaced:started?s?.interlaced??null:null};
   }
   function setRegionText(id,text) { if($(id).textContent!==text)$(id).textContent=text; }
+  function updateSystemPending(statusId, pending) {
+    $(statusId).dataset.pending = String(pending);
+    $('systemPending').hidden = $('regionStatus').dataset.pending !== 'true' &&
+      $('fmOutputModelStatus').dataset.pending !== 'true';
+  }
   function refreshRegionState(requireLoaded=false) {
     const supported=regionApiReady(),s=readRegionState();
     if (requireLoaded && supported && !s?.loaded) throw new Error('Core region state is unavailable after cartridge activation.');
@@ -127,6 +132,7 @@
       setRegionText('machineSummary',`MODEL 1 · ${EFFECTIVE_REGION_NAMES[s.regionCode]} · ${targetFps.toFixed(2)} Hz`);
       setRegionText('machineFooter',`${s.pal?'PAL':'NTSC'} Hardware Mode / Automatic Missing-Line Recovery`);
     }
+    updateSystemPending('regionStatus', !!(started && s?.loaded && requestedRegion !== activeRegionRequest));
     setRegionText('regionStatus',!supported?'Region Selection Unavailable · Fixed NTSC-U Core':!s?'Region State Unavailable':
       !started?`${REGION_NAMES[requestedRegion]} · Applied on ROM Load`:
       requestedRegion!==activeRegionRequest?`${REGION_NAMES[requestedRegion]} Pending · Use Clean Restart`:
@@ -193,6 +199,7 @@
       !s.loaded?'FM Output Model State Unavailable':s.requestedModel!==s.effectiveModel?
       `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active · ${FM_OUTPUT_MODEL_NAMES[s.requestedModel==='discrete'?0:1]} Pending${window.innerHeight>420?' · Use Clean Restart':''}`:
       `${FM_OUTPUT_MODEL_NAMES[s.effectiveModel==='discrete'?0:1]} Active`;
+    updateSystemPending('fmOutputModelStatus', !!(started && s?.supported && s.loaded && s.requestedModel !== s.effectiveModel));
     if ($('fmOutputModelStatus').textContent!==status) $('fmOutputModelStatus').textContent=status;
   }
   function stageFmOutputModel() {
@@ -289,7 +296,8 @@
     while (logEl.children.length > 38) logEl.lastChild.remove();
   }
 
-  function message(title, body) {
+  function message(title, body, showRecovery=false) {
+    $('placeholderRecovery').hidden = !showRecovery;
     $('placeholderTitle').textContent = title;
     $('placeholderMessage').textContent = body;
     $('screenPlaceholder').hidden = false;
@@ -304,7 +312,6 @@
     $('powerLed').classList.toggle('on', running);
     $('powerLabel').textContent = running ? 'CONSOLE ON' : (emulator ? 'WAITING FOR ROM' : 'CORE NOT READY');
     $('resetBtn').disabled = !running;
-    $('compactResetBtn').disabled = !running;
     $('disconnectAllFaultsBtn').disabled = !running;
     $('pauseBtn').disabled = !running;
     $('soundBtn').disabled = !running;
@@ -3498,9 +3505,8 @@
         started=false;
         setRunning(false);
         $('resetBtn').disabled=!romBytes;
-        $('compactResetBtn').disabled=!romBytes;
         error.cartridgeActivationUncertain=true;
-        message('CARTRIDGE ACTIVATION UNCERTAIN',`${error.message} The core may have changed; use Clean Restart to reload the last accepted cartridge.`);
+        message('CARTRIDGE ACTIVATION UNCERTAIN',`${error.message} The core may have changed. Use Clean Restart to reload the last accepted cartridge.`, !!romBytes);
       } else started=wasStarted;
       throw error;
     }
@@ -3858,7 +3864,6 @@
     });
     $('romFile').addEventListener('change',event=>{loadLocalRom(event.target.files?.[0]);event.target.value='';});
     $('resetBtn').addEventListener('click',cleanRestart);
-    $('compactResetBtn').addEventListener('click',cleanRestart);
     $('pauseBtn').addEventListener('click',pauseToggle);
     $('soundBtn').addEventListener('click',()=>soundToggle().catch(e=>stamp(`Audio error: ${e.message}`)));
     $('fullscreenBtn').addEventListener('click', toggleFullscreen);
