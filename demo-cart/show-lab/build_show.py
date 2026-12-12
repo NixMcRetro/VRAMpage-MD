@@ -15,7 +15,8 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-NEON=PLAYBACK_MODE=='0.3.9h'
+SCOPE=PLAYBACK_MODE=='0.3.9i'
+NEON=SCOPE or PLAYBACK_MODE=='0.3.9h'
 BLAST=NEON or PLAYBACK_MODE=='0.3.9g'
 JUKEBOX=BLAST or PLAYBACK_MODE=='0.3.9f'
 NIGHT_DRIVE=JUKEBOX or PLAYBACK_MODE=='0.3.9e'
@@ -26,7 +27,8 @@ FRAMED_MENU=POLISHED or PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
-if NEON: OUT=OUT/'neon'
+if SCOPE: OUT=OUT/'psg-scope'
+elif NEON: OUT=OUT/'neon'
 elif BLAST: OUT=OUT/'afterburn'
 elif JUKEBOX: OUT=OUT/'jukebox'
 elif NIGHT_DRIVE: OUT=OUT/'night-drive'
@@ -543,6 +545,10 @@ assert len(ALL_PATTERNS)==(SPRITE_TILE_BASE+SPRITE_TILE_COUNT)*32
 assert len(ALL_PATTERNS)<=0xC000
 
 assert all((word&0x7FF)>=FX_BASE for scene in (tile_cells,colour_cells,sprite_cells,audio_cells) for word in scene)
+if SCOPE:
+    import psg_scope
+    scope_tiles,audio_cells,scope_palette,scope_frames=psg_scope.assets(FONT)
+    assert len(scope_tiles)<=blank_id*32 and len(scope_frames)==32*256
 if NEON:
     art={name:neon.backdrop(name,blank_id) for name in neon.SCENES}
     for tiles,cells in art.values():
@@ -1562,6 +1568,19 @@ asm.moveb_imm_ai(5,0x80)
 asm.movew_d_d(5,2)
 asm.andib(2,0x3F)
 asm.moveb_d_ai(2,5)
+if SCOPE:
+    # D5 is the same divider step just sent to PSG tone 1.
+    asm.movew_d_d(5,2);asm.andiw(2,62);asm.lslw(2,7)
+    asm.movea_ref(2,'scope_frames');asm.w(0xD4C2) # ADDA.W D2,A2
+    for row in psg_scope.ROWS:
+        asm.movel_imm_ai(0,0x40080003+row*0x800000) # Plane A, column 4
+        asm.movew_imm_d(0,31);asm.bsr('copy_words')
+    asm.movew_d_d(5,2);asm.andiw(2,62);asm.lslw(2,4)
+    asm.movea_ref(2,'scope_water');asm.w(0xD4C2)
+    asm.movew_imm_ai(0,0x8F04)
+    asm.movel_imm_ai(0,0x79600003) # HScroll at $F800 + 4*88
+    asm.movew_imm_d(0,15);asm.bsr('copy_words')
+    asm.movew_imm_ai(0,0x8F02)
 asm.addq(5,1)
 asm.bsr('poll_buttons')
 asm.andiw(2,0x0080)
@@ -1624,6 +1643,10 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
                 asm.movel_imm_ai(0,0xC0000000)
                 asm.movea_ref(2,'palframes_'+name)
                 asm.movew_imm_d(0,63);asm.bsr('copy_words')
+        elif SCOPE and name=='audio':
+            asm.movel_imm_ai(0,0x40000000)
+            asm.movea_ref(2,'scope_tiles')
+            asm.movew_imm_d(0,len(scope_tiles)//2-1);asm.bsr('copy_words')
         elif name=='title':
             road_dma('patterns',blank_id*32)
         asm.bsr('clear_hscroll')
@@ -1632,6 +1655,8 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
     asm.movew_imm_d(0,2047);asm.bsr('copy_words')
     # Use full-width scroll for non-FX scenes; 1-cell horizontal bands in FX scenes.
     asm.movew_imm_ai(0,0x8B02 if name in ('vortex','aurora','colour') else 0x8B00)
+    if SCOPE and name=='audio':
+        asm.movew_imm_ai(0,0x8B03)
     if name not in ('vortex','aurora'):
         if name in ('title','music_title','night_title'):
             asm.bsr('load_palettes')  # Preserve approved captain and logo colours.
@@ -1639,7 +1664,9 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
             # Procedural scenes need the corresponding procedural palette,
             # not the portrait's original colour banks.
             asm.movel_imm_ai(0,0xC0000000)
-            asm.movea_ref(2,'palette_static_colour' if name=='colour' else 'palette_static_sprites' if name=='sprites' else 'palette_static_cool')
+            palette={'colour':'palette_static_colour','sprites':'palette_static_sprites',
+                     'audio':'scope_palette' if SCOPE else 'palette_static_cool'}
+            asm.movea_ref(2,palette[name])
             asm.movew_imm_d(0,63)
             asm.bsr('copy_words')
         asm.movel_imm_ai(0,0x78000003)
@@ -1944,6 +1971,13 @@ asm.append('palette_static_colour',COLOUR_PALETTES[:128])
 asm.append('palette_static_sprites',SPRITE_PALETTES[:128])
 asm.append('palette_static_cool',FX_PALETTES['aurora'][:128])
 for name,cell in [('title',title_cells),('vortex',VORTEX_MAP),('aurora',AURORA_MAP),('sprites',sprite_cells),('colour',colour_cells),('audio',audio_cells)]:
+    if SCOPE and name=='audio':
+        # Wrap the water strip into the next tile for the leftward ripple.
+        scope_map=bytearray(full_map(cell))
+        for y in (11,12):
+            struct.pack_into('>H',scope_map,128*y+80,cell[y*40])
+        asm.append('map_audio',scope_map)
+        continue
     asm.append('map_'+name, b''.join(struct.pack('>H',v) for v in cell)
                if name in ('vortex','aurora') else full_map(cell, fill_edges=name=='colour'))
 if PLAYBACK_PREVIEW:
@@ -1986,6 +2020,11 @@ if BLAST:
         addr=asm.labels[label]
         assert addr%2==0 and addr%0x20000+length<=0x20000
         asm.data[pos+1]=(addr>>(1+8*reg))&255
+if SCOPE:
+    asm.append('scope_tiles',scope_tiles)
+    asm.append('scope_frames',scope_frames)
+    asm.append('scope_palette',scope_palette)
+    asm.append('scope_water',psg_scope.ripples())
 rom=asm.final()
 # Header is installed only after byte offsets/branches are fixed.
 def put(start,stop,text):
@@ -2095,6 +2134,6 @@ if BLAST:
 if NEON:
     report['music']['scenes']=[('Afterburn',20),*zip(CHOICES[:4],(30,30,35,40)),('Afterburn Night',25)]
     report['loopScenes']=['afterburn','tunnel','cat','sprites','prism','afterburn-night']
-    report['restrictions'][0]='Local Neon preview only'
+    report['restrictions'][0]='Local PSG scope preview only' if SCOPE else 'Local Neon preview only'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))

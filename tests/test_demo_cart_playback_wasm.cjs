@@ -4,13 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
 const approved = process.argv[3] === undefined;
-const neon = approved || process.argv[3] === '--neon';
+const scope = process.argv[3] === '--psg-scope';
+const neon = scope || approved || process.argv[3] === '--neon';
 const blast = neon || process.argv[3] === '--afterburn';
 const rows = blast ? 7 : 6;
 const jukebox = blast || process.argv[3] === '--jukebox';
 const nightDrive = jukebox || process.argv[3] === '--night-drive';
 const polish = nightDrive || process.argv[3] === '--title-preview';
-const preview = path.join('demo-cart/show-lab/build', neon ? 'neon' : blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
+const preview = path.join('demo-cart/show-lab/build', scope ? 'psg-scope' : neon ? 'neon' : blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
@@ -18,7 +19,7 @@ const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
-  assert.equal(betaVersion, neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
+  assert.equal(betaVersion, scope ? '0.3.9i' : neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
 }
 if (approved) {
   assert.equal(demo.version, betaVersion);
@@ -192,6 +193,37 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     press('up'); // 06 to 05.
     press('A');
     assert.equal(word(6), 0, 'PSG option pauses FM');
+    if (scope) {
+      const trace = new Set(), meter = new Set(), water = new Set();
+      const row = y => {
+        const start = core._get_frame_buffer_ref() + (y * 640 + 32) * 4;
+        return Buffer.from(core.HEAPU8.subarray(start, start + 256 * 4)).toString('hex');
+      };
+      let audible = false;
+      for (let i = 0; i < 68; i++) {
+        const samples = frame();
+        audible ||= left.subarray(0, samples).some(sample => Math.abs(sample) > 0.001);
+        assert.equal(word(6), 0);
+        trace.add(row(131));
+        meter.add(row(172));
+        water.add(row(94));
+      }
+      assert.ok(audible, 'PSG produces PCM');
+      assert.equal(trace.size, 32, 'all square wave widths');
+      assert.equal(meter.size, 32, 'all period steps');
+      assert.ok(water.size >= 5, 'water ripples');
+      press('START');
+      run(8);
+      checkTitleFrames(4);
+      assert.equal(word(6), 1);
+      press('A');
+      run(7 * fps);
+      assert.equal(word(6), 0, 'sweep still playing');
+      run(2 * fps);
+      checkTitleFrames(4);
+      assert.equal(word(6), 1, 'automatic return resumes FM');
+      press('A');
+    }
     press('START');
     assert.equal(word(6), 1, 'FM resumes when PSG mode exits');
     if (jukebox) assert.equal(word(20), 1, 'PSG preserves Night Drive selection');

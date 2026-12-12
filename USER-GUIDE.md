@@ -15,7 +15,7 @@ Discrete/Integrated FM output selection and browser input/audio recovery fixes.
 See the [release notes](docs/RELEASE-NOTES-v0.5.2.md). Complete corresponding
 source and licence notices accompany the package. Earlier public assets remain
 unchanged. The hosted app serves the
-[v0.5.3b prerelease](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3b).
+[v0.5.3c prerelease](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3c).
 The footer shows the version of the build in use.
 
 ## 🎮 Built-In Cartridges

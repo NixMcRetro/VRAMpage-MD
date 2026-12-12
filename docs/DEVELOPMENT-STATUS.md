@@ -7,6 +7,12 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
+[PR #149](https://github.com/NixMcRetro/VRAMpage-MD/pull/149) combined the
+patchbay and Neon ROM at `6b92c74`. [Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963111476),
+[CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963110752) and the
+[v0.5.3c build](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963111391) passed.
+The [Midnight Signal preview](TESTING.md#midnight-signal) is separate from the deployed build.
+
 [PR #142](https://github.com/NixMcRetro/VRAMpage-MD/pull/142) merged the
 double frame and v0.3.9c default at `886d089`.
 [Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981956) ·
@@ -171,11 +177,11 @@ and preservation of earlier releases. The SHA-256 values are recorded in the
 | Browser ZIP | `57d6bb4419f9fa01af11a977fdc3c9651b4b11eb59749a1be01a594dc176b44e` |
 | Corresponding source ZIP | `9ba828dcbf47cd43b2c6a62b8a7ac4d236a4034f0d69961fff692950749a5584` |
 
-McRetro.net serves [v0.5.3b](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3b)
-with Demo Cart v0.3.8 at startup and v0.3.9a selectable. All 18 live files matched
+McRetro.net serves [v0.5.3c](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3c)
+with Demo Cart v0.3.9h at startup and Colour Test selectable. All 17 live files matched
 the deployed package, including the same-origin source ZIP and its GitHub mirror.
-[Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514) ·
-[Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48746893141)
+[Website PR #548](https://github.com/NixMcRetro/mcretro.net/pull/548) ·
+[Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48964188699)
 
 The development manifest promotes v0.3.9h as the sole built-in Demo Cart. It
 frames the title and FM Music Loop menus and shows the version once in

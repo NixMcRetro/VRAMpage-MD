@@ -26,8 +26,9 @@ RAM research and soak evidence when the relevant source is unchanged.
 [PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) integrated the full
 180-second Demo Cart v0.3.8, and [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118)
 records the completed [v0.5.2 publication](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.2).
-The separate 20-second Music Lab audition and the stacked demo drafts retain
-their own evidence. The [development status](DEVELOPMENT-STATUS.md) records the
+The five soundtrack drafts (#101, #103–106) closed as superseded after #117.
+The separate 20-second Music Lab audition remains available. The two-track
+selector in #149 superseded the listening plan in #130, now closed. The [development status](DEVELOPMENT-STATUS.md) records the
 published artifacts and verification.
 [Issue #73](https://github.com/NixMcRetro/VRAMpage-MD/issues/73) remains optional;
 the accepted PAL reference and implemented controls do not establish that NTSC map.
@@ -38,6 +39,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | --- | --- |
 | Workbench usability | [#138](https://github.com/NixMcRetro/VRAMpage-MD/pull/138) improved layout and version presentation. [#139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display & System, Recovery and advanced controls. Pass 3 adds chip-local keyboard targeting and fault indicators. |
 | Demo Cart v0.3.9h | The owner approved the [Neon build](TESTING.md#neon-preview) with the updated menu, two FM tracks and Afterburn for main and hosting. |
+| PSG Sound | Review [Midnight Signal](TESTING.md#midnight-signal) in the separate v0.3.9i preview. |
 | Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. Keep Night Drive as an option. See [Brass Transit and the FM selector](TESTING.md#two-track-fm-audition). See [#130][pr130] for earlier listening notes. |
 | ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
@@ -45,7 +47,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | VRAM activity | [#128][pr128] merged. Review the browser shortcut for enabling the Transaction monitor from Frame mode. Keep the default model unchanged. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
 | Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
-| Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. [McRetro.net #514](https://github.com/NixMcRetro/mcretro.net/pull/514) deployed v0.5.3b. |
+| Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. [McRetro.net #514](https://github.com/NixMcRetro/mcretro.net/pull/514) deployed v0.5.3b. [McRetro.net #548](https://github.com/NixMcRetro/mcretro.net/pull/548) deployed v0.5.3c. |
 
 The possible browser audio/visual delay raised while discussing the demo remains
 unconfirmed. A reproducible scene and measured offset would establish whether
