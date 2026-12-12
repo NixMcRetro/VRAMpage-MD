@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const polish = process.argv[3] === '--title-preview';
-const preview = path.join('demo-cart/show-lab/build', polish ? 'title-preview' : 'playback-preview');
+const nightDrive = process.argv[3] === '--night-drive';
+const polish = nightDrive || process.argv[3] === '--title-preview';
+const preview = path.join('demo-cart/show-lab/build', nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
@@ -12,7 +13,7 @@ const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
-  assert.equal(betaVersion, '0.3.9d');
+  assert.equal(betaVersion, nightDrive ? '0.3.9e' : '0.3.9d');
 } else {
   assert.equal(demo.version, betaVersion);
   assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
@@ -124,7 +125,11 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     assert.ok(word(2) >= songIndex, 'Scene skip preserves soundtrack position');
     press('START'); assert.equal(word(14), 0);
     const before = word(2);
-    run(180 * fps);
+    if (nightDrive) {
+      run(10 * fps);
+      assert.ok(Math.abs(word(2) - before - 80) <= 1, '120 BPM sixteenth notes');
+      run(170 * fps);
+    } else run(180 * fps);
     assert.equal(word(6), 1, 'Music is still active after a full loop');
     assert.ok(Math.abs(word(2) - before) <= 2, 'Tracker wraps after 180 seconds');
     console.log({region, peak, songIndex: word(2)});

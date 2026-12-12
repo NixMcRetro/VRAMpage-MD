@@ -1,3 +1,7 @@
+## Local preview — Demo Cart v0.3.9e
+
+- Audition Night Drive, a three-minute FM score with dedicated kick and snare voices.
+
 ## Local preview — Demo Cart v0.3.9d
 
 - Highlight the selected row, align controller hints and give FM Music Loop a dedicated panel.

@@ -17,6 +17,12 @@ NTSC-U and PAL playback checks with the new selection strip and FM layout.
 Its SHA-256 is `7da6013f20910dedf2f20d6bd79244701b938019e5e80c2e716ecf4462998481`.
 It is outside the approved bundle.
 
+The separate [v0.3.9e audition](TESTING.md#night-drive-soundtrack-audition)
+retains that menu. Its 120 BPM score passed the NTSC-U and PAL playback and
+loop checks. ROM SHA-256 is
+`9abfcef3a263dd15efb9dfeea2de9a19a1eeabcdc90ac66d6dafc5e958a45923`.
+Musical approval remains open.
+
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
 v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256
 `ac9b8cb098b6cdb9f6b62c9d00d18e15dc3dbc0d4141f6e31164fbd93ca06992`.

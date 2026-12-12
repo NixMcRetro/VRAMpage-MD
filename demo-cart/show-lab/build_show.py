@@ -15,14 +15,16 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-POLISHED=PLAYBACK_MODE=='0.3.9d'
+NIGHT_DRIVE=PLAYBACK_MODE=='0.3.9e'
+POLISHED=NIGHT_DRIVE or PLAYBACK_MODE=='0.3.9d'
 PLAYBACK_PREVIEW=POLISHED or PLAYBACK_MODE in ('1','0.3.9b','0.3.9c')
 PLAYBACK_BETA_VERSION='0.3.9a' if PLAYBACK_MODE=='1' else PLAYBACK_MODE
 FRAMED_MENU=POLISHED or PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
-if PLAYBACK_PREVIEW: OUT=OUT/('title-preview' if POLISHED else 'playback-preview')
+if NIGHT_DRIVE: OUT=OUT/'night-drive'
+elif PLAYBACK_PREVIEW: OUT=OUT/('title-preview' if POLISHED else 'playback-preview')
 if HOOK_PREVIEW: OUT=OUT/'music-lab'
 OUT.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(BASE_KIT) as archive:
@@ -985,13 +987,21 @@ def show_compose():
         song.append(row)
     assert len(song)==SHOW_STEPS
     return b''.join(song)
-SHOW_MUSIC=show_compose()
+if NIGHT_DRIVE:
+    import night_drive
+    SHOW_PATCHES=night_drive.PATCHES
+    SHOW_MUSIC=night_drive.compose(score_pitch)
+    SHOW_BPM,SHOW_EVENTS_PER_SECOND=120,8
+    SHOW_STEPS=len(SHOW_MUSIC)//SHOW_EVENT_BYTES
+    assert SHOW_STEPS==180*SHOW_EVENTS_PER_SECOND
+else:
+    SHOW_MUSIC=show_compose()
 if HOOK_PREVIEW:
     from hook_score import make_hook_preview
     SHOW_MUSIC=make_hook_preview(score_pitch,show_pitch,CHORDS)
     SHOW_STEPS=len(SHOW_MUSIC)//SHOW_EVENT_BYTES
     assert SHOW_STEPS==100 and len(SHOW_MUSIC)==1600
-else:
+elif not NIGHT_DRIVE:
     assert SHOW_STEPS==900 and len(SHOW_MUSIC)==14400
 
 asm=A68()
@@ -1663,7 +1673,9 @@ asm.label('psg_drum_tick_done');asm.rts()
 asm.label('music_tick')
 asm.movea(4,0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
 asm.beq('music_tick_end')
-asm.movea(4,0xFF0000);asm.movew_ai_d(4,0);asm.addq(0,SHOW_EVENTS_PER_SECOND)
+asm.movea(4,0xFF0000);asm.movew_ai_d(4,0)
+if NIGHT_DRIVE: asm.addiw(0,SHOW_EVENTS_PER_SECOND)
+else: asm.addq(0,SHOW_EVENTS_PER_SECOND)
 asm.movea(4,0xFF0008);asm.movew_ai_d(4,1)
 asm.w(0xB041) # CMP.W D1,D0
 asm.branch(0x6D00,'music_tick_store') # BLT
@@ -1831,5 +1843,11 @@ if PLAYBACK_PREVIEW:
     report['music']['percussion']=[]
     report['restrictions'][0]=('Local title preview only' if POLISHED else
                                'Lettered playback build; distribution identity is recorded in site/cartridges.json')
+if NIGHT_DRIVE:
+    report['music'].update(character='Night Drive',tonality='minor',keyCentre='D minor',
+        harmonies=list(night_drive.CHORDS),percussion=['FM kick','FM snare'],
+        psgDrumAttenuation={},scoreStructure='90 bars, 16 rows per bar',
+        writtenSongForm=[(name,bars*16) for name,bars in night_drive.FORM])
+    report['restrictions'][0]='Local soundtrack audition only'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))
