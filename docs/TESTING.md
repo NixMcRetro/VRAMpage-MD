@@ -1958,3 +1958,20 @@ The builder projects the cat and nested cubes into 96×96 tile frames. The
 turns, correct scene changes, music progress and restoration of the title.
 The extra frames move this preview to an 8 Mbit cartridge budget. Physical
 console timing remains unverified.
+
+# Midnight Signal
+
+Build the opt-in Demo Cart v0.3.9i preview with the runtime core available.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9i python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --psg-scope
+```
+
+Load the ROM from `demo-cart/show-lab/build/psg-scope/` and select **05 PSG Sound**.
+The square wave widens as the programmed tone period increases. The meter
+shows pairs of adjacent divider steps. These graphics illustrate the commands
+sent by the cartridge. Downstream PSG faults can change what you hear without
+changing the display. Watch the water below the skyline for line scrolling.
+Start returns early. After eight seconds the menu and selected FM track
+return automatically. The test checks both exits in NTSC-U and PAL.
