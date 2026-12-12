@@ -156,7 +156,7 @@ def pose(scene,frame,*,pulse=False):
     return b''.join(packed(pixels,x,y) for y in range(0,SIZE,8) for x in range(0,SIZE,8))
 
 
-def backdrop(scene,blank,*,pulse=False):
+def backdrop(scene,blank,*,pulse=False,zoom=False):
     pixels=[bytearray(320) for _ in range(224)]
     for y,row in enumerate(pixels):
         for x in range(320):
@@ -164,6 +164,7 @@ def backdrop(scene,blank,*,pulse=False):
             r=hypot(dx,dy)
             if scene=='vortex':
                 theta=atan2(dy,dx)
+                if zoom: r*=0.54
                 lane=theta*8/tau+log(r)*0.68
                 if pulse:
                     lane+=0.65*sin(3*log(r))+0.16*sin(6*theta)

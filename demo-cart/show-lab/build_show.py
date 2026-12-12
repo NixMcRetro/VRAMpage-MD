@@ -15,10 +15,11 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-DECK=PLAYBACK_MODE in ('0.3.9j','0.3.9k','0.3.9l','0.3.9m')
+INTERACTIVE=PLAYBACK_MODE=="0.3.9s"
+DECK=INTERACTIVE or PLAYBACK_MODE in ('0.3.9j','0.3.9k','0.3.9l','0.3.9m')
 MORPH=DECK and PLAYBACK_MODE!="0.3.9j"
-SYNC=PLAYBACK_MODE=="0.3.9m"
-HIGHWAY=PLAYBACK_MODE in ("0.3.9l","0.3.9m")
+SYNC=INTERACTIVE or PLAYBACK_MODE=="0.3.9m"
+HIGHWAY=INTERACTIVE or PLAYBACK_MODE in ("0.3.9l","0.3.9m")
 SCOPE=DECK or PLAYBACK_MODE=='0.3.9i'
 NEON=SCOPE or PLAYBACK_MODE=='0.3.9h'
 BLAST=NEON or PLAYBACK_MODE=='0.3.9g'
@@ -555,7 +556,7 @@ if SCOPE:
     scope_tiles,audio_cells,scope_palette,scope_frames=psg_scope.assets(FONT)
     assert len(scope_tiles)<=blank_id*32 and len(scope_frames)==32*256
 if NEON:
-    art={name:neon.backdrop(name,blank_id,pulse=MORPH) for name in neon.SCENES}
+    art={name:neon.backdrop(name,blank_id,pulse=MORPH and not (INTERACTIVE and name=="vortex")) for name in neon.SCENES}
     for tiles,cells in art.values():
         assert all((word&0x7ff)==blank_id or (word&0x7ff)*32<len(tiles) for word in cells)
     VORTEX_MAP=art['vortex'][1]
@@ -565,7 +566,7 @@ if NEON:
     sprite_cells=viewport('sprites')
     colour_cells=viewport('colour')
     def cycle(name):
-        return b''.join(neon.palette(name,i,pulse=MORPH) for i in range(PHASES))
+        return b''.join(neon.palette(name,i,pulse=MORPH and not (INTERACTIVE and name=="vortex")) for i in range(PHASES))
     for name in ('vortex','aurora'):
         FX_PALETTES[name]=cycle(name)
         FX_SCROLLS[name]=bytes(PHASES*60)
@@ -1131,6 +1132,9 @@ if DECK:
     deck_maps,deck_tiles,deck_palette,deck_lines,deck_programs,deck_beats=pulse.assets(
         FONT,show_pitch,BRASS_MUSIC,SHOW_MUSIC)
     assert len(deck_tiles)<=blank_id*32
+if INTERACTIVE:
+    import interactive
+    play=interactive.Controls(asm)
 asm.label('whole_demo')
 asm.bsr('load_title')
 asm.bsr('draw_cursor')
@@ -1148,6 +1152,7 @@ asm.label('menu_bright');asm.movew_imm_ai(1,0x04EE)
 asm.label('menu_shimmer_done')
 asm.addq(5,1)
 asm.bsr('poll_buttons')
+if INTERACTIVE: play.shortcut()
 asm.movew_d_d(2,1);asm.andiw(1,0x00F0)
 asm.bne('manual_launch')
 asm.movew_d_d(2,1);asm.andiw(1,0x0005)
@@ -1197,6 +1202,7 @@ if PLAYBACK_PREVIEW:
     asm.cmpiw(7,5);asm.beq('manual_fm')
     asm.movew_d_d(7,0);asm.addq(0,1)
     asm.label('launch_scene')
+    if INTERACTIVE: play.reset()
     asm.movea(4,SCENE_INDEX);asm.movew_d_ai(0,4)
     asm.movea(4,SCENE_ACTION);asm.movew_imm_ai(4,0)
     for index,name in enumerate(('show_intro','run_vortex','run_aurora','run_sprites','run_colour','show_finale')):
@@ -1315,6 +1321,7 @@ asm.rts()
 
 def preview_scene_input(end_label):
     # D2 retains the polled buttons for Chroma Reactor's A/B/C controls.
+    if INTERACTIVE: play.input(end_label)
     asm.bsr('preview_scene_action')
     asm.tstw(1);asm.bne(end_label)
     if SYNC and end_label!='road_end':
@@ -1437,7 +1444,7 @@ asm.movea_ref(6,'palframes_vortex')
 asm.movew_imm_d(4,PHASES-1)
 asm.label('phase_ok_vortex')
 if not NEON: asm.addq(5,1)
-if SYNC: beat_accent('vortex',9,0xeea)
+if SYNC and not INTERACTIVE: beat_accent('vortex',9,0xeea)
 asm.bsr('poll_buttons')
 if PLAYBACK_PREVIEW:
     preview_scene_input('scene_end_vortex')
@@ -1484,6 +1491,7 @@ asm.movea_ref(6,'palframes_aurora')
 asm.movew_imm_d(4,(2 if NEON else 1)*PHASES-1)
 asm.label('phase_ok_aurora')
 if not NEON: asm.addq(5,1)
+if INTERACTIVE: play.eyes()
 if SYNC:
     beat_accent('aurora',25,0xeec)
     glints('cat_orbit')
@@ -1515,11 +1523,13 @@ asm.movea_ref(6,'palframes_sprites')
 asm.movew_imm_d(4,SPRITE_PHASES-1)
 asm.moveq(5,0)
 asm.label('tick_sprites')
+if INTERACTIVE: play.particles()
 asm.bsr('wait_vblank')
 # Twenty 16x16 hardware sprites, with authentic linked SAT entries.
 asm.movel_imm_ai(0,0x74000003)
 asm.movew_imm_d(0,SPRITE_COUNT*4-1)
 asm.bsr('copy_words')
+if INTERACTIVE: play.restore_sat()
 # Cycle all 64 palette entries for the background and two foreground banks.
 asm.movel_imm_ai(0,0xC0000000)
 asm.movew_imm_d(0,63)
@@ -1571,7 +1581,7 @@ asm.movew_imm_ai(0,0x8F02)
 asm.movel_imm_ai(0,0xC0000000)
 asm.movew_imm_d(0,63)
 asm.bsr('copy_words_a6')
-asm.bsr('apply_colour_bend')
+if not INTERACTIVE: asm.bsr('apply_colour_bend')
 asm.dbra(4,'colour_phase_done')
 asm.movea_ref(2,'scroll_colour')
 asm.movea_ref(6,'palframes_colour')
@@ -1682,6 +1692,7 @@ asm.bsr('psg_drum_tick')
 asm.bsr('music_tick')
 asm.rts()
 
+if INTERACTIVE: play.service()
 asm.label('setup_vdp')
 for reg,val in [(0,0x04),(1,0x04),(2,0x30),(3,0x3C),(4,0x07),(5,0x7A),
                 (6,0),(7,0),(10,0),(11,0),(12,0x81),(13,0x3E),(15,2),(16,1),
@@ -1847,6 +1858,7 @@ if BLAST:
     asm.movew_imm_d(0,15);asm.bsr('copy_words')
     asm.movel_imm_ai(0,0x74000003)
     asm.movew_imm_d(0,afterburn.SPRITES*4-1);asm.bsr('copy_words')
+    if INTERACTIVE: play.car()
     if SYNC: asm.bsr('curtain')
     asm.bsr('enable_display')
     asm.bsr('wait_vblank')
@@ -2106,7 +2118,7 @@ if BLAST:
     asm.append('show_intro_sky',afterburn.palette(False))
     asm.append('show_finale_sky',afterburn.palette(True))
     asm.append('road_map',road_map)
-    asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare,pulse=HIGHWAY,hills=SYNC))
+    asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare,pulse=HIGHWAY,hills=SYNC,calm=INTERACTIVE))
     def dma_blob(label,data):
         # ROM-to-VRAM DMA cannot cross a 128 KiB source boundary.
         if asm.here()%0x20000+len(data)>0x20000:
@@ -2125,6 +2137,7 @@ if BLAST:
                 regs=struct.pack('>3H',*(0x9500+256*j+((address>>(8*j))&255) for j in range(3)))
                 controls.extend((regs+bytes(60))*((PHASES*2 if name=='aurora' else PHASES)//count))
             asm.append('scroll_'+name,controls)
+    if INTERACTIVE: play.assets(FONT,blank_id,dma_blob)
     for pos,label,reg,length in dma_refs:
         addr=asm.labels[label]
         assert addr%2==0 and addr%0x20000+length<=0x20000
@@ -2151,6 +2164,7 @@ if DECK:
     for label,program in zip(('deck_brass','deck_night_data'),deck_programs):
         # Keep any fault-corrupted 11-bit tracker index within this table.
         asm.append(label,program.ljust(2048*16,b'\0'))
+if INTERACTIVE: print('Interactive payload',asm.here())
 rom=asm.final()
 if DECK:
     assert len(rom)<=2**21
