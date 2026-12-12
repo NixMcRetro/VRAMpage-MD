@@ -16,6 +16,7 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
 DECK=PLAYBACK_MODE in ('0.3.9j','0.3.9k','0.3.9l','0.3.9m')
+MORPH=DECK and PLAYBACK_MODE!="0.3.9j"
 SCOPE=DECK or PLAYBACK_MODE=='0.3.9i'
 NEON=SCOPE or PLAYBACK_MODE=='0.3.9h'
 BLAST=NEON or PLAYBACK_MODE=='0.3.9g'
@@ -389,7 +390,7 @@ assert all(len(x)==PHASES*60 for x in FX_SCROLLS.values())
 # complete CRAM cycles, not simulated browser overlays or staged corruption.
 SPRITE_COUNT=neon.BALLS if NEON else 20
 SPRITE_VARIANTS=4
-SPRITE_PHASES=192 if NEON else 96
+SPRITE_PHASES=768 if MORPH else 192 if NEON else 96
 SPRITE_TILE_COUNT=SPRITE_VARIANTS*4 # 16x16 hardware sprites require four tiles each
 
 def make_sprite_patterns():
@@ -552,7 +553,7 @@ if SCOPE:
     scope_tiles,audio_cells,scope_palette,scope_frames=psg_scope.assets(FONT)
     assert len(scope_tiles)<=blank_id*32 and len(scope_frames)==32*256
 if NEON:
-    art={name:neon.backdrop(name,blank_id) for name in neon.SCENES}
+    art={name:neon.backdrop(name,blank_id,pulse=MORPH) for name in neon.SCENES}
     for tiles,cells in art.values():
         assert all((word&0x7ff)==blank_id or (word&0x7ff)*32<len(tiles) for word in cells)
     VORTEX_MAP=art['vortex'][1]
@@ -562,17 +563,17 @@ if NEON:
     sprite_cells=viewport('sprites')
     colour_cells=viewport('colour')
     def cycle(name):
-        return b''.join(neon.palette(name,i) for i in range(PHASES))
+        return b''.join(neon.palette(name,i,pulse=MORPH) for i in range(PHASES))
     for name in ('vortex','aurora'):
         FX_PALETTES[name]=cycle(name)
         FX_SCROLLS[name]=bytes(PHASES*60)
     FX_PALETTES['aurora']*=2
     COLOUR_PALETTES=cycle('colour')
     COLOUR_SCROLLS=bytes(PHASES*60)
-    SPRITE_PALETTES=cycle('sprites')*2
+    SPRITE_PALETTES=cycle('sprites')*(SPRITE_PHASES//PHASES)
 
 def sprite_sat(frame):
-    if NEON: return neon.swarm(frame,SPRITE_TILE_BASE,SPRITE_PHASES)
+    if NEON: return neon.swarm(frame,SPRITE_TILE_BASE,SPRITE_PHASES,pulse=MORPH)
     records=[]
     theta=frame*math.tau/SPRITE_PHASES
     phase=frame*4/SPRITE_PHASES
@@ -1454,6 +1455,7 @@ asm.movew_imm_d(6,478)
 asm.bra('start_sprites')
 asm.label('pal_sprites');asm.movew_imm_d(6,399)
 asm.label('start_sprites')
+if MORPH: asm.movew_imm_d(6,SPRITE_PHASES-1)
 asm.bsr('show_duration_sprites')
 asm.movea_ref(2,'satframes_sprites')
 asm.movea_ref(6,'palframes_sprites')
@@ -2043,7 +2045,7 @@ if BLAST:
             controls=bytearray()
             for i in range(count):
                 label=name+'_pose_'+str(i)
-                dma_blob(label,neon.pose(name,i))
+                dma_blob(label,neon.pose(name,i,pulse=MORPH))
                 address=asm.labels[label]//2
                 regs=struct.pack('>3H',*(0x9500+256*j+((address>>(8*j))&255) for j in range(3)))
                 controls.extend((regs+bytes(60))*((PHASES*2 if name=='aurora' else PHASES)//count))
