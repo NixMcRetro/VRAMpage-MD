@@ -1,3 +1,7 @@
+## Local preview — Demo Cart v0.3.9d
+
+- Highlight the selected row, align controller hints and give FM Music Loop a dedicated panel.
+
 ## Development Update — Demo Cart v0.3.9c
 
 - Frame the title menu and FM Music Loop controls with a double border.

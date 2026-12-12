@@ -15,13 +15,14 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-PLAYBACK_PREVIEW=PLAYBACK_MODE in ('1','0.3.9b','0.3.9c')
+POLISHED=PLAYBACK_MODE=='0.3.9d'
+PLAYBACK_PREVIEW=POLISHED or PLAYBACK_MODE in ('1','0.3.9b','0.3.9c')
 PLAYBACK_BETA_VERSION='0.3.9a' if PLAYBACK_MODE=='1' else PLAYBACK_MODE
-FRAMED_MENU=PLAYBACK_MODE=='0.3.9c'
+FRAMED_MENU=POLISHED or PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
-if PLAYBACK_PREVIEW: OUT=OUT/'playback-preview'
+if PLAYBACK_PREVIEW: OUT=OUT/('title-preview' if POLISHED else 'playback-preview')
 if HOOK_PREVIEW: OUT=OUT/'music-lab'
 OUT.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(BASE_KIT) as archive:
@@ -205,11 +206,23 @@ if FRAMED_MENU:
 for i,(name,y) in enumerate(zip(CHOICES,LABEL_YS),1):
     text=f'{i:02d} {name}'
     assert 20+6*len(text)<=PANEL_X1
-    label_pixels(text,20,y)
-label_pixels('ARROWS: SELECT',20,145 if FRAMED_MENU else 139,8)
-label_pixels('A/B/C/START: RUN',20,156 if FRAMED_MENU else 152,4)
-label_pixels('IDLE: AUTO LOOP',100,196,4)
-label_pixels('START: RETURN',100,205,4)
+    if POLISHED:
+        label_pixels(text[:2],21,y,2)
+        label_pixels(name,39,y)
+    else:
+        label_pixels(text,20,y)
+if POLISHED:
+    label_pixels('ARROWS',20,145,2)
+    label_pixels('SELECT',97,145)
+    label_pixels('A/B/C/START',20,156,2)
+    label_pixels('RUN',115,156)
+    label_pixels('IDLE: AUTO LOOP',116,196)
+    label_pixels('START: RETURN',122,205,2)
+else:
+    label_pixels('ARROWS: SELECT',20,145 if FRAMED_MENU else 139,8)
+    label_pixels('A/B/C/START: RUN',20,156 if FRAMED_MENU else 152,4)
+    label_pixels('IDLE: AUTO LOOP',100,196,4)
+    label_pixels('START: RETURN',100,205,4)
 
 # Each UI tile is newly generated only inside approved text regions. The untouched
 # viewport elsewhere retains its original pattern IDs, palette bank and flips.
@@ -218,9 +231,12 @@ UI_BLOCKS=((PANEL_X0,PANEL_Y0,PANEL_X1,PANEL_Y1),
            (FOOTER_X0,FOOTER_Y0,FOOTER_X1,FOOTER_Y1))
 # Continue the adjacent palette-1 rails across the old text cutout.
 footer_rails = {(x,y):colour for y,colour in ((192,15),(213,6),(215,15))
-                for x in range(FOOTER_X0,FOOTER_X1)} if PLAYBACK_MODE in ('0.3.9b','0.3.9c') else {}
+                for x in range(FOOTER_X0,FOOTER_X1)} if FRAMED_MENU or PLAYBACK_MODE=='0.3.9b' else {}
 assert not selector_pixels.keys() & footer_rails.keys()
 selector_pixels.update(footer_rails)
+if POLISHED:
+    # Blank the lone stray pixel after CART in the otherwise empty subtitle tile.
+    UI_BLOCKS+=((176,56,184,64),)
 extra_patterns=[];new_tile_ids={}
 def get_ui_tile(tx,ty):
     pixels=[]
@@ -231,7 +247,9 @@ def get_ui_tile(tx,ty):
     if pat not in new_tile_ids:
         new_tile_ids[pat]=FX_BASE+FX_TILE_COUNT+len(extra_patterns)
         extra_patterns.append(pat)
-    return (1<<13)|new_tile_ids[pat]
+    # High-priority lettering lets the low-priority selection strip slide behind it.
+    priority=0x8000 if POLISHED and PANEL_Y0<=ty*8<PANEL_Y1 else 0
+    return priority|(1<<13)|new_tile_ids[pat]
 
 title_cells=BASE_TITLE_CELLS[:]
 for ty in range(28):
@@ -243,16 +261,28 @@ if PLAYBACK_PREVIEW:
     selector_pixels.clear()
     if FRAMED_MENU:
         draw_menu_frame()
-    label_pixels('FM MUSIC LOOP',20,69,8)
-    label_pixels('START: RETURN',20,85)
+    if POLISHED:
+        label_pixels('FM MUSIC LOOP',37,77,2)
+        # Decorative equaliser, independent of sound register activity.
+        for i,height in enumerate((2,4,3,6,8,5,3,4,7,9,6,4,2,5,3)):
+            for j in range(height):
+                for x in range(25+i*7,30+i*7):
+                    for y in range(125-j*4,128-j*4):
+                        selector_pixels[x,y]=2 if j==height-1 else 8 if j>=3 else 14
+        label_pixels('YM2612',58,141)
+    else:
+        label_pixels('FM MUSIC LOOP',20,69,8)
+        label_pixels('START: RETURN',20,85)
     for ty in range(PANEL_Y0//8,PANEL_Y1//8):
         for tx in range(PANEL_X0//8,PANEL_X1//8):
             music_title_cells[ty*40+tx]=get_ui_tile(tx,ty)
+    if POLISHED:
+        label_pixels('START: RETURN',122,200,2)
     selector_pixels.update(footer_rails)
     for ty in range(FOOTER_Y0//8,FOOTER_Y1//8):
         for tx in range(FOOTER_X0//8,FOOTER_X1//8):
             music_title_cells[ty*40+tx]=get_ui_tile(tx,ty)
-# Single 8x8 moving cursor, using the title's bright cyan in palette 0.
+# Original 8x8 cursor for earlier builds.
 # Do not let the approved static cyan arrow survive underneath it.
 arrow_rows=('10000000','11000000','11100000','11110000',
             '11100000','11000000','10000000','00000000')
@@ -260,7 +290,23 @@ arrow_rows=('10000000','11000000','11100000','11110000',
 arrow=bytes((6 if row[x]=='1' else 0)<<4 | (6 if row[x+1]=='1' else 0)
             for row in arrow_rows for x in range(0,8,2))
 ARROW_ID=FX_BASE+FX_TILE_COUNT+len(extra_patterns)
-extra_patterns.append(arrow)
+if POLISHED:
+    # Four 32x16 sprites in column-major tile order. Transparent padding
+    # keeps the 11-pixel highlight clear of adjacent menu rows.
+    for x in range(0,128,8):
+        for y in (0,8):
+            tile=[]
+            for py in range(y,y+8):
+                for px in range(x,x+8):
+                    colour=0
+                    if py<11:
+                        colour=6 if px<2 or px>=126 else 3
+                        if 3<=px<=6-abs(py-5):
+                            colour=13
+                    tile.append(colour)
+            extra_patterns.append(bytes((a<<4)|b for a,b in zip(tile[::2],tile[1::2])))
+else:
+    extra_patterns.append(arrow)
 UI_PATTERNS=b''.join(extra_patterns)
 assert (ARROW_ID+1)*32 < 0xC000,'UI graphic patterns overlap Plane A'
 assert all(title_cells[i]==BASE_TITLE_CELLS[i] for i in range(40*28)
@@ -457,10 +503,10 @@ for y in range(28):
 # The ROM must actually upload every tile referenced by the maps AND cursor.
 # The previous version included those pixels in its ROM but uploaded only the
 # old title patterns, leaving all selector and FX tile IDs uninitialised in VRAM.
-SPRITE_TILE_BASE=ARROW_ID+1
+SPRITE_TILE_BASE=FX_BASE+FX_TILE_COUNT+len(extra_patterns)
 ALL_PATTERNS=PATTERNS+b'\0'*32+b'\x00\x0F'*16+FX_PATTERNS+UI_PATTERNS+SPRITE_PATTERNS
 assert len(ALL_PATTERNS)==(SPRITE_TILE_BASE+SPRITE_TILE_COUNT)*32
-assert SPRITE_TILE_BASE+SPRITE_TILE_COUNT < 2048
+assert len(ALL_PATTERNS)<=0xC000
 
 def sprite_sat(frame):
     records=[]
@@ -1104,16 +1150,23 @@ asm.movew_imm_d(6,598);asm.rts()
 asm.label('reset_pal');asm.movew_imm_d(6,498);asm.rts()
 
 asm.label('draw_cursor')
-# Y = 128 + 69 + selected * 12; X = 128 + 11. Uses the real SAT.
+# Keep the cursor centred on the selected seven-pixel label.
 asm.movew_d_d(7,2)
 asm.addw(7,2);asm.addw(7,2) # D2 = 3 * selected
 asm.addw(2,2);asm.addw(2,2) # D2 = 12 * selected
-asm.addiw(2,197)
+asm.addiw(2,195 if POLISHED else 197)
 asm.movel_imm_ai(0,0x74000003) # SAT $F400
-asm.movew_d_ai(2,1) # Y
-asm.movew_imm_ai(1,0) # 1x1 sprite, last link
-asm.movew_imm_ai(1,ARROW_ID) # Palette 0, index 6: bright cyan
-asm.movew_imm_ai(1,139) # X = 128 + 11
+if POLISHED:
+    for i in range(4):
+        asm.movew_d_ai(2,1)
+        asm.movew_imm_ai(1,0x0D00|((i+1)%4))
+        asm.movew_imm_ai(1,ARROW_ID+i*8)
+        asm.movew_imm_ai(1,128+12+i*32)
+else:
+    asm.movew_d_ai(2,1) # Y
+    asm.movew_imm_ai(1,0) # 1x1 sprite, last link
+    asm.movew_imm_ai(1,ARROW_ID) # Palette 0, index 6: bright cyan
+    asm.movew_imm_ai(1,139) # X = 128 + 11
 asm.rts()
 
 # Full native Mega Drive three-button protocol. Poll high TH for U/D/L/R/B/C,
@@ -1776,6 +1829,7 @@ if PLAYBACK_PREVIEW:
     report['show']['playMode']='FM starts at boot; visuals start after menu idle'
     report['music']['psgVblankDecay']=False
     report['music']['percussion']=[]
-    report['restrictions'][0]='Lettered playback build; distribution identity is recorded in site/cartridges.json'
+    report['restrictions'][0]=('Local title preview only' if POLISHED else
+                               'Lettered playback build; distribution identity is recorded in site/cartridges.json')
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))

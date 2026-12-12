@@ -1,17 +1,21 @@
 # Development status
 
-Updated 11 December 2026 (Sydney). **Update these current sections in place; do not
+Updated 12 December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
-[PR #139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display
-& System, Recovery and advanced controls at main commit
-`5bc045a`. Its reviewed tree matched the merged tree.
-[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693720572) ·
-[CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693715477)
+[PR #142](https://github.com/NixMcRetro/VRAMpage-MD/pull/142) merged the
+double frame and v0.3.9c default at `886d089`.
+[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981956) ·
+[CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981349)
+
+The [local v0.3.9d preview](TESTING.md#local-title-preview) passed Genesis Plus GX
+NTSC-U and PAL playback checks with the new selection strip and FM layout.
+Its SHA-256 is `7da6013f20910dedf2f20d6bd79244701b938019e5e80c2e716ecf4462998481`.
+It is outside the approved bundle.
 
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
 v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256

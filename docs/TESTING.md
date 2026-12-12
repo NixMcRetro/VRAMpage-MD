@@ -1869,3 +1869,17 @@ and source provenance are linked from `CHECKPOINT-REPLAY-PROOF.md`.
 Fresh production Chromium runtime/normal transaction handoff tests3 pass; neither production factory exposes a proof export. The normal build used a clean isolated CMake cache; the corrected command supplies a directory to `--normal-core`.
 
 PR #62 final: seven PR checks40224455470 and seven main checks40224889344 pass (main attempt2 after one unchanged audio scheduling outlier). Main0b8263c equals reviewed ebce69a tree. Source/version/public assets preserved.
+
+# Local title preview
+
+Build the opt-in v0.3.9d cart and run the same playback checks with extra
+coverage for all six highlighted rows, wraparound and the FM panel.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9d python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --title-preview
+```
+
+Choose **Load Your Own ROM** and select the binary under
+`demo-cart/show-lab/build/title-preview/`. The equaliser is static artwork.
+The approved cartridge build and its checks remain separate.

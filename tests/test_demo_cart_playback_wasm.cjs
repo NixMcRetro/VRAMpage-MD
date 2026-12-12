@@ -3,15 +3,20 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const preview = 'demo-cart/show-lab/build/playback-preview';
+const polish = process.argv[3] === '--title-preview';
+const preview = path.join('demo-cart/show-lab/build', polish ? 'title-preview' : 'playback-preview');
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
 const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
-assert.equal(demo.version, betaVersion);
-assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
+if (polish) {
+  assert.equal(betaVersion, '0.3.9d');
+} else {
+  assert.equal(demo.version, betaVersion);
+  assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
+}
 assert.equal(rom.toString('ascii', 0x120, 0x150).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 
@@ -41,7 +46,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     function run(frames) { for (let i = 0; i < frames; i++) frame(); }
     function press(button) { frame(button); run(5); }
-    function checkTitleFrames() {
+    function checkTitleFrames(selected = -1) {
       const base = core._get_frame_buffer_ref();
       const pixel = (x, y) => memory.getUint32(base + (y * 640 + x) * 4, true);
       for (const [left, right, top, bottom] of [[8,143,64,167],[10,141,66,165]]) {
@@ -56,7 +61,21 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
           assert.equal(pixel(right, y), rail, 'continuous menu frame right');
         }
       }
-      assert.equal(pixel(12, 68) & 0xffffff, 0, 'artwork stays out of the menu background');
+      if (polish) {
+        assert.equal(pixel(176, 56) & 0xffffff, 0, 'clean subtitle');
+        assert.equal(pixel(11, 68) & 0xffffff, 0, 'black gap inside frame');
+        if (selected < 0) {
+          assert.equal(pixel(12, 127) & 0xffffff, 0, "no cursor in FM mode");
+          assert.notEqual(pixel(25, 127) & 0xffffff, 0, "FM artwork visible");
+        }
+        for (let row = 0; selected >= 0 && row < 6; row++) {
+          const y = 67 + 12 * row;
+          for (let x = 12; x < 140; x++)
+            assert.equal(Boolean(pixel(x, y) & 0xffffff), row === selected, 'single complete selection strip');
+          if (row === selected)
+            assert.notEqual(pixel(21, y + 3), pixel(20, y + 3), 'number visible over strip');
+        }
+      } else assert.equal(pixel(12, 68) & 0xffffff, 0, 'artwork stays out of the menu background');
       for (const y of [192, 213, 215]) {
         const rail = pixel(88, y);
         assert.notEqual(rail & 0xffffff, 0, `visible reference rail at row ${y}`);
@@ -71,13 +90,21 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     assert.ok(peak > 0.0001, 'FM audio before the idle show');
     assert.equal(word(14), 0);
-    checkTitleFrames();
+    checkTitleFrames(0);
+    if (polish) {
+      for (let i = 1; i <= 6; i++) {
+        press('down');
+        checkTitleFrames(i % 6);
+      }
+    }
     press('up'); // Wrap 01 to 06.
+    if (polish) checkTitleFrames(5);
     press('A');
     checkTitleFrames();
     run(11 * fps);
     assert.equal(word(14), 0, 'Music Loop suppresses the idle attract show');
     press('START');
+    if (polish) checkTitleFrames(5);
     press('up'); // 06 to 05.
     press('A');
     assert.equal(word(6), 0, 'PSG option pauses FM');
