@@ -2000,3 +2000,21 @@ Brass Transit and Night Drive. The six rows follow the score's note events
 and pitch. They cannot measure the volume of the output or detect downstream
 audio faults. **05 PSG Sound** runs Midnight Signal separately. Start returns
 to the menu.
+
+# Interactive cartridge
+
+See the [v0.3.9s control guide](INTERACTIVE-CART.md) for the playback cases.
+With the runtime core built, run from the repository root.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9s python3 demo-cart/show-lab/build_show.py
+python3 -m unittest discover -s demo-cart/show-lab/tests
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --0.3.9s
+```
+
+The generated .bin and report stay in `demo-cart/show-lab/build/0.3.9s/`.
+Check both regions through the automatic show, manual takeover, D-pad
+skipping, steering limits, PSG Hold and Repeat, FM solo, mute, pitch,
+tempo and phrase wrap, service navigation and menu restoration. On hardware
+check for DMA artefacts, missing sprites, input latency and audio dropouts.
+The build leaves the browser manifest and prior preview selectors intact.
