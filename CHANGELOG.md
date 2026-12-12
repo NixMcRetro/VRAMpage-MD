@@ -1,3 +1,7 @@
+## Local preview — Demo Cart v0.3.9g
+
+- Add Afterburn as option 07 and replace both title holds with sunset and night highway sequences.
+
 ## Local preview — Demo Cart v0.3.9f
 
 - Switch between Brass Transit and Night Drive with Left or Right in FM Music Loop.

@@ -1919,3 +1919,23 @@ Brass Transit uses two FM horn voices, walking bass, offbeat fifths,
 kick and snare. Listen for the opening call, the bridge around 16 seconds,
 the solo at 48 seconds and the stripped-down rhythm section around 1:20.
 Both tracks use only YM2612 voices. The panel graphic is decorative.
+
+# Afterburn preview
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9g python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --afterburn
+```
+
+Load the binary from `demo-cart/show-lab/build/afterburn/`. Press Up from 01
+to select **07 Afterburn**, then A, B, C or Start. Left jumps from the sunset
+run to the night finale. Right returns from night to sunset. Start exits.
+The car follows a scripted route. The D-pad skips scenes.
+
+In the automatic show, the 20-second opener and 25-second finale now use
+the highway in place of the title holds. The other four effects and both
+FM tracks remain available. The ROM generates 224 horizontal offsets per
+frame from a 384-frame table, updates a palette bank and draws 14 sprites.
+DMA loads the road tiles and restores the original patterns on exit.
+Check for continuous motion across palette changes, legible menus on return
+and intact audio. Emulator checks do not establish physical console timing.

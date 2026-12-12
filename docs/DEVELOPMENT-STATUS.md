@@ -28,6 +28,12 @@ Brass Transit and retains the 23,040-byte Night Drive score unchanged.
 ROM SHA-256 is `99cbd41d66e181dbf4f1258580c6580aab6ba2a51b7b6c66ebda14ee47c25254`.
 The new arrangement and boot choice await listening feedback.
 
+The [v0.3.9g Afterburn preview](TESTING.md#afterburn-preview) passed NTSC-U
+and PAL emulator playback checks, including road animation, night switching,
+menu restoration and both FM loops. The ROM occupies 483,476 bytes of 524,288.
+SHA-256 is `4fcfb0ec7503ef65c9c6093a38d3fcd676d0931b62234decdbc1a90ed3823cbd`.
+This is an opt-in preview with no release or deployment changes.
+
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
 v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256
 `ac9b8cb098b6cdb9f6b62c9d00d18e15dc3dbc0d4141f6e31164fbd93ca06992`.
