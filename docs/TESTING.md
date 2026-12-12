@@ -2,7 +2,7 @@
 
 Build the current cartridges with `python3 scripts/build-demo-cart.py` and run
 `node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js`. This checks
-the native title and FM Music Loop frame in NTSC-U and PAL, startup FM audio,
+both native menu borders and footer rails in NTSC-U and PAL, startup FM audio,
 scene skipping, and both sound modes. For the historical v0.3.8 ROM, run
 `python3 -m unittest discover -s demo-cart/show-lab/tests -v` and
 `node tests/test_demo_cart_v038_wasm.cjs site/core/genplus.js`. The version-specific
