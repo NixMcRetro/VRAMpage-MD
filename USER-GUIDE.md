@@ -121,7 +121,13 @@ For **SRAM (Work RAM)**, enable **Activity** and select **Address** or **Data**.
 The dots follow the selected read/write direction. A filled dot marks a bit
 that changed. [Work RAM activity details](docs/WORK-RAM-DATA.md#work-ram-activity-monitor)
 
-For **VRAM**, select the **Transaction** model and enable **Show VRAM Activity**.
+**Show VRAM Activity** is disabled in **Frame** mode because it cannot track
+individual accesses. With a cartridge running in Mega Drive VDP Mode 5, choose
+**Switch to Transaction & Enable**. This also changes how VRAM faults are applied.
+You can instead select **VRAM → Model → Transaction** and tick **Show VRAM Activity**.
+Turning the monitor off leaves the model on **Transaction**. Select **Frame**
+to return to frame projection.
+
 The dots show recent modelled CPU and DMA address activity. A filled dot marks
 an address-bit change. [VRAM activity details](docs/TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor)
 

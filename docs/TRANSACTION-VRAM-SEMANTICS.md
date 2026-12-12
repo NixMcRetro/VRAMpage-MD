@@ -324,7 +324,13 @@ defined digital model only; it does not establish physical pin or fetch timing.
 
 ## VRAM activity monitor
 
-Select **Transaction** and enable **Show VRAM Activity**. A hollow dot indicates a
+Select **Transaction** and enable **Show VRAM Activity**. In Frame mode,
+**Switch to Transaction & Enable** performs both steps using the same model
+change as the selector. Frame projection cannot report individual accesses.
+The shortcut appears only when the runtime core supports the monitor and the
+current VDP mode supports transactions.
+
+A hollow dot indicates a
 recent CPU or DMA VRAM access. A filled dot marks a change between successive
 logical byte addresses, combined across the model's row and column phases.
 The monitor samples addresses before fault mapping. It observes 68000 and Z80

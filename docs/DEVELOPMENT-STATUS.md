@@ -1,11 +1,16 @@
 # Development status
 
-Updated 11 December 2026 (Sydney). **Update these current sections in place; do not
+Updated 12 December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
+
+The patchbay usability change is under review. It explains unavailable VRAM
+activity and adds a [Transaction shortcut](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor).
+The default remains Frame. This change is confined to the browser and leaves
+the cartridge and runtime core unchanged.
 
 [PR #139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display
 & System, Recovery and advanced controls at main commit

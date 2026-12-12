@@ -1,3 +1,10 @@
+## Development Update — Browser Patchbay
+
+- Explain why Show VRAM Activity is unavailable and offer a shortcut to switch
+  to Transaction mode and start monitoring when supported.
+- Group the chip controls and keyboard shortcuts and simplify the header.
+- Return keyboard input to the emulator after choosing a cartridge.
+
 ## Development Update — Demo Cart v0.3.9c
 
 - Frame the title menu and FM Music Loop controls with a double border.
