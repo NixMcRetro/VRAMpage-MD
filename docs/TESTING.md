@@ -1898,3 +1898,24 @@ Music Loop** to listen without the visual show. Compare the first eight bars
 (16 seconds), the quieter break around 1:20, the solo around 2:08 and the
 return to the opening at three minutes. The six YM2612 voices include the
 kick and snare. PSG Sound remains a separate selection. The FM panel is static.
+
+# Two-track FM audition
+
+Build the separate v0.3.9f cart and check both three-minute tracks in NTSC-U and PAL.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9f python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --jukebox
+```
+
+Load the binary in `demo-cart/show-lab/build/jukebox/`. **Brass Transit**
+starts at boot. Open **06 FM Music Loop** and tap **Left** or **Right**
+to switch to **Night Drive**. Tap again to switch back. Each change starts
+the selected track from its first bar. **Start** returns to the menu with
+the selected music playing. Option 05 pauses FM, then restarts the chosen
+track on exit. A fresh boot resets the selection.
+
+Brass Transit uses two FM horn voices, walking bass, offbeat fifths,
+kick and snare. Listen for the opening call, the bridge around 16 seconds,
+the solo at 48 seconds and the stripped-down rhythm section around 1:20.
+Both tracks use only YM2612 voices. The panel graphic is decorative.

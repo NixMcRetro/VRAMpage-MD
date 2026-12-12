@@ -15,7 +15,8 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-NIGHT_DRIVE=PLAYBACK_MODE=='0.3.9e'
+JUKEBOX=PLAYBACK_MODE=='0.3.9f'
+NIGHT_DRIVE=JUKEBOX or PLAYBACK_MODE=='0.3.9e'
 POLISHED=NIGHT_DRIVE or PLAYBACK_MODE=='0.3.9d'
 PLAYBACK_PREVIEW=POLISHED or PLAYBACK_MODE in ('1','0.3.9b','0.3.9c')
 PLAYBACK_BETA_VERSION='0.3.9a' if PLAYBACK_MODE=='1' else PLAYBACK_MODE
@@ -23,7 +24,8 @@ FRAMED_MENU=POLISHED or PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
-if NIGHT_DRIVE: OUT=OUT/'night-drive'
+if JUKEBOX: OUT=OUT/'jukebox'
+elif NIGHT_DRIVE: OUT=OUT/'night-drive'
 elif PLAYBACK_PREVIEW: OUT=OUT/('title-preview' if POLISHED else 'playback-preview')
 if HOOK_PREVIEW: OUT=OUT/'music-lab'
 OUT.mkdir(parents=True,exist_ok=True)
@@ -271,7 +273,10 @@ if PLAYBACK_PREVIEW:
                 for x in range(25+i*7,30+i*7):
                     for y in range(125-j*4,128-j*4):
                         selector_pixels[x,y]=2 if j==height-1 else 8 if j>=3 else 14
-        label_pixels('YM2612',58,141)
+        if JUKEBOX:
+            label_pixels('LEFT/RIGHT: TRACK',25,149)
+        else:
+            label_pixels('YM2612',58,141)
     else:
         label_pixels('FM MUSIC LOOP',20,69,8)
         label_pixels('START: RETURN',20,85)
@@ -284,6 +289,18 @@ if PLAYBACK_PREVIEW:
     for ty in range(FOOTER_Y0//8,FOOTER_Y1//8):
         for tx in range(FOOTER_X0//8,FOOTER_X1//8):
             music_title_cells[ty*40+tx]=get_ui_tile(tx,ty)
+    if JUKEBOX:
+        def track_panel(title, x):
+            cells=music_title_cells[:]
+            saved=selector_pixels.copy()
+            label_pixels(title,x,136,2)
+            for tx in range(2,17):
+                cells[17*40+tx]=get_ui_tile(tx,17)
+            selector_pixels.clear()
+            selector_pixels.update(saved)
+            return cells
+        night_cells=track_panel('NIGHT DRIVE',43)
+        music_title_cells=track_panel('BRASS TRANSIT',37)
 # Original 8x8 cursor for earlier builds.
 # Do not let the approved static cyan arrow survive underneath it.
 arrow_rows=('10000000','11000000','11100000','11110000',
@@ -994,6 +1011,14 @@ if NIGHT_DRIVE:
     SHOW_BPM,SHOW_EVENTS_PER_SECOND=120,8
     SHOW_STEPS=len(SHOW_MUSIC)//SHOW_EVENT_BYTES
     assert SHOW_STEPS==180*SHOW_EVENTS_PER_SECOND
+    if JUKEBOX:
+        import brass_transit
+        BRASS_MUSIC=brass_transit.compose(score_pitch)
+        assert len(BRASS_MUSIC)==len(SHOW_MUSIC)
+        TRACK=0xFF0014  # Zero for Brass Transit, one for Night Drive.
+        def if_night(label,reg=0):
+            asm.movea(4,TRACK);asm.movew_ai_d(4,reg)
+            asm.tstw(reg);asm.bne(label)
 else:
     SHOW_MUSIC=show_compose()
 if HOOK_PREVIEW:
@@ -1044,6 +1069,8 @@ asm.movea(4,0xFF000A);asm.movew_imm_ai(4,0) # Uninitialised RAM is unsafe.
 # Button bits: UP=1 DOWN=2 LEFT=4 RIGHT=8 B=16 C=32 A=64 START=128.
 asm.moveq(7,0);asm.moveq(3,0)
 if PLAYBACK_PREVIEW:
+    if JUKEBOX:
+        asm.movea(4,TRACK);asm.movew_imm_ai(4,0)
     # Preview state is independent of the FM tracker's enable/index.
     SHOW_ACTIVE, SCENE_INDEX, SCENE_ACTION = 0xFF000E, 0xFF0010, 0xFF0012
     for address in (SHOW_ACTIVE, SCENE_INDEX, SCENE_ACTION):
@@ -1139,10 +1166,23 @@ if PLAYBACK_PREVIEW:
     asm.bsr('music_stop');asm.bsr('run_audio')
     asm.bsr('music_start');asm.bra('whole_demo')
     asm.label('manual_fm')
+    if JUKEBOX:
+        if_night('night_panel')
     asm.bsr('load_music_title')
+    if JUKEBOX:
+        asm.bra('music_menu_tick')
+        asm.label('night_panel');asm.bsr('load_night_title')
     asm.label('music_menu_tick')
     asm.bsr('wait_vblank');asm.bsr('poll_buttons')
-    asm.andiw(2,0x80);asm.beq('music_menu_tick')
+    if JUKEBOX:
+        asm.movew_d_d(2,1);asm.andiw(1,0x80);asm.bne('whole_demo')
+        asm.andiw(2,0x0C);asm.beq('music_menu_tick')
+        asm.bsr('music_stop')
+        asm.movea(4,TRACK);asm.movew_ai_d(4,0)
+        asm.w(0x0A40);asm.w(1) # EORI.W #1,D0
+        asm.movew_d_ai(0,4);asm.bsr('music_start');asm.bra('manual_fm')
+    else:
+        asm.andiw(2,0x80);asm.beq('music_menu_tick')
     asm.bra('whole_demo')
 else:
     for i,name in enumerate(('vortex','aurora','sprites','colour')):
@@ -1502,7 +1542,7 @@ asm.movel_imm_ai(0,0x74000003) # VRAM $F400
 asm.movew_imm_d(0,319)
 asm.label('clear_sprites_loop');asm.movew_imm_ai(1,0);asm.dbra(0,'clear_sprites_loop');asm.rts()
 
-for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_title',) if PLAYBACK_PREVIEW else ()):
+for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_title',) if PLAYBACK_PREVIEW else ())+(('night_title',) if JUKEBOX else ()):
     asm.label('load_'+name)
     asm.bsr('disable_display')
     asm.bsr('clear_sprites')
@@ -1512,7 +1552,7 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
     # Use full-width scroll for non-FX scenes; 1-cell horizontal bands in FX scenes.
     asm.movew_imm_ai(0,0x8B02 if name in ('vortex','aurora','colour') else 0x8B00)
     if name not in ('vortex','aurora'):
-        if name in ('title','music_title'):
+        if name in ('title','music_title','night_title'):
             asm.bsr('load_palettes')  # Preserve approved captain and logo colours.
         else:
             # Procedural scenes need the corresponding procedural palette,
@@ -1624,18 +1664,27 @@ def ym_reg(reg,value,bank=0):
 asm.label('music_start')
 for reg,value in ((0x22,0),(0x27,0),(0x2B,0)):
     ym_reg(reg,value)
-for ch,(_,algorithm,operators) in enumerate(SHOW_PATCHES):
-    bank,slot_ch=(ch//3),(ch%3)
-    ym_reg(0xB0+slot_ch,algorithm,bank)
-    ym_reg(0xB4+slot_ch,0xC0,bank)
-    for op,(mul,level,attack,decay1,decay2,sustain_release) in enumerate(operators):
-        slot=YM_OPERATOR_OFFSETS[op]
-        ym_reg(0x30+slot+slot_ch,mul,bank)
-        ym_reg(0x40+slot+slot_ch,level,bank)
-        ym_reg(0x50+slot+slot_ch,attack,bank)
-        ym_reg(0x60+slot+slot_ch,decay1,bank)
-        ym_reg(0x70+slot+slot_ch,decay2,bank)
-        ym_reg(0x80+slot+slot_ch,sustain_release,bank)
+def program_voices(patches):
+    for ch,(_,algorithm,operators) in enumerate(patches):
+        bank,slot_ch=(ch//3),(ch%3)
+        ym_reg(0xB0+slot_ch,algorithm,bank)
+        ym_reg(0xB4+slot_ch,0xC0,bank)
+        for op,(mul,level,attack,decay1,decay2,sustain_release) in enumerate(operators):
+            slot=YM_OPERATOR_OFFSETS[op]
+            ym_reg(0x30+slot+slot_ch,mul,bank)
+            ym_reg(0x40+slot+slot_ch,level,bank)
+            ym_reg(0x50+slot+slot_ch,attack,bank)
+            ym_reg(0x60+slot+slot_ch,decay1,bank)
+            ym_reg(0x70+slot+slot_ch,decay2,bank)
+            ym_reg(0x80+slot+slot_ch,sustain_release,bank)
+if JUKEBOX:
+    if_night('night_patches')
+    program_voices(brass_transit.PATCHES)
+    asm.bra('patches_ready')
+    asm.label('night_patches')
+program_voices(SHOW_PATCHES)
+if JUKEBOX:
+    asm.label('patches_ready')
 for address,value in ((0xFF0000,0),(0xFF0002,0),(0xFF0006,1),
                       (0xFF000A,0),(0xFF000C,15)):
     asm.movea(4,address);asm.movew_imm_ai(4,value)
@@ -1697,7 +1746,13 @@ else:
     asm.beq('music_event_end')
 asm.addq(0,1);asm.movew_d_ai(0,4)
 asm.subq(0,1);asm.lslw(0,4)
+if JUKEBOX:
+    if_night('night_score',1)
+    asm.movea_ref(4,'brass_music');asm.bra('score_ready')
+    asm.label('night_score')
 asm.movea_ref(4,'show_music')
+if JUKEBOX:
+    asm.label('score_ready')
 asm.w(0xD8C0) # ADDA.W D0,A4, sixteen-byte tracker events
 for ch in range(6):
     key_channel=ch if ch<3 else ch+1 # YM key-on codes skip channel 3
@@ -1740,6 +1795,9 @@ if not PLAYBACK_PREVIEW:
 asm.label('music_event_end');asm.rts()
 
 asm.append('show_music',SHOW_MUSIC)
+if JUKEBOX:
+    asm.append('brass_music',BRASS_MUSIC)
+    asm.append('map_night_title',full_map(night_cells))
 asm.append('patterns',ALL_PATTERNS) # Keep approved title tiles; append menu and arrow tiles
 asm.append('cram',CRAM)
 asm.append('palette_static_colour',COLOUR_PALETTES[:128])
@@ -1849,5 +1907,16 @@ if NIGHT_DRIVE:
         psgDrumAttenuation={},scoreStructure='90 bars, 16 rows per bar',
         writtenSongForm=[(name,bars*16) for name,bars in night_drive.FORM])
     report['restrictions'][0]='Local soundtrack audition only'
+if JUKEBOX:
+    music=report['music']
+    music['defaultTrack']='Brass Transit'
+    music['tracks']={'Night Drive':{k:music.pop(k) for k in (
+        'character','tonality','keyCentre','harmonies','writtenSongForm','patches',
+        'fmAlgorithms','fmPatchOperators')}}
+    music['tracks']['Brass Transit']=dict(keyCentre='Bb major',
+        writtenSongForm=[(name,32 if name=='tag' else 128) for name in brass_transit.FORM],
+        patches=[p[0] for p in brass_transit.PATCHES],
+        fmAlgorithms=[p[1]&7 for p in brass_transit.PATCHES],
+        fmPatchOperators={name:ops for name,_,ops in brass_transit.PATCHES})
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))

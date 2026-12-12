@@ -1,3 +1,7 @@
+## Local preview — Demo Cart v0.3.9f
+
+- Switch between Brass Transit and Night Drive with Left or Right in FM Music Loop.
+
 ## Local preview — Demo Cart v0.3.9e
 
 - Audition Night Drive, a three-minute FM score with dedicated kick and snare voices.
