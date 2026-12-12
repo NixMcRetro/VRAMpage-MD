@@ -12,10 +12,14 @@ patchbay and Neon ROM at `6b92c74`. [Main checks](https://github.com/NixMcRetro/
 [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963110752) and the
 [v0.5.3c build](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963111391) passed.
 [Midnight Signal](TESTING.md#midnight-signal) in [PR #150](https://github.com/NixMcRetro/VRAMpage-MD/pull/150)
-is the base for the [v0.3.9m Pulse showcase](TESTING.md#pulse-showcase).
-All 12 show-lab tests passed locally. Genesis Plus GX reproduced the same six
-scene cues and returned to the title in NTSC-U and PAL. The 2 MiB preview
-has SHA-256 `d261a98cb4ea0cde48643473d65e1af3f502465a593cd1f2dc52e428e8588b28`.
+is the base for the [Pulse showcase](TESTING.md#pulse-showcase) in
+[PR #152](https://github.com/NixMcRetro/VRAMpage-MD/pull/152).
+The [v0.3.9s interactive preview](INTERACTIVE-CART.md) builds on that branch.
+The 2 MiB ROM has SHA-256 `a77c133fe084476630b31bae5adcb2aa7c31a647126b551c1587752b730d35e7`.
+All 16 show-lab tests and the local source suite passed. The
+[Genesis Plus GX checks](TESTING.md#interactive-cartridge) covered the six
+automatic scene cues, takeover, sound labs, service navigation and menu
+restoration in NTSC-U and PAL.
 Physical console timing remains unverified. The bundled cart stays at v0.3.9h.
 
 [PR #142](https://github.com/NixMcRetro/VRAMpage-MD/pull/142) merged the
