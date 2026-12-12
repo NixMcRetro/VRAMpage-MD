@@ -11,6 +11,7 @@ represent hardware-informed digital models.
 | Open the hosted app (v0.5.3c) | [Play on McRetro.net](https://mcretro.net/homepages/vrampage-md/) |
 | Run the published v0.5.2 package | [Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip) · [Run locally](RUNNING-LOCALLY.md) |
 | Learn the controls | [User Guide](../USER-GUIDE.md) · [Project overview](../README.md) |
+| Try the opt-in interactive ROM | [v0.3.9s controls](INTERACTIVE-CART.md) · [Build and test](TESTING.md#interactive-cartridge) |
 | Review or verify v0.5.2 | [GitHub release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.2) · [Release notes](RELEASE-NOTES-v0.5.2.md) · [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-corresponding-source.zip) · [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt) |
 | Find current development work | [Work queue](WORK-QUEUE.md) · [Development status](DEVELOPMENT-STATUS.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) |
 | Find an older download | [Release history](RELEASE-HISTORY.md) · [v0.4.1 complete Mac ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.4.1/VRAMpage-MD-v0.4.1-macos.zip) |
