@@ -4,14 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
 const approved = process.argv[3] === undefined;
-const scope = process.argv[3] === '--psg-scope';
+const version = process.argv[3]?.match(/^--(0\.3\.9[j-m])$/)?.[1];
+const scope = !!version || process.argv[3] === '--psg-scope';
 const neon = scope || approved || process.argv[3] === '--neon';
 const blast = neon || process.argv[3] === '--afterburn';
 const rows = blast ? 7 : 6;
 const jukebox = blast || process.argv[3] === '--jukebox';
 const nightDrive = jukebox || process.argv[3] === '--night-drive';
 const polish = nightDrive || process.argv[3] === '--title-preview';
-const preview = path.join('demo-cart/show-lab/build', scope ? 'psg-scope' : neon ? 'neon' : blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
+const preview = path.join('demo-cart/show-lab/build', version || (scope ? 'psg-scope' : neon ? 'neon' : blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview'));
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
@@ -19,7 +20,7 @@ const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
-  assert.equal(betaVersion, scope ? '0.3.9i' : neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
+  assert.equal(betaVersion, version || (scope ? '0.3.9i' : neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d'));
 }
 if (approved) {
   assert.equal(demo.version, betaVersion);
@@ -54,6 +55,24 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     function run(frames) { for (let i = 0; i < frames; i++) frame(); }
     function press(button) { frame(button); run(5); }
+    function deckRow(y, x, length) {
+      const start = core._get_frame_buffer_ref() + 4*(y*640+x);
+      return Buffer.from(core.HEAPU8.subarray(start, start+length*4)).toString('hex');
+    }
+    function checkMusicPanel() {
+      if (!version) return checkTitleFrames();
+      assert.equal(rom.length, 2097152);
+      assert.equal(rom.readUInt32BE(0x1a4), rom.length-1);
+      const levels = Array.from({length:6},()=>new Set());
+      const beats = new Set();
+      for (let i=0; i<fps*4; i++) {
+        frame();
+        beats.add(deckRow(28,176,128));
+        levels.forEach((channel,j)=>channel.add(deckRow(60+24*j,112,96)));
+      }
+      assert.equal(beats.size,16,'one complete bar');
+      for (const channel of levels) assert.ok(channel.size>=2,'each FM voice moves');
+    }
     function checkTitleFrames(selected = -1) {
       const base = core._get_frame_buffer_ref();
       const pixel = (x, y) => memory.getUint32(base + (y * 640 + x) * 4, true);
@@ -156,9 +175,10 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     if (polish) checkTitleFrames(5);
     press('A');
-    checkTitleFrames();
+    checkMusicPanel();
     if (jukebox) {
       function title() {
+        if (version) return deckRow(29,14,138);
         const start = core._get_frame_buffer_ref() + (136 * 640 + 16) * 4;
         return core.HEAPU8.slice(start, start + 7 * 640 * 4);
       }
@@ -172,7 +192,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
       for (let i = 0; i < 30; i++) frame('right');
       run(5);
       assert.equal(word(20), 1, 'held direction switches only once');
-      checkTitleFrames();
+      checkMusicPanel();
       assert.notDeepEqual(title(), brass);
       let nightPeak = 0;
       for (let i = 0; i < fps; i++) {

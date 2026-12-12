@@ -15,7 +15,8 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-SCOPE=PLAYBACK_MODE=='0.3.9i'
+DECK=PLAYBACK_MODE in ('0.3.9j','0.3.9k','0.3.9l','0.3.9m')
+SCOPE=DECK or PLAYBACK_MODE=='0.3.9i'
 NEON=SCOPE or PLAYBACK_MODE=='0.3.9h'
 BLAST=NEON or PLAYBACK_MODE=='0.3.9g'
 JUKEBOX=BLAST or PLAYBACK_MODE=='0.3.9f'
@@ -27,7 +28,8 @@ FRAMED_MENU=POLISHED or PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
-if SCOPE: OUT=OUT/'psg-scope'
+if DECK: OUT=OUT/PLAYBACK_MODE
+elif SCOPE: OUT=OUT/'psg-scope'
 elif NEON: OUT=OUT/'neon'
 elif BLAST: OUT=OUT/'afterburn'
 elif JUKEBOX: OUT=OUT/'jukebox'
@@ -1121,6 +1123,11 @@ if PLAYBACK_PREVIEW:
     for volume in (0x9F,0xBF,0xDF,0xFF):
         asm.moveb_imm_ai(5,volume)
     asm.bsr('music_start')
+if DECK:
+    import pulse
+    deck_maps,deck_tiles,deck_palette,deck_lines,deck_programs,deck_beats=pulse.assets(
+        FONT,show_pitch,BRASS_MUSIC,SHOW_MUSIC)
+    assert len(deck_tiles)<=blank_id*32
 asm.label('whole_demo')
 asm.bsr('load_title')
 asm.bsr('draw_cursor')
@@ -1218,7 +1225,25 @@ if PLAYBACK_PREVIEW:
         asm.bra('music_menu_tick')
         asm.label('night_panel');asm.bsr('load_night_title')
     asm.label('music_menu_tick')
-    asm.bsr('wait_vblank');asm.bsr('poll_buttons')
+    asm.bsr('wait_vblank')
+    if DECK:
+        # Tracker index points one event ahead, including at the loop boundary.
+        asm.movea(4,0xFF0002);asm.movew_ai_d(4,0)
+        asm.subq(0,1);asm.andiw(0,2047);asm.lslw(0,4)
+        if_night('deck_night',1)
+        asm.movea_ref(6,'deck_brass');asm.bra('deck_ready')
+        asm.label('deck_night');asm.movea_ref(6,'deck_night_data')
+        asm.label('deck_ready');asm.w(0xDCC0) # ADDA.W D0,A6
+        for row in pulse.ROWS:
+            asm.w(0x301E) # MOVE.W (A6)+,D0
+            asm.movea_ref(2,'deck_lines');asm.w(0xD4C0)
+            asm.movel_imm_ai(0,0x40180003+row*0x800000)
+            asm.movew_imm_d(0,pulse.WIDTH-1);asm.bsr('copy_words')
+        asm.w(0x301E)
+        asm.movea_ref(2,'deck_beats');asm.w(0xD4C0)
+        asm.movel_imm_ai(0,0x41AC0003)
+        asm.movew_imm_d(0,15);asm.bsr('copy_words')
+    asm.bsr('poll_buttons')
     if JUKEBOX:
         asm.movew_d_d(2,1);asm.andiw(1,0x80);asm.bne('whole_demo')
         asm.andiw(2,0x0C);asm.beq('music_menu_tick')
@@ -1636,7 +1661,14 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
     asm.label('load_'+name)
     asm.bsr('disable_display')
     asm.bsr('clear_sprites')
-    if NEON:
+    if DECK and name in ('music_title','night_title'):
+        asm.bsr('clear_hscroll')
+        asm.movel_imm_ai(0,0x40000000)
+        asm.movea_ref(2,'deck_tiles')
+        asm.movew_imm_d(0,len(deck_tiles)//2-1);asm.bsr('copy_words')
+        asm.movel_imm_ai(0,0xC0000000)
+        asm.movea_ref(2,'deck_palette');asm.movew_imm_d(0,63);asm.bsr('copy_words')
+    elif NEON:
         if name in art:
             road_dma('tiles_'+name,len(art[name][0]))
             if name in ('aurora','vortex'):
@@ -1659,7 +1691,7 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
         asm.movew_imm_ai(0,0x8B03)
     if name not in ('vortex','aurora'):
         if name in ('title','music_title','night_title'):
-            asm.bsr('load_palettes')  # Preserve approved captain and logo colours.
+            if not DECK or name=='title': asm.bsr('load_palettes')  # Preserve approved captain and logo colours.
         else:
             # Procedural scenes need the corresponding procedural palette,
             # not the portrait's original colour banks.
@@ -1964,7 +1996,7 @@ asm.label('music_event_end');asm.rts()
 asm.append('show_music',SHOW_MUSIC)
 if JUKEBOX:
     asm.append('brass_music',BRASS_MUSIC)
-    asm.append('map_night_title',full_map(night_cells))
+    asm.append('map_night_title',full_map(deck_maps[1] if DECK else night_cells))
 asm.append('patterns',ALL_PATTERNS) # Keep approved title tiles; append menu and arrow tiles
 asm.append('cram',CRAM)
 asm.append('palette_static_colour',COLOUR_PALETTES[:128])
@@ -1981,7 +2013,7 @@ for name,cell in [('title',title_cells),('vortex',VORTEX_MAP),('aurora',AURORA_M
     asm.append('map_'+name, b''.join(struct.pack('>H',v) for v in cell)
                if name in ('vortex','aurora') else full_map(cell, fill_edges=name=='colour'))
 if PLAYBACK_PREVIEW:
-    asm.append('map_music_title',full_map(music_title_cells))
+    asm.append('map_music_title',full_map(deck_maps[0] if DECK else music_title_cells))
 for name in ('vortex','aurora'):
     if not NEON or name!='aurora': asm.append('scroll_'+name,FX_SCROLLS[name])
     asm.append('palframes_'+name,FX_PALETTES[name])
@@ -2025,7 +2057,19 @@ if SCOPE:
     asm.append('scope_frames',scope_frames)
     asm.append('scope_palette',scope_palette)
     asm.append('scope_water',psg_scope.ripples())
+if DECK:
+    asm.append('deck_tiles',deck_tiles)
+    asm.append('deck_palette',deck_palette)
+    asm.append('deck_lines',deck_lines)
+    asm.append('deck_beats',deck_beats)
+    for label,program in zip(('deck_brass','deck_night_data'),deck_programs):
+        # Keep any fault-corrupted 11-bit tracker index within this table.
+        asm.append(label,program.ljust(2048*16,b'\0'))
 rom=asm.final()
+if DECK:
+    assert len(rom)<=2**21
+    payload_size=len(rom)
+    rom.extend(bytes([255])*(2**21-len(rom)))
 # Header is installed only after byte offsets/branches are fixed.
 def put(start,stop,text):
     b=text.encode('ascii');assert len(b)<=stop-start
@@ -2125,7 +2169,7 @@ if JUKEBOX:
         fmAlgorithms=[p[1]&7 for p in brass_transit.PATCHES],
         fmPatchOperators={name:ops for name,_,ops in brass_transit.PATCHES})
 if BLAST:
-    assert len(rom)<=(1024 if NEON else 512)*1024
+    assert len(rom)<=(2048 if DECK else 1024 if NEON else 512)*1024
     report['music']['scenes']=[('Afterburn',20),*SHOW_SCENES[1:-1],('Afterburn Night',25)]
     report['loopScenes']=['afterburn','vortex','aurora','sprites','colour','afterburn-night']
     report['afterburn']=dict(frames=afterburn.FRAMES,scrollLines=afterburn.HEIGHT,
@@ -2135,5 +2179,8 @@ if NEON:
     report['music']['scenes']=[('Afterburn',20),*zip(CHOICES[:4],(30,30,35,40)),('Afterburn Night',25)]
     report['loopScenes']=['afterburn','tunnel','cat','sprites','prism','afterburn-night']
     report['restrictions'][0]='Local PSG scope preview only' if SCOPE else 'Local Neon preview only'
+if DECK:
+    report['payloadBytes']=payload_size
+    report['restrictions'][0]='Local 16 Mbit preview only'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))
