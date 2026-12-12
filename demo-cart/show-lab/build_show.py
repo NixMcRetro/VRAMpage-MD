@@ -17,6 +17,7 @@ HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
 DECK=PLAYBACK_MODE in ('0.3.9j','0.3.9k','0.3.9l','0.3.9m')
 MORPH=DECK and PLAYBACK_MODE!="0.3.9j"
+HIGHWAY=PLAYBACK_MODE in ("0.3.9l","0.3.9m")
 SCOPE=DECK or PLAYBACK_MODE=='0.3.9i'
 NEON=SCOPE or PLAYBACK_MODE=='0.3.9h'
 BLAST=NEON or PLAYBACK_MODE=='0.3.9g'
@@ -1328,7 +1329,7 @@ if PLAYBACK_PREVIEW:
 
 if BLAST:
     import afterburn
-    road_tiles,road_map,car,lamps,traffic,flare=afterburn.assets(blank_id)
+    road_tiles,road_map,car,lamps,traffic,flare=afterburn.assets(blank_id,pulse=HIGHWAY)
     assert len(road_tiles)<=len(ALL_PATTERNS)
     dma_refs=[]
     def road_dma(label, length=len(road_tiles)):
@@ -2031,7 +2032,7 @@ if BLAST:
     asm.append('show_intro_sky',afterburn.palette(False))
     asm.append('show_finale_sky',afterburn.palette(True))
     asm.append('road_map',road_map)
-    asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare))
+    asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare,pulse=HIGHWAY))
     def dma_blob(label,data):
         # ROM-to-VRAM DMA cannot cross a 128 KiB source boundary.
         if asm.here()%0x20000+len(data)>0x20000:
