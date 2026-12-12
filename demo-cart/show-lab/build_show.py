@@ -15,8 +15,9 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-PLAYBACK_PREVIEW=PLAYBACK_MODE in ('1','0.3.9b')
-PLAYBACK_BETA_VERSION='0.3.9b' if PLAYBACK_MODE=='0.3.9b' else '0.3.9a'
+PLAYBACK_PREVIEW=PLAYBACK_MODE in ('1','0.3.9b','0.3.9c')
+PLAYBACK_BETA_VERSION='0.3.9a' if PLAYBACK_MODE=='1' else PLAYBACK_MODE
+FRAMED_MENU=PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
@@ -187,12 +188,26 @@ def label_pixels(text,x,y,colour=4):
                 if bit=='1':selector_pixels[(x+dx,y+dy)]=colour
         x+=6
 
+def draw_menu_frame():
+    # Two chrome lines sit inside the tile window that masks the old menu.
+    for inset, colour in ((0,15),(2,14)):
+        left,right=PANEL_X0+inset,PANEL_X1-1-inset
+        top,bottom=PANEL_Y0+inset,PANEL_Y1-1-inset
+        for x in range(left,right+1):
+            selector_pixels[x,top]=selector_pixels[x,bottom]=colour
+        for y in range(top+1,bottom):
+            selector_pixels[left,y]=selector_pixels[right,y]=colour
+
+if FRAMED_MENU:
+    draw_menu_frame()
+    for x in range(18,PANEL_X1-10):
+        selector_pixels[x,140]=14
 for i,(name,y) in enumerate(zip(CHOICES,LABEL_YS),1):
     text=f'{i:02d} {name}'
     assert 20+6*len(text)<=PANEL_X1
     label_pixels(text,20,y)
-label_pixels('ARROWS: SELECT',20,139,8)
-label_pixels('A/B/C/START: RUN',20,152,4)
+label_pixels('ARROWS: SELECT',20,145 if FRAMED_MENU else 139,8)
+label_pixels('A/B/C/START: RUN',20,156 if FRAMED_MENU else 152,4)
 label_pixels('IDLE: AUTO LOOP',100,196,4)
 label_pixels('START: RETURN',100,205,4)
 
@@ -203,7 +218,7 @@ UI_BLOCKS=((PANEL_X0,PANEL_Y0,PANEL_X1,PANEL_Y1),
            (FOOTER_X0,FOOTER_Y0,FOOTER_X1,FOOTER_Y1))
 # Continue the adjacent palette-1 rails across the old text cutout.
 footer_rails = {(x,y):colour for y,colour in ((192,15),(213,6),(215,15))
-                for x in range(FOOTER_X0,FOOTER_X1)} if PLAYBACK_MODE=='0.3.9b' else {}
+                for x in range(FOOTER_X0,FOOTER_X1)} if PLAYBACK_MODE in ('0.3.9b','0.3.9c') else {}
 assert not selector_pixels.keys() & footer_rails.keys()
 selector_pixels.update(footer_rails)
 extra_patterns=[];new_tile_ids={}
@@ -226,6 +241,8 @@ for ty in range(28):
 if PLAYBACK_PREVIEW:
     music_title_cells=title_cells[:]
     selector_pixels.clear()
+    if FRAMED_MENU:
+        draw_menu_frame()
     label_pixels('FM MUSIC LOOP',20,69,8)
     label_pixels('START: RETURN',20,85)
     for ty in range(PANEL_Y0//8,PANEL_Y1//8):

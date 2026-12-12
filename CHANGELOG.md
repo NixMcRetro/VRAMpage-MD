@@ -1,3 +1,8 @@
+## Development Update — Demo Cart v0.3.9c
+
+- Frame the title menu and FM Music Loop controls with a double border.
+- Keep the options and controller instructions on a solid black panel.
+
 ## Development Update — Demo Cart v0.3.9b
 
 - Restore the frame around the lower title-screen instructions.
