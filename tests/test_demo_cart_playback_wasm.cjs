@@ -138,6 +138,57 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     assert.ok(peak > 0.0001, 'FM audio before the idle show');
     assert.equal(word(14), 0);
     checkTitleFrames(0);
+    if (interactive) {
+      const state = i => word(0x500+2*i);
+      for (let scene of [1,2,3,4,0]) {
+        if (scene===0) for (let i=0;i<2;i++) press('down');
+        press('A'); run(12);
+        assert.equal(state(0),0,'launch does not take control');
+        assert.equal(word(16),scene);
+        press(['A','B','C'][scene%3]);
+        assert.equal(state(0),1,'takeover');
+        const before = word(2);
+        if (scene===1) {
+          press('left'); press('left');
+          assert.equal(state(2),65535,'reverse spiral');
+          press('A'); const paused=state(1); run(18);
+          assert.equal(state(1),paused);
+          press('B'); press('up');
+          assert.equal(state(3),1); assert.equal(state(4),1);
+          press('C'); assert.equal(state(2),1);
+        } else if (scene===2) {
+          for (let i=0;i<18;i++) frame('left');
+          assert.equal(state(2),65524);
+          press('down'); assert.equal(state(4),1);
+          press('B'); assert.equal(state(3),1);
+          press('A'); assert.equal(state(1),20);
+          press('C'); assert.ok(state(2)>=10);
+        } else if (scene===3) {
+          for (let i=0;i<30;i++) frame('right');
+          assert.equal(state(6),90);
+          press('C'); assert.ok(state(9)>0);
+          run(55); assert.equal(state(9),0); assert.equal(state(6),0);
+        } else if (scene===4) {
+          press('up'); press('C'); press('A');
+          assert.deepEqual([state(10),state(4),state(5)],[1,1,1]);
+          const paused=state(1); run(15); assert.equal(state(1),paused);
+          press('right'); assert.notEqual(state(1),paused);
+        } else {
+          for (let i=0;i<48;i++) frame('right');
+          assert.equal(state(6),104,'steering limit');
+          press('A'); const parked=state(1); run(12);
+          assert.equal(state(1),parked);
+          press('B'); frame('C'); assert.equal(state(9),5);
+          press('up'); assert.equal(word(16),5);
+          press('down'); assert.equal(word(16),0);
+        }
+        assert.equal(word(16),scene);
+        assert.ok(word(2)>before,'music runs through takeover');
+        press('START'); run(12);
+        checkTitleFrames(scene===0 ? 6 : scene-1);
+        press('down');
+      }
+    }
     if (neon) {
       press('A');
       for (let scene = 1; scene <= 4; scene++) {

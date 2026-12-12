@@ -14,15 +14,34 @@ def packed(pixels,x,y):
     return bytes((row[u]<<4)|row[u+1] for row in pixels[y:y+8] for u in range(x,x+8,2))
 
 
-def cat(t,*,pulse=False):
+def cat(t,*,pulse=False,play=False):
     # Orthographic projection of a turning head. Intersect the camera ray
     # with each elliptical cross-section and keep the nearest surface.
     # A blink lasts three poses, just before the face turns away.
     opening=min(1,abs(t*POSES['aurora']/tau-5)*0.55)
     bell_x=4*sin(3*t) if pulse else 0
+    gaze=sin(t)*3 if play else 0
+    twitch=max(0,cos(4*t))**12*4 if play else 0
     t -= 0.64*sin(t)  # Linger face-on.
     a,b = cos(t),sin(t)
     pixels = [bytearray([1])*SIZE for _ in range(SIZE)]
+    if play:
+        # The orbiting spark leads the gaze through the front-facing poses.
+        sx,sy=round(48+40*gaze/3),round(7+3*cos(2*t))
+        for i in range(7):
+            for dy in range(-1,2):
+                pixels[sy+dy][sx-i]=15 if i==0 else 11 if dy==0 else 1
+        for i in range(-3,4):
+            pixels[sy+i][sx]=pixels[sy][sx+i]=15 if abs(i)<2 else 14
+        # Curled tail, behind the cheek and the collar.
+        for i in range(64):
+            u=i/63
+            tx=round(64+24*sin(2.1*u)+3*u*sin(3*t))
+            ty=round(74+13*sin(4.6*u))
+            for dy in range(-4,5):
+                for dx in range(-4,5):
+                    if dx*dx+dy*dy<=16:
+                        pixels[ty+dy][tx+dx]=5 if dy>2 else 3 if dy>0 else 2
     depth = [[-100]*SIZE for _ in range(SIZE)]
     for v in range(SIZE):
         y = v-48
@@ -33,7 +52,7 @@ def cat(t,*,pulse=False):
         if -43<=y<-9:
             h = (y+44)/35
             for sign in (-1,1):
-                shapes.append((sign*(33-11*h),0,14*h,11*h,'ear'))
+                shapes.append((sign*(33-11*h+twitch*(1-h)),0,14*h,11*h,'ear'))
         if 26<=y<34:
             shapes.append((0,0,19,17,'collar'))
         if abs(y-37)<7:
@@ -70,8 +89,8 @@ def cat(t,*,pulse=False):
                             ink=11
                         if opening and (eye/9)**2+(ey/(7*opening))**2<1:
                             ink=14 if ey<0 else 9 if ey<4 else 10
-                            if abs(eye)<3.6-abs(ey)*0.32: ink=2
-                            offset=x-15 if x>0 else x+15
+                            if abs(eye-(gaze if x>0 else -gaze))<3.6-abs(ey)*0.32: ink=2
+                            offset=(x-15 if x>0 else x+15)-gaze
                             if (offset+2)**2+(ey+2)**2<5 or (offset-3)**2+(ey-2)**2<1.6:
                                 ink=15
                         if 6<y<11 and 17<abs(x)<24 and (int(abs(x))+y//2)%4<2:
@@ -151,8 +170,9 @@ def cube(t,*,pulse=False):
     return pixels
 
 
-def pose(scene,frame,*,pulse=False):
-    pixels=(cat if scene=='aurora' else cube)(tau*frame/POSES[scene],pulse=pulse)
+def pose(scene,frame,*,pulse=False,play=False):
+    t=tau*frame/POSES[scene]
+    pixels=cat(t,pulse=pulse,play=play) if scene=='aurora' else cube(t,pulse=pulse)
     return b''.join(packed(pixels,x,y) for y in range(0,SIZE,8) for x in range(0,SIZE,8))
 
 
