@@ -83,6 +83,11 @@ These are experimental digital models, not electrically accurate motherboard
 simulations. A fault can stop a game or leave corrupted memory/sound state after
 it is removed. **CPU Reset** preserves RAM and sound-chip state, although
 restarted game code can overwrite RAM. **Clean Restart** fully reboots.
+
+If Enter restarts the cartridge instead of opening a menu, click the game
+screen, release Enter and press it again. The C key also sends Mega Drive A.
+After a successful manual CPU Reset or Clean Restart the development build
+returns keyboard focus to the game unless you moved to another control.
 See the [controls and recovery guide](docs/RUNNING-LOCALLY.md).
 
 The app includes [Work RAM Write Inhibit](docs/WORK-RAM-WRITE-INHIBIT.md),
