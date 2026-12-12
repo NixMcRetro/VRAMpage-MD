@@ -11,7 +11,12 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 patchbay and Neon ROM at `6b92c74`. [Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963111476),
 [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963110752) and the
 [v0.5.3c build](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48963111391) passed.
-The [Midnight Signal preview](TESTING.md#midnight-signal) is separate from the deployed build.
+[Midnight Signal](TESTING.md#midnight-signal) in [PR #150](https://github.com/NixMcRetro/VRAMpage-MD/pull/150)
+is the base for the [v0.3.9m Pulse showcase](TESTING.md#pulse-showcase).
+All 12 show-lab tests passed locally. Genesis Plus GX reproduced the same six
+scene cues and returned to the title in NTSC-U and PAL. The 2 MiB preview
+has SHA-256 `d261a98cb4ea0cde48643473d65e1af3f502465a593cd1f2dc52e428e8588b28`.
+Physical console timing remains unverified. The bundled cart stays at v0.3.9h.
 
 [PR #142](https://github.com/NixMcRetro/VRAMpage-MD/pull/142) merged the
 double frame and v0.3.9c default at `886d089`.

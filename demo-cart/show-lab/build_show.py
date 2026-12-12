@@ -17,6 +17,7 @@ HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
 DECK=PLAYBACK_MODE in ('0.3.9j','0.3.9k','0.3.9l','0.3.9m')
 MORPH=DECK and PLAYBACK_MODE!="0.3.9j"
+SYNC=PLAYBACK_MODE=="0.3.9m"
 HIGHWAY=PLAYBACK_MODE in ("0.3.9l","0.3.9m")
 SCOPE=DECK or PLAYBACK_MODE=='0.3.9i'
 NEON=SCOPE or PLAYBACK_MODE=='0.3.9h'
@@ -1156,6 +1157,12 @@ asm.bne('select_next')
 asm.dbra(6,'menu_tick')
 asm.label('auto_cycle')
 if PLAYBACK_PREVIEW:
+    if SYNC:
+        # Pick up the current tune at the next quarter note without keying off.
+        asm.movea(4,0xFF0002);asm.movew_ai_d(4,0);asm.subq(0)
+        asm.andiw(0,3);asm.beq('cue_ready')
+        asm.moveq(6,0);asm.bra('menu_tick')
+        asm.label('cue_ready')
     asm.movea(4,SHOW_ACTIVE);asm.movew_imm_ai(4,1)
     asm.moveq(0,0);asm.bra('launch_scene')
 else:
@@ -1310,6 +1317,8 @@ def preview_scene_input(end_label):
     # D2 retains the polled buttons for Chroma Reactor's A/B/C controls.
     asm.bsr('preview_scene_action')
     asm.tstw(1);asm.bne(end_label)
+    if SYNC and end_label!='road_end':
+        asm.bsr('curtain')
 
 if PLAYBACK_PREVIEW:
     asm.label('preview_scene_action')
@@ -1327,9 +1336,48 @@ if PLAYBACK_PREVIEW:
     asm.movew_imm_ai(4,2)
     asm.label('preview_scene_input_end');asm.rts()
 
+if SYNC:
+    # Plane A is 64 cells wide including offscreen road pixels. Close the
+    # shutters one row per VBlank, outside in. D2 holds the prism controls.
+    asm.label('curtain')
+    asm.cmpiw(6,28);asm.branch(0x6400,'curtain_done') # BCC (unsigned >=)
+    asm.movea(4,SHOW_ACTIVE);asm.movew_ai_d(4,0);asm.tstw(0)
+    asm.beq('curtain_done')
+    # Tile 1535 is the last pattern below plane A, reserved for the wipe.
+    asm.movel_imm_ai(0,0x7FE00002)
+    for i in range(8):
+        asm.movel_imm_ai(1,0xEEEEEEEE if i in (0,7) else 0xFFFFFFFF)
+    asm.movel_imm_ai(0,0xC07C0000)
+    asm.movel_imm_ai(1,0x04200200)
+    asm.movew_d_d(6,0);asm.lslw(0,2)
+    asm.movea_ref(4,'curtain_rows');asm.w(0xD8C0) # ADDA.W D0,A4
+    asm.w(0x209C) # MOVE.L (A4)+,(A0)
+    asm.movew_imm_d(0,31)
+    asm.label('curtain_line')
+    asm.movel_imm_ai(1,0xE5FFE5FF);asm.dbra(0,'curtain_line')
+    asm.label('curtain_done');asm.rts()
+
+    def glints(label):
+        asm.movew_d_d(6,0);asm.andiw(0,255);asm.lslw(0,6)
+        asm.movea_ref(4,label);asm.w(0xD8C0)
+        asm.movel_imm_ai(0,0x74000003)
+        asm.movew_imm_d(0,31);asm.bsr('copy_words_a4')
+
+    def beat_accent(scene,slot,colour):
+        # Tracker rows are sixteenths at 120 BPM. Base CRAM is redrawn
+        # on every frame, so each highlight lasts one row.
+        asm.movea(4,0xFF0002);asm.movew_ai_d(4,0)
+        asm.andiw(0,3);asm.cmpiw(0,1);asm.bne('no_hit_'+scene)
+        asm.movel_imm_ai(0,0xC0000000+(slot<<17))
+        asm.movew_imm_ai(1,colour)
+        asm.label('no_hit_'+scene)
+
 if BLAST:
     import afterburn
     road_tiles,road_map,car,lamps,traffic,flare=afterburn.assets(blank_id,pulse=HIGHWAY)
+    if SYNC:
+        # Extra rows for the seven-pixel vertical travel, top and bottom.
+        road_map=road_map[:28*128]+road_map[27*128:28*128]+road_map[29*128:31*128]+road_map[:128]
     assert len(road_tiles)<=len(ALL_PATTERNS)
     dma_refs=[]
     def road_dma(label, length=len(road_tiles)):
@@ -1389,6 +1437,7 @@ asm.movea_ref(6,'palframes_vortex')
 asm.movew_imm_d(4,PHASES-1)
 asm.label('phase_ok_vortex')
 if not NEON: asm.addq(5,1)
+if SYNC: beat_accent('vortex',9,0xeea)
 asm.bsr('poll_buttons')
 if PLAYBACK_PREVIEW:
     preview_scene_input('scene_end_vortex')
@@ -1435,6 +1484,9 @@ asm.movea_ref(6,'palframes_aurora')
 asm.movew_imm_d(4,(2 if NEON else 1)*PHASES-1)
 asm.label('phase_ok_aurora')
 if not NEON: asm.addq(5,1)
+if SYNC:
+    beat_accent('aurora',25,0xeec)
+    glints('cat_orbit')
 asm.bsr('poll_buttons')
 if PLAYBACK_PREVIEW:
     preview_scene_input('scene_end_aurora')
@@ -1478,6 +1530,7 @@ asm.movea_ref(6,'palframes_sprites')
 asm.movew_imm_d(4,SPRITE_PHASES-1)
 asm.label('sprite_phase_done')
 asm.addq(5,1)
+if SYNC: beat_accent('sprites',14,0xeca)
 asm.bsr('poll_buttons')
 if PLAYBACK_PREVIEW:
     preview_scene_input('scene_end_sprites')
@@ -1524,6 +1577,7 @@ asm.movea_ref(2,'scroll_colour')
 asm.movea_ref(6,'palframes_colour')
 asm.movew_imm_d(4,PHASES-1)
 asm.label('colour_phase_done')
+if SYNC: beat_accent('colour',30,0xeea)
 asm.bsr('poll_buttons')
 # START always exits. B restores unmodified CRAM/HScroll on the next frame.
 if PLAYBACK_PREVIEW:
@@ -1592,6 +1646,7 @@ asm.label('start_audio')
 asm.moveq(5,0)
 asm.label('tick_audio')
 asm.bsr('wait_vblank')
+if SYNC: glints('shooting_stars')
 asm.moveb_imm_ai(5,0x80)
 asm.movew_d_d(5,2)
 asm.andib(2,0x3F)
@@ -1685,6 +1740,9 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
         elif name=='title':
             road_dma('patterns',blank_id*32)
         asm.bsr('clear_hscroll')
+    if SYNC and name in ('aurora','audio'):
+        asm.movel_imm_ai(0,0x7FC00002)
+        asm.movea_ref(2,'glint_tile');asm.movew_imm_d(0,15);asm.bsr('copy_words')
     asm.movel_imm_ai(0,0x40000003) # VRAM $C000
     asm.movea_ref(2,'map_'+name)
     asm.movew_imm_d(0,2047);asm.bsr('copy_words')
@@ -1732,7 +1790,9 @@ asm.label('sound_off');asm.moveb_imm_ai(5,0x9F);asm.rts()
 
 # Exact, finite, PAL/NTSC show sections; D6 remains the existing
 # isolated scene countdown. Manual menu launches retain their old durations.
-for name,seconds in (('vortex',30),('aurora',30),('sprites',35),('colour',40)):
+visual_times=(('vortex',30),('aurora',30),('sprites',36 if SYNC else 35),('colour',40))
+finale_time=24 if SYNC else 25
+for name,seconds in visual_times:
     asm.label('show_duration_'+name)
     asm.movea(4,SHOW_ACTIVE if PLAYBACK_PREVIEW else 0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
     asm.beq('duration_done_'+name)
@@ -1746,7 +1806,7 @@ for name,seconds in (('vortex',30),('aurora',30),('sprites',35),('colour',40)):
     asm.rts()
 
 if BLAST:
-    for name,seconds in (('show_intro',20),('show_finale',25)):
+    for name,seconds in (('show_intro',20),('show_finale',finale_time)):
         asm.label(name)
         asm.bsr(name+'_setup');asm.bra('road_start')
         asm.label(name+'_setup')
@@ -1769,6 +1829,16 @@ if BLAST:
     asm.label('road_cycle')
     asm.movea_ref(2,'road_motion');asm.movew_imm_d(4,afterburn.FRAMES-1)
     asm.label('road_frame')
+    if SYNC:
+        asm.movel_imm_ai(0,0x40000010);asm.movew_a_post_ai(2,1)
+        asm.movea(4,SCENE_INDEX);asm.movew_ai_d(4,0);asm.tstw(0)
+        asm.bne('night_weather')
+        asm.movea_ref(6,'sunset_weather');asm.bra('weather_ready')
+        asm.label('night_weather');asm.movea_ref(6,'night_weather_data')
+        asm.label('weather_ready')
+        asm.movew_d_d(4,0);asm.lslw(0,6);asm.w(0xDCC0)
+        asm.movel_imm_ai(0,0xC0000000)
+        asm.movew_imm_d(0,31);asm.bsr('copy_words_a6')
     asm.movew_imm_ai(0,0x8F04) # Skip plane B
     asm.movel_imm_ai(0,0x78000003)
     for _ in range(afterburn.HEIGHT): asm.movew_a_post_ai(2,1)
@@ -1777,6 +1847,7 @@ if BLAST:
     asm.movew_imm_d(0,15);asm.bsr('copy_words')
     asm.movel_imm_ai(0,0x74000003)
     asm.movew_imm_d(0,afterburn.SPRITES*4-1);asm.bsr('copy_words')
+    if SYNC: asm.bsr('curtain')
     asm.bsr('enable_display')
     asm.bsr('wait_vblank')
     asm.bsr('poll_buttons')
@@ -1785,6 +1856,9 @@ if BLAST:
     asm.label('road_continue')
     asm.dbra(4,'road_frame');asm.bra('road_cycle')
     asm.label('road_end')
+    if SYNC:
+        # Rebuild the map if a direction is pressed during the wipe.
+        asm.cmpiw(6,28);asm.branch(0x6500,'road_exit')
     # Wrap between road scenes without blanking or interrupting the motion table.
     asm.movea(4,SCENE_ACTION);asm.movew_ai_d(4,0)
     asm.movea(4,SCENE_INDEX);asm.movew_ai_d(4,1)
@@ -2032,7 +2106,7 @@ if BLAST:
     asm.append('show_intro_sky',afterburn.palette(False))
     asm.append('show_finale_sky',afterburn.palette(True))
     asm.append('road_map',road_map)
-    asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare,pulse=HIGHWAY))
+    asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare,pulse=HIGHWAY,hills=SYNC))
     def dma_blob(label,data):
         # ROM-to-VRAM DMA cannot cross a 128 KiB source boundary.
         if asm.here()%0x20000+len(data)>0x20000:
@@ -2060,6 +2134,15 @@ if SCOPE:
     asm.append('scope_frames',scope_frames)
     asm.append('scope_palette',scope_palette)
     asm.append('scope_water',psg_scope.ripples())
+if SYNC:
+    assert max(len(ALL_PATTERNS),len(road_tiles))<=1534*32
+    asm.append('sunset_weather',afterburn.weather(False))
+    asm.append('night_weather_data',afterburn.weather(True))
+    asm.append('cat_orbit',pulse.glints())
+    asm.append('shooting_stars',pulse.glints(True))
+    asm.append('glint_tile',pulse.starlight())
+    closing=[v for i in range(14) for v in (i,27-i)]
+    asm.append('curtain_rows',b''.join(struct.pack('>I',0x40000003+(v<<23)) for v in reversed(closing)))
 if DECK:
     asm.append('deck_tiles',deck_tiles)
     asm.append('deck_palette',deck_palette)
@@ -2183,6 +2266,8 @@ if NEON:
     report['loopScenes']=['afterburn','tunnel','cat','sprites','prism','afterburn-night']
     report['restrictions'][0]='Local PSG scope preview only' if SCOPE else 'Local Neon preview only'
 if DECK:
+    if SYNC:
+        report['music']['scenes']=[('Afterburn',20),*zip(CHOICES[:4],(v for _,v in visual_times)),('Afterburn Night',finale_time)]
     report['payloadBytes']=payload_size
     report['restrictions'][0]='Local 16 Mbit preview only'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')

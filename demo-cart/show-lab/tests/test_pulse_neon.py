@@ -42,3 +42,27 @@ class PulseNeonTests(unittest.TestCase):
                 for x, y in positions:
                     self.assertTrue(any(abs(x-u)<=7 and abs(y-v)<=7 for u, v in previous))
             previous = positions
+
+    def test_weather_and_moving_horizon(self):
+        import afterburn
+        tiles, _, *sprites = afterburn.assets(853, pulse=True)
+        records = afterburn.motion(*sprites, pulse=True, hills=True)
+        self.assertEqual(len(records), 2*(afterburn.WORDS+1)*afterburn.FRAMES)
+        travel = set()
+        for record in struct.iter_unpack('>'+str(afterburn.WORDS+1)+'H', records):
+            travel.add((record[0]+512)%1024-512)
+            lines = [0]*224
+            for i in range(afterburn.SPRITES):
+                y, size, attr, x = record[241+4*i:245+4*i]
+                width, height = 1+(size>>10&3), 1+(size>>8&3)
+                self.assertTrue(0<x<512)
+                self.assertLessEqual(32*((attr&2047)+width*height),len(tiles))
+                for line in range(max(0,y-128),min(224,y-128+8*height)):
+                    lines[line] += width*8
+            self.assertLessEqual(max(lines),320)
+        self.assertEqual(travel,set(range(-7,8)))
+        for night in (False, True):
+            weather = afterburn.weather(night)
+            self.assertEqual(len(weather),afterburn.FRAMES*64)
+            self.assertEqual(weather[-64:],afterburn.palette(night)[:64])
+            self.assertTrue(all(not word&0xf111 for word, in struct.iter_unpack('>H',weather)))

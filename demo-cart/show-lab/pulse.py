@@ -117,3 +117,30 @@ def assets(font, pitch, brass, night):
     lines = b''.join(strips.values())
     assert len(lines)<32768 and len(tiles)<1024
     return maps,b''.join(tiles),struct.pack('>64H',*(PALETTE*4)),lines,sequences,beats
+
+
+def starlight():
+    # Four-point glint in tile 1534, just below the shutter pattern.
+    return packed([bytes.fromhex(row) for row in (
+        '00 00 00 04 00 00 00 00','00 00 00 08 00 00 00 00',
+        '00 00 08 0c 08 00 00 00','04 08 0c 0f 0c 08 04 00',
+        '00 00 08 0c 08 00 00 00','00 00 00 08 00 00 00 00',
+        '00 00 00 04 00 00 00 00','00 00 00 00 00 00 00 00')],0,0)
+
+
+def glints(skyline=False):
+    from math import cos, sin, tau
+    frames=bytearray()
+    for f in reversed(range(256)):
+        for i in range(8):
+            angle=tau*(i/8+f/256)
+            if skyline:
+                # Two diagonal shooting stars with trailing sparks.
+                t=(f+106*(i//4)-2*(i%4))%256
+                x,y=(268-3*t-123*(i//4),t-10) if t<49 else (-16,-16)
+            else:
+                radius=100+6*sin(3*angle+i)
+                x=round(156+radius*cos(angle))
+                y=round(108+radius*sin(angle))
+            frames.extend(struct.pack('>4H',128+y,(i+1)%8,1534,128+x))
+    return frames
