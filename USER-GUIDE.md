@@ -20,10 +20,11 @@ The footer shows the version of the build in use.
 
 ## 🎮 Built-In Cartridges
 
-The development build starts **VRAMpage MD Demo Cart v0.3.9b** automatically.
+The development build starts **VRAMpage MD Demo Cart v0.3.9c** automatically.
 It starts FM at boot, supports D-pad scene skipping, and includes **05 PSG Sound**
 and **06 FM Music Loop**. The title-screen instructions sit inside the repaired
-frame. The hosted v0.5.3b build still starts v0.3.8 and offers v0.3.9a separately.
+frame, and two borders separate the menu from the artwork. The hosted
+v0.5.3b build starts v0.3.8 and offers v0.3.9a separately.
 
 The **Choose Cartridge** menu also offers:
 - **VRAMpage MD Colour Test** — our original silent colour-pattern cartridge.
@@ -112,7 +113,7 @@ incoming bytes before faults are applied, so a bridged or forced-low pin can
 still show activity. Sustained sound can continue between writes.
 
 The older v0.3.8 show uses PSG percussion alongside FM, so both panels can
-light together. Demo Cart v0.3.9b uses FM alone outside **05 PSG Sound**. A brief
+light together. Demo Cart v0.3.9c uses FM alone outside **05 PSG Sound**. A brief
 PSG flash can occur when the cartridge sends mute commands at startup or when
 entering the PSG demo.
 

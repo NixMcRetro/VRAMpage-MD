@@ -89,7 +89,7 @@ respective approvals. Preserve public artifacts. Future version bumps, release
 publication and McRetro.net deployment each require separate explicit approval.
 
 [site/cartridges.json](../site/cartridges.json) owns approved identities: default
-Demo Cart **v0.3.9b** and original Colour Test **v1** in new builds. The older
+Demo Cart **v0.3.9c** and original Colour Test **v1** in new builds. The older
 Demo Carts remain in their published bundles. The short Music Lab audition remains an experimental listening reference.
 Every future complete browser/static bundle includes all manifest-approved
 cartridges, matching source and notices under the
