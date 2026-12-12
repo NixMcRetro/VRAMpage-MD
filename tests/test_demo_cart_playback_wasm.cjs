@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const neon = process.argv[3] === '--neon';
+const approved = process.argv[3] === undefined;
+const neon = approved || process.argv[3] === '--neon';
 const blast = neon || process.argv[3] === '--afterburn';
 const rows = blast ? 7 : 6;
 const jukebox = blast || process.argv[3] === '--jukebox';
@@ -18,7 +19,8 @@ const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
   assert.equal(betaVersion, neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
-} else {
+}
+if (approved) {
   assert.equal(demo.version, betaVersion);
   assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
 }

@@ -1,4 +1,4 @@
-## Local preview — Demo Cart v0.3.9h
+## Development Update — Demo Cart v0.3.9h
 
 - Add Spiral Tunnel, Midnight Cat, a 48-sprite planetary orbit and Prism Reactor.
 
@@ -17,6 +17,13 @@
 ## Local preview — Demo Cart v0.3.9d
 
 - Highlight the selected row, align controller hints and give FM Music Loop a dedicated panel.
+
+## Development Update — Browser Patchbay
+
+- Explain why Show VRAM Activity is unavailable and offer a shortcut to switch
+  to Transaction mode and start monitoring when supported.
+- Group the chip controls and keyboard shortcuts and simplify the header.
+- Return keyboard input to the emulator after choosing a cartridge.
 
 ## Development Update — Demo Cart v0.3.9c
 
