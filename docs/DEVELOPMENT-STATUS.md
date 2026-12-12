@@ -21,7 +21,12 @@ The separate [v0.3.9e audition](TESTING.md#night-drive-soundtrack-audition)
 retains that menu. Its 120 BPM score passed the NTSC-U and PAL playback and
 loop checks. ROM SHA-256 is
 `9abfcef3a263dd15efb9dfeea2de9a19a1eeabcdc90ac66d6dafc5e958a45923`.
-Musical approval remains open.
+The owner asked to retain Night Drive as a music option.
+
+The [two-track v0.3.9f preview](TESTING.md#two-track-fm-audition) adds
+Brass Transit and retains the 23,040-byte Night Drive score unchanged.
+ROM SHA-256 is `99cbd41d66e181dbf4f1258580c6580aab6ba2a51b7b6c66ebda14ee47c25254`.
+The new arrangement and boot choice await listening feedback.
 
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
 v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256

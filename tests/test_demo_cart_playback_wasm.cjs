@@ -3,9 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const nightDrive = process.argv[3] === '--night-drive';
+const jukebox = process.argv[3] === '--jukebox';
+const nightDrive = jukebox || process.argv[3] === '--night-drive';
 const polish = nightDrive || process.argv[3] === '--title-preview';
-const preview = path.join('demo-cart/show-lab/build', nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
+const preview = path.join('demo-cart/show-lab/build', jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
@@ -13,7 +14,7 @@ const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
-  assert.equal(betaVersion, nightDrive ? '0.3.9e' : '0.3.9d');
+  assert.equal(betaVersion, jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
 } else {
   assert.equal(demo.version, betaVersion);
   assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
@@ -102,6 +103,35 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     if (polish) checkTitleFrames(5);
     press('A');
     checkTitleFrames();
+    if (jukebox) {
+      function title() {
+        const start = core._get_frame_buffer_ref() + (136 * 640 + 16) * 4;
+        return core.HEAPU8.slice(start, start + 7 * 640 * 4);
+      }
+      const brass = title();
+      const start = word(2);
+      run(10 * fps);
+      assert.ok(Math.abs(word(2) - start - 80) <= 1, 'Brass Transit advances at 120 BPM');
+      run(170 * fps);
+      assert.ok(Math.abs(word(2) - start) <= 2, 'Brass Transit loops in FM mode');
+      assert.equal(word(20), 0);
+      for (let i = 0; i < 30; i++) frame('right');
+      run(5);
+      assert.equal(word(20), 1, 'held direction switches only once');
+      checkTitleFrames();
+      assert.notDeepEqual(title(), brass);
+      let nightPeak = 0;
+      for (let i = 0; i < fps; i++) {
+        const count = frame();
+        for (const sample of left.subarray(0, count)) nightPeak = Math.max(nightPeak, Math.abs(sample));
+      }
+      assert.ok(nightPeak > 0.0001, 'Night Drive plays after switching');
+      press('left');
+      assert.equal(word(20), 0);
+      assert.deepEqual(title(), brass);
+      press('right');
+      assert.equal(word(20), 1);
+    }
     run(11 * fps);
     assert.equal(word(14), 0, 'Music Loop suppresses the idle attract show');
     press('START');
@@ -111,6 +141,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     assert.equal(word(6), 0, 'PSG option pauses FM');
     press('START');
     assert.equal(word(6), 1, 'FM resumes when PSG mode exits');
+    if (jukebox) assert.equal(word(20), 1, 'PSG preserves Night Drive selection');
     run(11 * fps);
     assert.equal(word(14), 1, 'Idle advances the title to the visual show');
     assert.equal(word(16), 0, 'Intro');
