@@ -6,7 +6,7 @@ A browser workbench for experimental circuit-bending of the Sega Mega Drive / Ge
 
 🎮 [**Play on McRetro.net**](https://mcretro.net/homepages/vrampage-md/) | 📦 [**Download v0.5.2**](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip) | 📚 [**Full guide**](USER-GUIDE.md)
 
-**Stable download:** v0.5.2. **Hosted version:** [v0.5.3b](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3b).
+**Stable download:** v0.5.2. **Hosted beta:** [v0.5.3c](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3c).
 
 ## ⚡ What Can You Bend?
 
@@ -22,7 +22,7 @@ These are experimental digital models, not electrically accurate motherboard sim
 
 ## 🎮 Built-In Cartridges
 
-- 🎆 **Demo Cart:** An original three-minute show (v0.3.8 in the v0.5.2 download).
+- 🎆 **Demo Cart:** An original three-minute show (v0.3.8 in the v0.5.2 download; v0.3.9h in the hosted beta).
 - 🌈 **Colour Test:** An original silent colour-pattern cartridge.
 - 💾 **Load your own ROM:** Use a legally usable Mega Drive ROM. Your file stays in your browser.
 
