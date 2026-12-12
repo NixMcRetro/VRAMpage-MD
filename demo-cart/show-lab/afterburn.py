@@ -268,7 +268,7 @@ def _blend_palette(source, target, amount):
                 for shift in (1,5,9)) for first,last in zip(source,target)]
 
 
-def motion(car,lamps,traffic,flare, *, pulse=False, hills=False):
+def motion(car,lamps,traffic,flare, *, pulse=False, hills=False, calm=False):
     data=bytearray()
     for f in range(FRAMES):
         t=math.tau*f/FRAMES
@@ -280,7 +280,13 @@ def motion(car,lamps,traffic,flare, *, pulse=False, hills=False):
         crest=math.sin(3*t) if pulse else 0
         rain_mix=min(1,(f-142)/20,(250-f)/20) if pulse and 142<f<250 else 0
         tunnel_mix=min(1,(f-282)/16,(352-f)/16) if pulse and 282<f<352 else 0
+        if calm:
+            # Cruise straight for half the journey. Ease into each long arc
+            # with zero lateral velocity where the road meets the car.
+            bend=math.copysign(36*max(0, (abs(math.sin(t))-0.7)/0.3)**2,math.sin(t))
+            crest=drift=0
         def centre(z):
+            if calm: return round(160+bend*(1-z/120)**2)
             return round(160+bend*(1-z/120)**2+drift*z/120+26*math.sin(2*t)*math.sin(z*math.pi/120)
                          +17*crest*math.sin(z*math.pi/60))
         scroll=[round(-96+bend*0.3)]*64+[round(-96+bend)]*40
@@ -318,6 +324,7 @@ def motion(car,lamps,traffic,flare, *, pulse=False, hills=False):
         x=round(160+drift+26*math.sin(3*t-0.5))
         y=167+round(2*math.sin(t*8))
         if pulse: y+=round(5*crest)
+        if calm: x,y=160,167
         sprite(x-32,y,15,car)
         sprite(x,y,15,car|0x800)
         jet=flare+2*((f//3)%3)
