@@ -19,9 +19,11 @@
 <body>
   <main class="shell">
     <header class="masthead">
-      <div>
-        <div class="brand"><h1>VRAMpage <span>MD</span></h1></div>
-        <p class="subtitle">Mega Drive memory experiments. Model 1 logical fault models.</p>
+      <div class="brand">
+        <svg aria-hidden="true" width="38" height="24" viewBox="0 0 38 24" fill="currentColor">
+          <path d="M0 0h7l5 15L22 0h6L13 24H8zM31 0h7L23 24h-7z"/>
+        </svg>
+        <h1>VRAMpage <span>MD</span></h1>
       </div>
       <div class="machine-status"><span class="led" id="powerLed"></span><span id="powerLabel">CORE NOT READY</span></div>
     </header>
@@ -31,7 +33,7 @@
         <div class="section-heading"><h2>Emulator</h2><span id="machineSummary">MODEL 1 · NTSC-U · 59.92 Hz</span></div>
         <div class="screen-well">
           <div class="screen-frame" id="displayViewport">
-            <canvas id="screen" width="320" height="224" aria-label="Mega Drive video output"></canvas>
+            <canvas id="screen" width="320" height="224" tabindex="-1" aria-label="Mega Drive video output"></canvas>
             <div id="screenPlaceholder" class="screen-placeholder">
               <strong id="placeholderTitle">NO CARTRIDGE</strong>
               <p id="placeholderMessage" role="status">Choose a built-in cartridge or load your own ROM. The emulator runs entirely in your browser.</p>
@@ -76,17 +78,24 @@
           </div>
         </details>
         <div class="instructions">
-          <p><strong>PLAY</strong> Arrows / Z X C / Enter <span class="help-divider">|</span> <strong>FAULTS</strong> 1–9 toggle / Shift+1–9 hold / 0 next chip / P pause</p>
+          <p class="key-guide">
+            <span><strong>Play</strong> Arrows · Z X C · Enter</span>
+            <span><strong>Faults</strong> 1–9 toggle / Shift+1–9 hold / 0 next chip</span>
+            <span><strong>Pause</strong> P</span>
+          </p>
           <p id="faultHint" class="fault-hint" hidden>A previous VRAM fault may have changed VRAM. Clean Restart resets emulation; it cannot correct missing emulator output rows.</p>
         </div>
       </section>
 
       <aside class="chip-workbench" id="patchbay" tabindex="-1" aria-label="Console chip fault workbench">
+        <div class="section-heading patch-heading">
+          <h2>Patchbay</h2>
           <p id="keyboardTarget" class="keyboard-target" role="status" aria-live="polite">Keyboard Fault Target: VRAM</p>
+        </div>
         <div class="chip-workbench-grid">
           <section class="chip-card" data-keyboard-chip="VRAM" aria-label="VRAM chip">
             <header class="chip-heading">
-              <h2>VRAM (Video RAM) <small>VDP Address Nets</small></h2>
+              <h2>VRAM <small>Video RAM · AD0–AD7</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -106,7 +115,9 @@
             <p id="connectionLabel" class="chip-state" aria-live="polite">NONE — NORMAL ADDRESSING</p>
             <p id="vramModelStatus" class="chip-state" role="status" aria-live="polite">Frame projection is the default model.</p>
             <div class="line-activity-controls">
-              <label title="VRAM activity needs the Transaction model in VDP Mode 5."><input id="vramAddressActivity" type="checkbox" aria-describedby="vramAddressActivityHelp" disabled> Show VRAM Activity</label>
+              <label><input id="vramAddressActivity" type="checkbox" aria-describedby="vramActivityReason vramAddressActivityHelp" disabled> Show VRAM Activity</label>
+              <span id="vramActivityReason">Load a cartridge to monitor VRAM.</span>
+              <button id="enableVramActivity" type="button" aria-describedby="vramActivityReason" hidden>Switch to Transaction &amp; Enable</button>
               <div id="vramAddressActivityHelp" class="line-activity-legend" hidden>
                 <span><i aria-hidden="true"></i> Recent Access</span>
                 <span><i class="activity-bright" aria-hidden="true"></i> Address Changed</span>
@@ -115,7 +126,7 @@
           </section>
           <section class="chip-card" data-keyboard-chip="WRAM" aria-label="SRAM (Work RAM) chip">
             <header class="chip-heading">
-              <h2>SRAM (Work RAM)</h2>
+              <h2>SRAM <small>Work RAM · 64 KiB</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -142,7 +153,7 @@
           </section>
           <section class="chip-card" data-keyboard-chip="FM" aria-label="FM chip">
             <header class="chip-heading">
-              <h2>FM <small>YM2612 Register Data</small></h2>
+              <h2>FM <small>YM2612 · Register Data</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -156,7 +167,7 @@
           </section>
           <section class="chip-card" data-keyboard-chip="PSG" aria-label="PSG chip">
             <header class="chip-heading">
-              <h2>PSG / VDP <small>Programmable Sound Data</small></h2>
+              <h2>PSG / VDP <small>PSG · Sound Data</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -197,7 +208,7 @@
             <button id="logicCpuResetBtn" type="button" disabled title="CPU-only reset: clears RAM/VRAM faults, preserves PSG/FM faults, and keeps the current run state.">CPU Reset</button>
             <button id="resetBtn" type="button" disabled title="Disconnect faults and reboot from the same cartridge">Clean Restart</button>
           </div>
-          <p class="recovery-caption">Disconnect attempts to clear faults without rebooting. CPU Reset resets the CPU. Clean Restart reboots the cartridge and discards the checkpoint.</p>
+          <p class="recovery-caption">Disconnect clears faults without rebooting. CPU Reset clears RAM and VRAM faults but keeps audio faults. Clean Restart clears faults and discards the checkpoint.</p>
           <div class="logic-actions recovery-actions">
             <button id="logicResumeBtn" class="recovery-switch" type="button" aria-pressed="true">Force Resume: On</button>
             <button id="armCpuRecoveryBtn" class="recovery-switch" type="button" aria-pressed="true">CPU Recovery: On</button>

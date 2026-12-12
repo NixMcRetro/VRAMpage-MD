@@ -1,6 +1,6 @@
 # Development work queue
 
-Updated 11 December 2026 (Sydney). This is the current queue. **Update these sections
+Updated 12 December 2026 (Sydney). This is the current queue. **Update these sections
 in place; do not prepend historical checkpoint logs.** Exact commits, CI,
 downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).
 The root [development instructions](../AGENTS.md) remain authoritative.
@@ -37,11 +37,12 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | Review item | Pull requests and current status |
 | --- | --- |
 | Workbench usability | [#138](https://github.com/NixMcRetro/VRAMpage-MD/pull/138) improved layout and version presentation. [#139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display & System, Recovery and advanced controls. Pass 3 adds chip-local keyboard targeting and fault indicators. |
-| Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. The new listening comparison is tracked by [#130][pr130]. |
+| Demo Cart v0.3.9h | The owner approved the [Neon build](TESTING.md#neon-preview) with the updated menu, two FM tracks and Afterburn for main and hosting. |
+| Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. Keep Night Drive as an option. See [Brass Transit and the FM selector](TESTING.md#two-track-fm-audition). See [#130][pr130] for earlier listening notes. |
 | ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
 | Work RAM activity | [#129][pr129] merged. The monitor shows address transitions or data-lane activity in the selected read/write direction. The optional physical NTSC VA6 question remains in [#73][issue73]. |
-| VRAM activity | [#128][pr128] merged. The monitor shows logical-byte address activity in Transaction mode. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
+| VRAM activity | [#128][pr128] merged. Review the browser shortcut for enabling the Transaction monitor from Frame mode. Keep the default model unchanged. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
 | Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
 | Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. [McRetro.net #514](https://github.com/NixMcRetro/mcretro.net/pull/514) deployed v0.5.3b. |
@@ -89,7 +90,7 @@ respective approvals. Preserve public artifacts. Future version bumps, release
 publication and McRetro.net deployment each require separate explicit approval.
 
 [site/cartridges.json](../site/cartridges.json) owns approved identities: default
-Demo Cart **v0.3.9c** and original Colour Test **v1** in new builds. The older
+Demo Cart **v0.3.9h** and original Colour Test **v1** in new builds. The older
 Demo Carts remain in their published bundles. The short Music Lab audition remains an experimental listening reference.
 Every future complete browser/static bundle includes all manifest-approved
 cartridges, matching source and notices under the

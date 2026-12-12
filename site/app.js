@@ -913,13 +913,20 @@
     return pair ? [modelId,0,pair[0],pair[1]] : [modelId,mask,-1,-1];
   }
 
+  function readVramSupportMask() {
+    try { return emulator._get_vram_supported_model_mask(); }
+    catch (_) { return null; }
+  }
+
   function validateVramModel(modelId,mask,pair) {
     const args=vramConfigArgs(modelId,mask,pair);
     if (!args) return {ok:false,status:1,message:'Invalid VRAM model settings.'};
     if (modelId===2 && !vramModelApiReady())
       return {ok:false,status:2,message:'Transaction model needs a runtime-enabled core.'};
     if (vramModelApiReady()) {
-      const supported=emulator._get_vram_supported_model_mask();
+      const supported=readVramSupportMask();
+      if (supported===null)
+        return {ok:false,status:2,message:'Unable to check VRAM model support.'};
       if ((supported & (1<<modelId))===0)
         return {ok:false,status:2,message:'Transaction model is unsupported in the current VDP mode.'};
     } else if (modelId!==1 || (mask && !vramMaskApiReady()) ||
@@ -1035,8 +1042,8 @@
       modelStatus.textContent='Transaction mode is unsupported in the current VDP mode.';
     } else {
       modelStatus.textContent=vramModelId===2
-        ? 'Logical-byte transaction model is selected; counters describe the last completed tick.'
-        : 'Frame-projection model is selected; legacy difference counters retain their meaning.';
+        ? 'Counters show the last completed tick.'
+        : '';
     }
     $('transactionMetrics').hidden=!vramModelApiReady();
     if (modelState.lastFrameCounts) {
@@ -3146,6 +3153,14 @@
       if (!applyVramModel(modelId,vramAddressMask,actualPair(),'VRAM model selected'))
         $('vramModel').value=String(vramModelId);
     });
+    $('enableVramActivity').addEventListener('click',()=>{
+      if (!started || vramModelId!==1 || $('enableVramActivity').hidden) return;
+      if (!applyVramModel(2,vramAddressMask,actualPair(),'VRAM activity selected')) return;
+      const control=$('vramAddressActivity');
+      control.checked=true;
+      updateVramAddressActivity(performance.now());
+      control.focus({preventScroll:true});
+    });
     PRESETS.forEach((pair,index) => {
       const b=document.createElement('button');
       b.type='button'; b.className='preset'; b.setAttribute('aria-pressed','false');
@@ -3305,14 +3320,24 @@
 
   function updateVramAddressActivity(time) {
     const control = $('vramAddressActivity');
-    const supported = started && vramModelId === 2 &&
-      typeof emulator?._set_vram_address_activity === 'function' &&
-      typeof emulator?._take_vram_address_activity === 'function' &&
-      Boolean(emulator._get_vram_supported_model_mask?.() & 4);
-    if (control.disabled === supported) {
-      control.disabled = !supported;
-      control.parentElement.title = supported ? '' : 'VRAM activity needs the Transaction model in VDP Mode 5.';
-    }
+    const available = started && vramModelApiReady() &&
+      typeof emulator._set_vram_address_activity === 'function' &&
+      typeof emulator._take_vram_address_activity === 'function';
+    const mask = available ? readVramSupportMask() : null;
+    const canMonitor = Boolean(mask & 4);
+    const supported = canMonitor && vramModelId === 2;
+    if (control.disabled === supported) control.disabled = !supported;
+    const shortcut = $('enableVramActivity');
+    const offer = canMonitor && vramModelId === 1;
+    if (shortcut.hidden === offer) shortcut.hidden = !offer;
+    const reason = $('vramActivityReason');
+    const message = !started ? 'Load a cartridge to monitor VRAM.'
+      : !available ? 'This core lacks VRAM activity support.'
+      : mask === null ? 'Unable to check VRAM model support.'
+      : !canMonitor ? 'VRAM activity needs VDP Mode 5.'
+      : offer ? 'Frame mode can’t track individual accesses.'
+      : paused && control.checked ? 'Resume to see activity.' : '';
+    if (reason.textContent !== message) reason.textContent = message;
     const show = supported && control.checked;
     const help = $('vramAddressActivityHelp');
     if (help.hidden === show) help.hidden = !show;
@@ -3598,6 +3623,7 @@
       await coreReadyPromise;
       if (generation!==romLoadGeneration) return;
       await startCartridge(bytes,cart.displayName);
+      if (!automatic) focusLoadedCartridge(generation);
     } catch(error) { cartridgeLoadError(error,generation,true); }
   }
   async function automaticCartridgeStartup(generation) {
@@ -3622,7 +3648,14 @@
       await coreReadyPromise;
       if (generation!==romLoadGeneration) return;
       await startCartridge(bytes,file.name);
+      focusLoadedCartridge(generation);
     } catch(error) { cartridgeLoadError(error,generation); }
+  }
+  function focusLoadedCartridge(generation) {
+    // Send Enter to the ROM unless the user has moved on during loading.
+    const chooser=$('cartridgeChooser');
+    if (generation===romLoadGeneration && !chooser.open && document.activeElement===chooser.querySelector('summary'))
+      canvas.focus({preventScroll:true});
   }
   function closeCartridgeChooser(restoreFocus=false) {
     const chooser=$('cartridgeChooser');

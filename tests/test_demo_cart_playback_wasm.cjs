@@ -3,15 +3,27 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const preview = 'demo-cart/show-lab/build/playback-preview';
+const approved = process.argv[3] === undefined;
+const neon = approved || process.argv[3] === '--neon';
+const blast = neon || process.argv[3] === '--afterburn';
+const rows = blast ? 7 : 6;
+const jukebox = blast || process.argv[3] === '--jukebox';
+const nightDrive = jukebox || process.argv[3] === '--night-drive';
+const polish = nightDrive || process.argv[3] === '--title-preview';
+const preview = path.join('demo-cart/show-lab/build', neon ? 'neon' : blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
 const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
-assert.equal(demo.version, betaVersion);
-assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
+if (polish) {
+  assert.equal(betaVersion, neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
+}
+if (approved) {
+  assert.equal(demo.version, betaVersion);
+  assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
+}
 assert.equal(rom.toString('ascii', 0x120, 0x150).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 
@@ -41,7 +53,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     function run(frames) { for (let i = 0; i < frames; i++) frame(); }
     function press(button) { frame(button); run(5); }
-    function checkTitleFrames() {
+    function checkTitleFrames(selected = -1) {
       const base = core._get_frame_buffer_ref();
       const pixel = (x, y) => memory.getUint32(base + (y * 640 + x) * 4, true);
       for (const [left, right, top, bottom] of [[8,143,64,167],[10,141,66,165]]) {
@@ -56,7 +68,21 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
           assert.equal(pixel(right, y), rail, 'continuous menu frame right');
         }
       }
-      assert.equal(pixel(12, 68) & 0xffffff, 0, 'artwork stays out of the menu background');
+      if (polish) {
+        assert.equal(pixel(176, 56) & 0xffffff, 0, 'clean subtitle');
+        assert.equal(pixel(11, 68) & 0xffffff, 0, 'black gap inside frame');
+        if (selected < 0) {
+          assert.equal(pixel(12, 127) & 0xffffff, 0, "no cursor in FM mode");
+          assert.notEqual(pixel(25, 127) & 0xffffff, 0, "FM artwork visible");
+        }
+        for (let row = 0; selected >= 0 && row < rows; row++) {
+          const y = 67 + 12 * row;
+          for (let x = 12; x < 140; x++)
+            assert.equal(Boolean(pixel(x, y) & 0xffffff), row === selected, 'single complete selection strip');
+          if (row === selected)
+            assert.notEqual(pixel(21, y + 3), pixel(20, y + 3), 'number visible over strip');
+        }
+      } else assert.equal(pixel(12, 68) & 0xffffff, 0, 'artwork stays out of the menu background');
       for (const y of [192, 213, 215]) {
         const rail = pixel(88, y);
         assert.notEqual(rail & 0xffffff, 0, `visible reference rail at row ${y}`);
@@ -71,18 +97,104 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     assert.ok(peak > 0.0001, 'FM audio before the idle show');
     assert.equal(word(14), 0);
-    checkTitleFrames();
-    press('up'); // Wrap 01 to 06.
+    checkTitleFrames(0);
+    if (neon) {
+      press('A');
+      for (let scene = 1; scene <= 4; scene++) {
+        run(8);
+        assert.equal(word(16), scene);
+        const poses = new Set();
+        for (let i = 0; i < 200; i++) {
+          frame();
+          const base = core._get_frame_buffer_ref();
+          let hash = 0;
+          for (let y = 64; y < 160; y += 3)
+            for (let x = 112; x < 208; x += 3)
+              hash = Math.imul(hash, 31) + memory.getUint32(base + 4*(640*y+x), true) | 0;
+          poses.add(hash);
+        }
+        assert.ok(poses.size >= [0,15,48,150,32][scene], 'animated scene '+scene+' poses '+poses.size);
+        if (scene < 4) press('right');
+      }
+      press('A'); // Interactive prism bend
+      press('START');
+      run(8);
+      checkTitleFrames(0);
+    }
+    if (polish) {
+      for (let i = 1; i <= rows; i++) {
+        press('down');
+        checkTitleFrames(i % rows);
+      }
+    }
+    press('up');
+    if (blast) {
+      checkTitleFrames(6);
+      press('A');
+      run(12);
+      function sample(x, y) {
+        return memory.getUint32(core._get_frame_buffer_ref() + 4*(y*640+x), true) & 0xffffff;
+      }
+      const sunset = sample(0,0);
+      const frames = new Set();
+      for (let i = 0; i < 60; i++) {
+        frame();
+        const road = [];
+        for (let x = 0; x < 320; x += 2) road.push(sample(x, 154), sample(x, 188));
+        frames.add(road.join());
+      }
+      assert.ok(frames.size > 45, 'road and sprites animate through the curve');
+      press('left');
+      run(12);
+      assert.equal(word(16), 5);
+      assert.notEqual(sample(0,0), sunset, 'night palette');
+      press('START');
+      run(12);
+      checkTitleFrames(6);
+      press('up');
+    }
+    if (polish) checkTitleFrames(5);
     press('A');
     checkTitleFrames();
+    if (jukebox) {
+      function title() {
+        const start = core._get_frame_buffer_ref() + (136 * 640 + 16) * 4;
+        return core.HEAPU8.slice(start, start + 7 * 640 * 4);
+      }
+      const brass = title();
+      const start = word(2);
+      run(10 * fps);
+      assert.ok(Math.abs(word(2) - start - 80) <= 1, 'Brass Transit advances at 120 BPM');
+      run(170 * fps);
+      assert.ok(Math.abs(word(2) - start) <= 2, 'Brass Transit loops in FM mode');
+      assert.equal(word(20), 0);
+      for (let i = 0; i < 30; i++) frame('right');
+      run(5);
+      assert.equal(word(20), 1, 'held direction switches only once');
+      checkTitleFrames();
+      assert.notDeepEqual(title(), brass);
+      let nightPeak = 0;
+      for (let i = 0; i < fps; i++) {
+        const count = frame();
+        for (const sample of left.subarray(0, count)) nightPeak = Math.max(nightPeak, Math.abs(sample));
+      }
+      assert.ok(nightPeak > 0.0001, 'Night Drive plays after switching');
+      press('left');
+      assert.equal(word(20), 0);
+      assert.deepEqual(title(), brass);
+      press('right');
+      assert.equal(word(20), 1);
+    }
     run(11 * fps);
     assert.equal(word(14), 0, 'Music Loop suppresses the idle attract show');
     press('START');
+    if (polish) checkTitleFrames(5);
     press('up'); // 06 to 05.
     press('A');
     assert.equal(word(6), 0, 'PSG option pauses FM');
     press('START');
     assert.equal(word(6), 1, 'FM resumes when PSG mode exits');
+    if (jukebox) assert.equal(word(20), 1, 'PSG preserves Night Drive selection');
     run(11 * fps);
     assert.equal(word(14), 1, 'Idle advances the title to the visual show');
     assert.equal(word(16), 0, 'Intro');
@@ -97,7 +209,11 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     assert.ok(word(2) >= songIndex, 'Scene skip preserves soundtrack position');
     press('START'); assert.equal(word(14), 0);
     const before = word(2);
-    run(180 * fps);
+    if (nightDrive) {
+      run(10 * fps);
+      assert.ok(Math.abs(word(2) - before - 80) <= 1, '120 BPM sixteenth notes');
+      run(170 * fps);
+    } else run(180 * fps);
     assert.equal(word(6), 1, 'Music is still active after a full loop');
     assert.ok(Math.abs(word(2) - before) <= 2, 'Tracker wraps after 180 seconds');
     console.log({region, peak, songIndex: word(2)});

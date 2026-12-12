@@ -1869,3 +1869,92 @@ and source provenance are linked from `CHECKPOINT-REPLAY-PROOF.md`.
 Fresh production Chromium runtime/normal transaction handoff tests3 pass; neither production factory exposes a proof export. The normal build used a clean isolated CMake cache; the corrected command supplies a directory to `--normal-core`.
 
 PR #62 final: seven PR checks40224455470 and seven main checks40224889344 pass (main attempt2 after one unchanged audio scheduling outlier). Main0b8263c equals reviewed ebce69a tree. Source/version/public assets preserved.
+
+# Local title preview
+
+Build the opt-in v0.3.9d cart and run the same playback checks with extra
+coverage for all six highlighted rows, wraparound and the FM panel.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9d python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --title-preview
+```
+
+Choose **Load Your Own ROM** and select the binary under
+`demo-cart/show-lab/build/title-preview/`. The equaliser is static artwork.
+The approved cartridge build and its checks remain separate.
+
+# Night Drive soundtrack audition
+
+Build the separate v0.3.9e cart with the v0.3.9d menu and a new FM score.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9e python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --night-drive
+```
+
+Load the binary in `demo-cart/show-lab/build/night-drive/`. Select **06 FM
+Music Loop** to listen without the visual show. Compare the first eight bars
+(16 seconds), the quieter break around 1:20, the solo around 2:08 and the
+return to the opening at three minutes. The six YM2612 voices include the
+kick and snare. PSG Sound remains a separate selection. The FM panel is static.
+
+# Two-track FM audition
+
+Build the separate v0.3.9f cart and check both three-minute tracks in NTSC-U and PAL.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9f python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --jukebox
+```
+
+Load the binary in `demo-cart/show-lab/build/jukebox/`. **Brass Transit**
+starts at boot. Open **06 FM Music Loop** and tap **Left** or **Right**
+to switch to **Night Drive**. Tap again to switch back. Each change starts
+the selected track from its first bar. **Start** returns to the menu with
+the selected music playing. Option 05 pauses FM, then restarts the chosen
+track on exit. A fresh boot resets the selection.
+
+Brass Transit uses two FM horn voices, walking bass, offbeat fifths,
+kick and snare. Listen for the opening call, the bridge around 16 seconds,
+the solo at 48 seconds and the stripped-down rhythm section around 1:20.
+Both tracks use only YM2612 voices. The panel graphic is decorative.
+
+# Afterburn preview
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9g python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --afterburn
+```
+
+Load the binary from `demo-cart/show-lab/build/afterburn/`. Press Up from 01
+to select **07 Afterburn**, then A, B, C or Start. Left jumps from the sunset
+run to the night finale. Right returns from night to sunset. Start exits.
+The car follows a scripted route. The D-pad skips scenes.
+
+In the automatic show, the 20-second opener and 25-second finale now use
+the highway in place of the title holds. The other four effects and both
+FM tracks remain available. The ROM generates 224 horizontal offsets per
+frame from a 384-frame table, updates a palette bank and draws 14 sprites.
+DMA loads the road tiles and restores the original patterns on exit.
+Check for continuous motion across palette changes, legible menus on return
+and intact audio. Emulator checks do not establish physical console timing.
+
+# Neon preview
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9h python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --neon
+```
+
+Load the binary in `demo-cart/show-lab/build/neon/`. Choose **02 Midnight Cat**
+for a 48-pose turn, then Right for **03 Sprite Storm** and **04 Prism Reactor**.
+A cycles the reactor bends, B restores the normal palette and C selects the
+strongest bend. Start returns to the menu. **01 Spiral Tunnel** uses palette
+cycling. Options 05–07 retain the sound demos and Afterburn.
+
+The builder projects the cat and nested cubes into 96×96 tile frames. The
+68000 streams each frame to VRAM using DMA. Test both regions for complete
+turns, correct scene changes, music progress and restoration of the title.
+The extra frames move this preview to an 8 Mbit cartridge budget. Physical
+console timing remains unverified.
