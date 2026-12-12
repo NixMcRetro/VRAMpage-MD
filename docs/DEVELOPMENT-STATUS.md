@@ -40,6 +40,17 @@ PAL emulator runs showed the complete 48-pose cat turn, 192 sprite formations,
 32 wireframe poses and both music loops. The 1,020,608-byte ROM fits 8 Mbit.
 SHA-256 is `35255b1b397d696ece953cf85bab1715304ba4ce1eee5fff7c4f0aaeb710f48d`.
 
+The [patchbay update](https://github.com/NixMcRetro/VRAMpage-MD/pull/148) explains unavailable VRAM
+activity and adds a [Transaction shortcut](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor).
+The default remains Frame. This change is confined to the browser and leaves
+the cartridge and runtime core unchanged.
+
+[PR #139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display
+& System, Recovery and advanced controls at main commit
+`5bc045a`. Its reviewed tree matched the merged tree.
+[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693720572) ·
+[CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693715477)
+
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
 v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256
 `ac9b8cb098b6cdb9f6b62c9d00d18e15dc3dbc0d4141f6e31164fbd93ca06992`.
@@ -166,7 +177,7 @@ the deployed package, including the same-origin source ZIP and its GitHub mirror
 [Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514) ·
 [Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48746893141)
 
-The development manifest promotes v0.3.9c as the sole built-in Demo Cart. It
+The development manifest promotes v0.3.9h as the sole built-in Demo Cart. It
 frames the title and FM Music Loop menus and shows the version once in
 Choose Cartridge. Existing tabs with the former playback cartridge selection
 automatically load the current default on refresh.

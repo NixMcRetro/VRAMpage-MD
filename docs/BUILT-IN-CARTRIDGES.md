@@ -1,7 +1,7 @@
 # Built-In Cartridges
 
-The **Choose Cartridge** menu offers Demo Cart v0.3.9c, original Colour Test,
-and **Load Your Own ROM…**. Demo Cart v0.3.9c starts by default in new builds.
+The **Choose Cartridge** menu offers Demo Cart v0.3.9h, original Colour Test,
+and **Load Your Own ROM…**. Demo Cart v0.3.9h starts by default in new builds.
 Explicit selections always outrank older downloads, hashes and file reads.
 Selecting the file picker cancels an outstanding load even if dismissed.
 
@@ -26,7 +26,7 @@ public packages retain their original cartridge bytes.
 On 2 December 2026 (Sydney), the owner approved bundling the latest playback
 ROM v0.3.9a with the latest browser. It appears as a separate cartridge in the
 v0.5.3a and v0.5.3b bundles, where v0.3.8 starts by default. The owner has now
-retired v0.3.8 from new bundles. Demo Cart v0.3.9c replaces both older entries
+retired v0.3.8 from new bundles. Demo Cart v0.3.9h replaces both older entries
 and uses a double frame to separate the options from the title artwork. Existing
 release downloads retain their original cartridge bytes.
 
