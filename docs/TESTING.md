@@ -1883,3 +1883,18 @@ node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --title-preview
 Choose **Load Your Own ROM** and select the binary under
 `demo-cart/show-lab/build/title-preview/`. The equaliser is static artwork.
 The approved cartridge build and its checks remain separate.
+
+# Night Drive soundtrack audition
+
+Build the separate v0.3.9e cart with the v0.3.9d menu and a new FM score.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9e python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --night-drive
+```
+
+Load the binary in `demo-cart/show-lab/build/night-drive/`. Select **06 FM
+Music Loop** to listen without the visual show. Compare the first eight bars
+(16 seconds), the quieter break around 1:20, the solo around 2:08 and the
+return to the opening at three minutes. The six YM2612 voices include the
+kick and snare. PSG Sound remains a separate selection. The FM panel is static.
