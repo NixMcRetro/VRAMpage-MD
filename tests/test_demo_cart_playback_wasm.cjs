@@ -124,16 +124,18 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
         run(8);
         assert.equal(word(16), scene);
         const poses = new Set();
-        for (let i = 0; i < 200; i++) {
+        // The 768-frame helix and lettering move outside the centre crop.
+        const swarm = scene === 3 && version && version >= '0.3.9k';
+        for (let i = 0; i < (swarm ? 740 : 200); i++) {
           frame();
           const base = core._get_frame_buffer_ref();
           let hash = 0;
-          for (let y = 64; y < 160; y += 3)
-            for (let x = 112; x < 208; x += 3)
+          for (let y = swarm ? 0 : 64; y < (swarm ? 224 : 160); y += 3)
+            for (let x = swarm ? 0 : 112; x < (swarm ? 320 : 208); x += 3)
               hash = Math.imul(hash, 31) + memory.getUint32(base + 4*(640*y+x), true) | 0;
           poses.add(hash);
         }
-        assert.ok(poses.size >= [0,15,48,150,32][scene], 'animated scene '+scene+' poses '+poses.size);
+        assert.ok(poses.size >= (swarm ? 500 : [0,15,48,150,32][scene]), 'animated scene '+scene+' poses '+poses.size);
         if (scene < 4) press('right');
       }
       press('A'); // Interactive prism bend
