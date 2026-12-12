@@ -7,5 +7,5 @@ import runpy
 
 if __name__ == '__main__':
     os.environ.pop('VRAMPAGE_HOOK_PREVIEW', None)
-    os.environ['VRAMPAGE_PLAYBACK_PREVIEW'] = '0.3.9b'
+    os.environ['VRAMPAGE_PLAYBACK_PREVIEW'] = '0.3.9c'
     runpy.run_path(str(Path(__file__).with_name('build_show.py')), run_name='__main__')

@@ -21,9 +21,9 @@ contains no commercial recordings or transcribed commercial music. The separate
 The earlier `fx-lab/build_fx.py` remains available for historical regressions.
 
 On 2 December 2026 (Sydney), the owner authorized bundling the playback ROM
-v0.3.9a. The current `show-lab/build_playback.py` builds v0.3.9b with the
-repaired instruction frame from the same original program and artwork. It
-replaces v0.3.8 and v0.3.9a in new bundles with the owner’s approval. Earlier
+v0.3.9a. The current `show-lab/build_playback.py` builds v0.3.9c with the
+double-framed menu and repaired instruction frame from the same original program and artwork. It
+replaces earlier Demo Carts in new bundles with the owner’s approval. Earlier
 published bundles preserve both older versions.
 
 The **Colour Test** is the VRAMpage MD project's original program and graphics

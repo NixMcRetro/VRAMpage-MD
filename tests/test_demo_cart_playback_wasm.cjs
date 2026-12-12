@@ -41,9 +41,22 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     function run(frames) { for (let i = 0; i < frames; i++) frame(); }
     function press(button) { frame(button); run(5); }
-    function checkFooterRails() {
+    function checkTitleFrames() {
       const base = core._get_frame_buffer_ref();
       const pixel = (x, y) => memory.getUint32(base + (y * 640 + x) * 4, true);
+      for (const [left, right, top, bottom] of [[8,143,64,167],[10,141,66,165]]) {
+        const rail = pixel(left, top);
+        assert.notEqual(rail & 0xffffff, 0, 'menu frame must be visible');
+        for (let x = left; x <= right; x++) {
+          assert.equal(pixel(x, top), rail, 'continuous menu frame top');
+          assert.equal(pixel(x, bottom), rail, 'continuous menu frame bottom');
+        }
+        for (let y = top; y <= bottom; y++) {
+          assert.equal(pixel(left, y), rail, 'continuous menu frame left');
+          assert.equal(pixel(right, y), rail, 'continuous menu frame right');
+        }
+      }
+      assert.equal(pixel(12, 68) & 0xffffff, 0, 'artwork stays out of the menu background');
       for (const y of [192, 213, 215]) {
         const rail = pixel(88, y);
         assert.notEqual(rail & 0xffffff, 0, `visible reference rail at row ${y}`);
@@ -58,10 +71,10 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     assert.ok(peak > 0.0001, 'FM audio before the idle show');
     assert.equal(word(14), 0);
-    checkFooterRails();
+    checkTitleFrames();
     press('up'); // Wrap 01 to 06.
     press('A');
-    checkFooterRails();
+    checkTitleFrames();
     run(11 * fps);
     assert.equal(word(14), 0, 'Music Loop suppresses the idle attract show');
     press('START');

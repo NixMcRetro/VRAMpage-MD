@@ -139,8 +139,8 @@ the deployed package, including the same-origin source ZIP and its GitHub mirror
 [Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514) ·
 [Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48746893141)
 
-The development manifest promotes v0.3.9b as the sole built-in Demo Cart. It
-restores the lower title and FM Music Loop frame and shows the version once in
+The development manifest promotes v0.3.9c as the sole built-in Demo Cart. It
+frames the title and FM Music Loop menus and shows the version once in
 Choose Cartridge. Existing tabs with the former playback cartridge selection
 automatically load the current default on refresh.
 
