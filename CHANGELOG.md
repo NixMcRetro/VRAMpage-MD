@@ -1,3 +1,7 @@
+## Local preview — Demo Cart v0.3.9h
+
+- Add Spiral Tunnel, Midnight Cat, a 48-sprite planetary orbit and Prism Reactor.
+
 ## Local preview — Demo Cart v0.3.9g
 
 - Add Afterburn as option 07 and replace both title holds with sunset and night highway sequences.

@@ -3,12 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const blast = process.argv[3] === '--afterburn';
+const neon = process.argv[3] === '--neon';
+const blast = neon || process.argv[3] === '--afterburn';
 const rows = blast ? 7 : 6;
 const jukebox = blast || process.argv[3] === '--jukebox';
 const nightDrive = jukebox || process.argv[3] === '--night-drive';
 const polish = nightDrive || process.argv[3] === '--title-preview';
-const preview = path.join('demo-cart/show-lab/build', blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
+const preview = path.join('demo-cart/show-lab/build', neon ? 'neon' : blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
@@ -16,7 +17,7 @@ const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
-  assert.equal(betaVersion, blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
+  assert.equal(betaVersion, neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
 } else {
   assert.equal(demo.version, betaVersion);
   assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
@@ -95,6 +96,29 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     assert.ok(peak > 0.0001, 'FM audio before the idle show');
     assert.equal(word(14), 0);
     checkTitleFrames(0);
+    if (neon) {
+      press('A');
+      for (let scene = 1; scene <= 4; scene++) {
+        run(8);
+        assert.equal(word(16), scene);
+        const poses = new Set();
+        for (let i = 0; i < 200; i++) {
+          frame();
+          const base = core._get_frame_buffer_ref();
+          let hash = 0;
+          for (let y = 64; y < 160; y += 3)
+            for (let x = 112; x < 208; x += 3)
+              hash = Math.imul(hash, 31) + memory.getUint32(base + 4*(640*y+x), true) | 0;
+          poses.add(hash);
+        }
+        assert.ok(poses.size >= [0,15,48,150,32][scene], 'animated scene '+scene+' poses '+poses.size);
+        if (scene < 4) press('right');
+      }
+      press('A'); // Interactive prism bend
+      press('START');
+      run(8);
+      checkTitleFrames(0);
+    }
     if (polish) {
       for (let i = 1; i <= rows; i++) {
         press('down');

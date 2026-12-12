@@ -34,6 +34,12 @@ menu restoration and both FM loops. The ROM occupies 483,476 bytes of 524,288.
 SHA-256 is `4fcfb0ec7503ef65c9c6093a38d3fcd676d0931b62234decdbc1a90ed3823cbd`.
 This is an opt-in preview with no release or deployment changes.
 
+The [v0.3.9h Neon preview](TESTING.md#neon-preview) builds on
+[Afterburn](https://github.com/NixMcRetro/VRAMpage-MD/pull/146). NTSC-U and
+PAL emulator runs showed the complete 48-pose cat turn, 192 sprite formations,
+32 wireframe poses and both music loops. The 1,020,608-byte ROM fits 8 Mbit.
+SHA-256 is `35255b1b397d696ece953cf85bab1715304ba4ce1eee5fff7c4f0aaeb710f48d`.
+
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
 v0.3.8 as the startup choice. It reproduces the playback ROM SHA-256
 `ac9b8cb098b6cdb9f6b62c9d00d18e15dc3dbc0d4141f6e31164fbd93ca06992`.

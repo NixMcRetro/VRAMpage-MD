@@ -37,6 +37,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | Review item | Pull requests and current status |
 | --- | --- |
 | Workbench usability | [#138](https://github.com/NixMcRetro/VRAMpage-MD/pull/138) improved layout and version presentation. [#139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display & System, Recovery and advanced controls. Pass 3 adds chip-local keyboard targeting and fault indicators. |
+| Neon preview | Review [options 01–04](TESTING.md#neon-preview) and the 8 Mbit budget before any change to the default. |
 | Afterburn | Review the [v0.3.9g highway preview](TESTING.md#afterburn-preview), including sunset and night transitions. Keep the approved default pending feedback. |
 | Title screen | Compare the [local v0.3.9d preview](TESTING.md#local-title-preview) with v0.3.9c. Keep the current manifest until owner approval. |
 | Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. Keep Night Drive as an option. Review [Brass Transit and the FM selector](TESTING.md#two-track-fm-audition) before any promotion. See [#130][pr130] for earlier listening notes. |
