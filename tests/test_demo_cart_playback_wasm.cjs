@@ -3,10 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const jukebox = process.argv[3] === '--jukebox';
+const blast = process.argv[3] === '--afterburn';
+const rows = blast ? 7 : 6;
+const jukebox = blast || process.argv[3] === '--jukebox';
 const nightDrive = jukebox || process.argv[3] === '--night-drive';
 const polish = nightDrive || process.argv[3] === '--title-preview';
-const preview = path.join('demo-cart/show-lab/build', jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
+const preview = path.join('demo-cart/show-lab/build', blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview');
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
 assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
@@ -14,7 +16,7 @@ const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
 const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
-  assert.equal(betaVersion, jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
+  assert.equal(betaVersion, blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d');
 } else {
   assert.equal(demo.version, betaVersion);
   assert.deepEqual(rom, fs.readFileSync(path.join('site', demo.path)));
@@ -70,7 +72,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
           assert.equal(pixel(12, 127) & 0xffffff, 0, "no cursor in FM mode");
           assert.notEqual(pixel(25, 127) & 0xffffff, 0, "FM artwork visible");
         }
-        for (let row = 0; selected >= 0 && row < 6; row++) {
+        for (let row = 0; selected >= 0 && row < rows; row++) {
           const y = 67 + 12 * row;
           for (let x = 12; x < 140; x++)
             assert.equal(Boolean(pixel(x, y) & 0xffffff), row === selected, 'single complete selection strip');
@@ -94,12 +96,37 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     assert.equal(word(14), 0);
     checkTitleFrames(0);
     if (polish) {
-      for (let i = 1; i <= 6; i++) {
+      for (let i = 1; i <= rows; i++) {
         press('down');
-        checkTitleFrames(i % 6);
+        checkTitleFrames(i % rows);
       }
     }
-    press('up'); // Wrap 01 to 06.
+    press('up');
+    if (blast) {
+      checkTitleFrames(6);
+      press('A');
+      run(12);
+      function sample(x, y) {
+        return memory.getUint32(core._get_frame_buffer_ref() + 4*(y*640+x), true) & 0xffffff;
+      }
+      const sunset = sample(0,0);
+      const frames = new Set();
+      for (let i = 0; i < 60; i++) {
+        frame();
+        const road = [];
+        for (let x = 0; x < 320; x += 2) road.push(sample(x, 154), sample(x, 188));
+        frames.add(road.join());
+      }
+      assert.ok(frames.size > 45, 'road and sprites animate through the curve');
+      press('left');
+      run(12);
+      assert.equal(word(16), 5);
+      assert.notEqual(sample(0,0), sunset, 'night palette');
+      press('START');
+      run(12);
+      checkTitleFrames(6);
+      press('up');
+    }
     if (polish) checkTitleFrames(5);
     press('A');
     checkTitleFrames();

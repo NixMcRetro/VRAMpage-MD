@@ -15,7 +15,8 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-JUKEBOX=PLAYBACK_MODE=='0.3.9f'
+BLAST=PLAYBACK_MODE=='0.3.9g'
+JUKEBOX=BLAST or PLAYBACK_MODE=='0.3.9f'
 NIGHT_DRIVE=JUKEBOX or PLAYBACK_MODE=='0.3.9e'
 POLISHED=NIGHT_DRIVE or PLAYBACK_MODE=='0.3.9d'
 PLAYBACK_PREVIEW=POLISHED or PLAYBACK_MODE in ('1','0.3.9b','0.3.9c')
@@ -24,7 +25,8 @@ FRAMED_MENU=POLISHED or PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
-if JUKEBOX: OUT=OUT/'jukebox'
+if BLAST: OUT=OUT/'afterburn'
+elif JUKEBOX: OUT=OUT/'jukebox'
 elif NIGHT_DRIVE: OUT=OUT/'night-drive'
 elif PLAYBACK_PREVIEW: OUT=OUT/('title-preview' if POLISHED else 'playback-preview')
 if HOOK_PREVIEW: OUT=OUT/'music-lab'
@@ -184,6 +186,9 @@ LABEL_YS=(69,81,93,105,117)
 if PLAYBACK_PREVIEW:
     CHOICES+=('FM MUSIC LOOP',)
     LABEL_YS+=(129,)
+if BLAST:
+    CHOICES+=('AFTERBURN',)
+    LABEL_YS+=(141,)
 BASE_TITLE_CELLS=[int.from_bytes(TILEMAP[i:i+2],'big') for i in range(0,len(TILEMAP),2)]
 selector_pixels={}
 def label_pixels(text,x,y,colour=4):
@@ -206,7 +211,7 @@ def draw_menu_frame():
 if FRAMED_MENU:
     draw_menu_frame()
     for x in range(18,PANEL_X1-10):
-        selector_pixels[x,140]=14
+        selector_pixels[x,151 if BLAST else 140]=14
 for i,(name,y) in enumerate(zip(CHOICES,LABEL_YS),1):
     text=f'{i:02d} {name}'
     assert 20+6*len(text)<=PANEL_X1
@@ -215,7 +220,12 @@ for i,(name,y) in enumerate(zip(CHOICES,LABEL_YS),1):
         label_pixels(name,39,y)
     else:
         label_pixels(text,20,y)
-if POLISHED:
+if BLAST:
+    label_pixels('DPAD:MOVE',17,155,2)
+    label_pixels('ABC:RUN',93,155)
+    label_pixels('IDLE: AUTO LOOP',116,196)
+    label_pixels('START: RETURN',122,205,2)
+elif POLISHED:
     label_pixels('ARROWS',20,145,2)
     label_pixels('SELECT',97,145)
     label_pixels('A/B/C/START',20,156,2)
@@ -1132,6 +1142,8 @@ asm.bsr('reset_idle')
 asm.bra('menu_tick')
 asm.label('manual_launch')
 if PLAYBACK_PREVIEW:
+    if BLAST:
+        asm.moveq(0,0);asm.cmpiw(7,6);asm.beq('launch_scene')
     asm.cmpiw(7,4);asm.beq('manual_psg')
     asm.cmpiw(7,5);asm.beq('manual_fm')
     asm.movew_d_d(7,0);asm.addq(0,1)
@@ -1602,42 +1614,118 @@ for name,seconds in (('vortex',30),('aurora',30),('sprites',35),('colour',40)):
     asm.label('duration_done_'+name)
     asm.rts()
 
-asm.label('show_intro')
-asm.bsr('load_title')
-asm.movea(4,0xA10001);asm.moveb_ai_d(4,0);asm.andib(0,0x40)
-asm.bne('intro_pal')
-asm.movew_imm_d(6,1199);asm.bra('intro_loop')
-asm.label('intro_pal');asm.movew_imm_d(6,999)
-asm.label('intro_loop')
-asm.bsr('wait_vblank')
-asm.movel_imm_ai(0,0xC0340000);asm.movew_imm_ai(1,0x04EE)
-asm.bsr('poll_buttons')
-if PLAYBACK_PREVIEW:
-    preview_scene_input('intro_preview_end')
-else:
-    asm.andiw(2,0x80);asm.bne('intro_abort')
-asm.dbra(6,'intro_loop')
-if PLAYBACK_PREVIEW: asm.label('intro_preview_end')
-asm.rts()
-asm.label('intro_abort')
-asm.movea(4,0xFF0006);asm.movew_imm_ai(4,0);asm.rts()
+if BLAST:
+    import afterburn
+    road_tiles,road_map,car,lamps,traffic,flare=afterburn.assets(blank_id)
+    assert len(road_tiles)<=len(ALL_PATTERNS)
+    dma_refs=[]
+    def road_dma(label):
+        # Display off, VRAM destination zero. Patch source words after assembly.
+        words=len(road_tiles)//2
+        for cmd in (0x8114,0x9300|(words&255),0x9400|(words>>8)):
+            asm.movew_imm_ai(0,cmd)
+        for reg in range(3):
+            asm.movew_imm_ai(0,0x9500+(reg<<8))
+            dma_refs.append((asm.here()-2,label,reg))
+        asm.movew_imm_ai(0,0x4000)
+        asm.movea(4,0xFF0016);asm.movew_imm_ai(4,0x0080)
+        asm.movew_a_post_ai(4,0) # Issue the final DMA command word from RAM.
+        asm.movew_imm_ai(0,0x8104)
 
-asm.label('show_finale')
-asm.bsr('load_title')
-asm.movea(4,0xA10001);asm.moveb_ai_d(4,0);asm.andib(0,0x40)
-asm.bne('finale_pal')
-asm.movew_imm_d(6,1499);asm.bra('finale_loop')
-asm.label('finale_pal');asm.movew_imm_d(6,1249)
-asm.label('finale_loop')
-asm.bsr('wait_vblank')
-asm.movel_imm_ai(0,0xC0340000);asm.movew_imm_ai(1,0x04EE)
-asm.bsr('poll_buttons')
-if PLAYBACK_PREVIEW:
-    preview_scene_input('finale_end')
+    for name,seconds in (('show_intro',20),('show_finale',25)):
+        asm.label(name)
+        asm.bsr(name+'_setup');asm.bra('road_start')
+        asm.label(name+'_setup')
+        asm.movea_ref(6,name+'_sky')
+        asm.movea(4,0xA10001);asm.moveb_ai_d(4,0);asm.andib(0,0x40)
+        asm.bne(name+'_pal')
+        asm.movew_imm_d(6,seconds*60-1);asm.rts()
+        asm.label(name+'_pal')
+        asm.movew_imm_d(6,seconds*50-1);asm.rts()
+    asm.label('road_start')
+    asm.bsr('disable_display')
+    asm.bsr('clear_sprites')
+    asm.movel_imm_ai(0,0xC0000000)
+    asm.movew_imm_d(0,47);asm.bsr('copy_words_a6')
+    road_dma('road_tiles')
+    asm.movel_imm_ai(0,0x40000003)
+    asm.movea_ref(2,'road_map');asm.movew_imm_d(0,len(road_map)//2-1);asm.bsr('copy_words')
+    asm.movew_imm_ai(0,0x8B03) # One horizontal offset per scanline
+    asm.movel_imm_ai(0,0x40000010);asm.movew_imm_ai(1,0)
+    asm.label('road_cycle')
+    asm.movea_ref(2,'road_motion');asm.movew_imm_d(4,afterburn.FRAMES-1)
+    asm.label('road_frame')
+    asm.movew_imm_ai(0,0x8F04) # Skip plane B
+    asm.movel_imm_ai(0,0x78000003)
+    for _ in range(afterburn.HEIGHT): asm.movew_a_post_ai(2,1)
+    asm.movew_imm_ai(0,0x8F02)
+    asm.movel_imm_ai(0,0xC0600000)
+    asm.movew_imm_d(0,15);asm.bsr('copy_words')
+    asm.movel_imm_ai(0,0x74000003)
+    asm.movew_imm_d(0,afterburn.SPRITES*4-1);asm.bsr('copy_words')
+    asm.bsr('enable_display')
+    asm.bsr('wait_vblank')
+    asm.bsr('poll_buttons')
+    preview_scene_input('road_end')
+    asm.dbra(6,'road_continue');asm.bra('road_end')
+    asm.label('road_continue')
+    asm.dbra(4,'road_frame');asm.bra('road_cycle')
+    asm.label('road_end')
+    # Wrap between road scenes without blanking or interrupting the motion table.
+    asm.movea(4,SCENE_ACTION);asm.movew_ai_d(4,0)
+    asm.movea(4,SCENE_INDEX);asm.movew_ai_d(4,1)
+    asm.tstw(1);asm.bne('road_from_night')
+    asm.cmpiw(0,0xFFFF);asm.bne('road_exit')
+    asm.movew_imm_ai(4,5);asm.bsr('show_finale_setup');asm.bra('road_relight')
+    asm.label('road_from_night')
+    asm.cmpiw(0,1);asm.bne('road_exit')
+    asm.movew_imm_ai(4,0);asm.bsr('show_intro_setup')
+    asm.label('road_relight')
+    asm.movea(4,SCENE_ACTION);asm.movew_imm_ai(4,0)
+    asm.movel_imm_ai(0,0xC0000000)
+    asm.movew_imm_d(0,47);asm.bsr('copy_words_a6')
+    asm.bra('road_continue')
+    asm.label('road_exit')
+    asm.bsr('disable_display')
+    road_dma('patterns')
+    asm.bsr('clear_hscroll');asm.rts()
 else:
-    asm.andiw(2,0x80);asm.bne('finale_end')
-asm.dbra(6,'finale_loop')
-asm.label('finale_end');asm.rts()
+    asm.label('show_intro')
+    asm.bsr('load_title')
+    asm.movea(4,0xA10001);asm.moveb_ai_d(4,0);asm.andib(0,0x40)
+    asm.bne('intro_pal')
+    asm.movew_imm_d(6,1199);asm.bra('intro_loop')
+    asm.label('intro_pal');asm.movew_imm_d(6,999)
+    asm.label('intro_loop')
+    asm.bsr('wait_vblank')
+    asm.movel_imm_ai(0,0xC0340000);asm.movew_imm_ai(1,0x04EE)
+    asm.bsr('poll_buttons')
+    if PLAYBACK_PREVIEW:
+        preview_scene_input('intro_preview_end')
+    else:
+        asm.andiw(2,0x80);asm.bne('intro_abort')
+    asm.dbra(6,'intro_loop')
+    if PLAYBACK_PREVIEW: asm.label('intro_preview_end')
+    asm.rts()
+    asm.label('intro_abort')
+    asm.movea(4,0xFF0006);asm.movew_imm_ai(4,0);asm.rts()
+
+    asm.label('show_finale')
+    asm.bsr('load_title')
+    asm.movea(4,0xA10001);asm.moveb_ai_d(4,0);asm.andib(0,0x40)
+    asm.bne('finale_pal')
+    asm.movew_imm_d(6,1499);asm.bra('finale_loop')
+    asm.label('finale_pal');asm.movew_imm_d(6,1249)
+    asm.label('finale_loop')
+    asm.bsr('wait_vblank')
+    asm.movel_imm_ai(0,0xC0340000);asm.movew_imm_ai(1,0x04EE)
+    asm.bsr('poll_buttons')
+    if PLAYBACK_PREVIEW:
+        preview_scene_input('finale_end')
+    else:
+        asm.andiw(2,0x80);asm.bne('finale_end')
+    asm.dbra(6,'finale_loop')
+    asm.label('finale_end');asm.rts()
 
 # Original three-channel FM and PSG tracker, advanced by the same VBlank as
 # the scene scheduler. No browser audio file, sample ROM or copyrighted song.
@@ -1819,6 +1907,16 @@ asm.append('palframes_colour',COLOUR_PALETTES)
 for level in range(1,BEND_LEVELS+1):
     asm.append('palette_bend_'+str(level),BEND_PALETTES[level])
     asm.append('scroll_bend_'+str(level),BEND_SCROLLS[level])
+if BLAST:
+    asm.append('show_intro_sky',afterburn.palette(False))
+    asm.append('show_finale_sky',afterburn.palette(True))
+    asm.append('road_map',road_map)
+    asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare))
+    asm.append('road_tiles',road_tiles)
+    for pos,label,reg in dma_refs:
+        addr=asm.labels[label]
+        assert addr%2==0 and addr%0x20000+len(road_tiles)<=0x20000
+        asm.data[pos+1]=(addr>>(1+8*reg))&255
 rom=asm.final()
 # Header is installed only after byte offsets/branches are fixed.
 def put(start,stop,text):
@@ -1918,5 +2016,12 @@ if JUKEBOX:
         patches=[p[0] for p in brass_transit.PATCHES],
         fmAlgorithms=[p[1]&7 for p in brass_transit.PATCHES],
         fmPatchOperators={name:ops for name,_,ops in brass_transit.PATCHES})
+if BLAST:
+    assert len(rom)<=512*1024
+    report['music']['scenes']=[('Afterburn',20),*SHOW_SCENES[1:-1],('Afterburn Night',25)]
+    report['loopScenes']=['afterburn','vortex','aurora','sprites','colour','afterburn-night']
+    report['afterburn']=dict(frames=afterburn.FRAMES,scrollLines=afterburn.HEIGHT,
+        patternBytes=len(road_tiles),sprites=afterburn.SPRITES)
+    report['restrictions'][0]='Local Afterburn preview only'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))
