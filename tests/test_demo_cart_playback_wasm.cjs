@@ -110,6 +110,21 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
           assert.equal(pixel(x, y), rail, `continuous footer rail at (${x}, ${y})`);
       }
     }
+    if (version === '0.3.9m') {
+      const cuts = [];
+      let last = -1;
+      for (let i=0; i<193*fps; i++) {
+        frame();
+        if (word(14) && word(16)!==last) {
+          last=word(16);
+          cuts.push([last,word(2)]);
+        }
+      }
+      assert.deepEqual(cuts,[[0,81],[1,241],[2,481],[3,721],[4,1009],[5,1329]],
+                       'the complete idle show cuts on the same beats in both regions');
+      assert.equal(word(14),0);
+      checkTitleFrames(0);
+    }
     let peak = 0;
     for (let i = 0; i < 25; i++) {
       const count = frame();

@@ -1975,3 +1975,28 @@ sent by the cartridge. Downstream PSG faults can change what you hear without
 changing the display. Watch the water below the skyline for line scrolling.
 Start returns early. After eight seconds the menu and selected FM track
 return automatically. The test checks both exits in NTSC-U and PAL.
+
+# Pulse showcase
+
+Build the opt-in 16 Mbit Demo Cart v0.3.9m and run the playback test with
+Genesis Plus GX available in `site/core/`.
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9m python3 demo-cart/show-lab/build_show.py
+python3 -m unittest discover -s demo-cart/show-lab/tests
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --0.3.9m
+```
+
+Choose **Load Your Own ROM** and open the .bin in
+`demo-cart/show-lab/build/0.3.9m/`. Leave the title idle for the three-minute
+show. Watch for the rolling horizon, tunnel, rotating cat, 48 sprites forming
+VRAM lettering, a helix and a globe, then the prism and night drive. Check
+the shutter transitions and the return to the title. The playback test runs
+193 seconds from boot in each region and compares the scene changes against
+the same six tracker positions.
+
+Select **06 FM Music Loop** to try Pulse Deck. Left and Right switch between
+Brass Transit and Night Drive. The six rows follow the score's note events
+and pitch. They cannot measure the volume of the output or detect downstream
+audio faults. **05 PSG Sound** runs Midnight Signal separately. Start returns
+to the menu.

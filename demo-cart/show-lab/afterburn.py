@@ -268,7 +268,7 @@ def _blend_palette(source, target, amount):
                 for shift in (1,5,9)) for first,last in zip(source,target)]
 
 
-def motion(car,lamps,traffic,flare, *, pulse=False):
+def motion(car,lamps,traffic,flare, *, pulse=False, hills=False):
     data=bytearray()
     for f in range(FRAMES):
         t=math.tau*f/FRAMES
@@ -289,6 +289,12 @@ def motion(car,lamps,traffic,flare, *, pulse=False):
                     +[round(-96+bend*0.5)]*16+[round(-96+bend*0.75)]*16
                     +[round(-96+bend)]*8)
         scroll.extend(centre(z)-256 for z in range(1,121))
+        hill=round(7*crest) if hills else 0
+        if hills:
+            # VSRAM shifts plane A upwards. Sample the matching road offsets
+            # and pin roadside objects to the same moving horizon.
+            scroll=[scroll[max(0,min(223,y+hill))] for y in range(HEIGHT)]
+            data.extend(struct.pack('>H',hill&1023))
         road=colours('001 102 112 223 315 577 204 177')
         stripe=colours('777 777 557 223 112 112 703 702')
         phase=(f//2)%8
@@ -322,7 +328,7 @@ def motion(car,lamps,traffic,flare, *, pulse=False):
             z=round(7/(1-0.95*u))
             stage=sum(z>=n for n in (13,23,39))
             side=1 if i%2 else -1
-            sprite(centre(z)-16+side*round(z*1.17),HORIZON+z-16,13,traffic+stage*8)
+            sprite(centre(z)-16+side*round(z*1.17),HORIZON+z-hill-16,13,traffic+stage*8)
         for i in range(3):
             u=((f+32*i)%96)/96
             z=round(9/(1-0.93*u))
@@ -334,9 +340,28 @@ def motion(car,lamps,traffic,flare, *, pulse=False):
                            flare+6+8*((f//2+j)%2))
                 elif (i+0.5)/3<tunnel_mix:
                     x=centre(z)-16+side*round(z*1.57+8)
-                    sprite(x,HORIZON+z-32,15,flare+6+RAIN_TILES+stage*16|(0x800 if side>0 else 0))
+                    sprite(x,HORIZON+z-hill-32,15,flare+6+RAIN_TILES+stage*16|(0x800 if side>0 else 0))
                 else:
-                    sprite(centre(z)-8+side*round(z*1.85),HORIZON+z-32,7,lamps+stage*8)
+                    sprite(centre(z)-8+side*round(z*1.85),HORIZON+z-hill-32,7,lamps+stage*8)
         assert len(sat)==SPRITES*4
         data.extend(struct.pack('>'+str(WORDS)+'H',*(v&1023 for v in scroll),*road,*sat))
     return data
+
+
+def weather(night):
+    """First two CRAM banks, stored in reverse order for the DBRA counter."""
+    sky = struct.unpack('>32H',palette(night)[:64])
+    frames=bytearray()
+    for f in reversed(range(FRAMES)):
+        wet=max(0,min(1,(f-142)/20,(250-f)/20))
+        tunnel=max(0,min(1,(f-282)/16,(352-f)/16))
+        storm=colours('001 001 002 012 013 024 024 035 046 046 057 167 267 457 577 777')
+        ramp=_blend_palette(sky[:16],storm,wet)
+        # A brief distant glow behind the buildings, confined to the sky.
+        glow=max(0,1-abs(f-199)/6)
+        ramp=_blend_palette(ramp,colours('345 345 456 456 457 567 567 567 577 577 677 677 777 777 777 777'),glow)
+        ceiling=colours('000 001 112 001 001 112 001 112 001 001 001 112 112 422 311 643')
+        portals=colours('001 001 001 001 112 112 112 213 001 001 001 311 311 321 642 777')
+        frames.extend(struct.pack('>32H',*_blend_palette(ramp,ceiling,tunnel),
+                                  *_blend_palette(sky[16:],portals,tunnel)))
+    return frames
