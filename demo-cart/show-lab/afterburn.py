@@ -308,6 +308,7 @@ def motion(car,lamps,traffic,flare, *, pulse=False, hills=False, calm=False):
             road=colours('001 102 213 324 426 664 204 277')
             stripe=colours('776 777 566 435 203 203 637 726')
             phase=(f//2+round(2*crest))%8
+            if calm: phase=f%8
             if rain_mix:
                 road=_blend_palette(road,colours('001 012 124 236 347 477 025 467'),rain_mix)
                 stripe=_blend_palette(stripe,colours('177 777 477 247 124 025 037 147'),rain_mix)

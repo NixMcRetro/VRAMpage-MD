@@ -140,8 +140,10 @@ class Controls:
         a=self.a
         self.adjust(X,-104,104,LEFT,RIGHT,3)
         self.adjust(SPEED,0,3,A,B,1,False)
-        with self.key(UP|DOWN): self.cycle(0xff0010,2)
-        with self.when(0xff0010,6): self.put(0xff0010,0)
+        with self.key(UP|DOWN):
+            self.get(0xff0010)
+            a.w(0x0a40); a.w(5) # EORI.W #5,D0 swaps the two roads
+            self.save(0xff0010)
         self.get(SPEED)
         with self.key(A,True): a.moveq(0,0)
         with self.key(C,True): a.moveq(0,5)
@@ -302,7 +304,7 @@ class Controls:
         with self.key(START): a.bra('whole_demo')
         with self.when(AGE,5):
             for i in range(8):
-                a.movel_imm_ai(0,0x40000003+((13*128+16+i*6)<<16))
+                a.movel_imm_ai(0,0x40000003+((13*128+18+i*6)<<16))
                 a.moveq(0,34)
                 with self.key(1<<i,True): a.moveq(0,33)
                 a.movew_d_ai(0,1)
@@ -314,7 +316,7 @@ class Controls:
             a.movea(4,0xff1000); a.movew_imm_d(0,255)
             a.label('ram_fill'); a.w(0x38c0); a.dbra(0,'ram_fill')
             a.movea(4,0xff1000); a.movew_imm_d(0,255)
-            a.movel_imm_ai(0,0x43000003)
+            a.movel_imm_ai(0,0x43260003)
             a.label('ram_check'); a.w(0x321c); a.w(0xb240) # CMP.W D0,D1
             a.bne('ram_fail'); a.dbra(0,'ram_check')
             a.movew_imm_ai(1,33); a.bra('ram_result')

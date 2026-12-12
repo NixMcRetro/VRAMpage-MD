@@ -236,14 +236,14 @@ for i,(name,y) in enumerate(zip(CHOICES,LABEL_YS),1):
 if BLAST:
     label_pixels('DPAD:MOVE',17,155,2)
     label_pixels('ABC:RUN',93,155)
-    label_pixels('IDLE: AUTO LOOP',116,196)
+    label_pixels('ABC: TAKE CONTROL' if INTERACTIVE else 'IDLE: AUTO LOOP',110 if INTERACTIVE else 116,196)
     label_pixels('START: RETURN',122,205,2)
 elif POLISHED:
     label_pixels('ARROWS',20,145,2)
     label_pixels('SELECT',97,145)
     label_pixels('A/B/C/START',20,156,2)
     label_pixels('RUN',115,156)
-    label_pixels('IDLE: AUTO LOOP',116,196)
+    label_pixels('ABC: TAKE CONTROL' if INTERACTIVE else 'IDLE: AUTO LOOP',110 if INTERACTIVE else 116,196)
     label_pixels('START: RETURN',122,205,2)
 else:
     label_pixels('ARROWS: SELECT',20,145 if FRAMED_MENU else 139,8)
@@ -553,8 +553,12 @@ assert len(ALL_PATTERNS)<=0xC000
 assert all((word&0x7FF)>=FX_BASE for scene in (tile_cells,colour_cells,sprite_cells,audio_cells) for word in scene)
 if SCOPE:
     import psg_scope
-    scope_tiles,audio_cells,scope_palette,scope_frames=psg_scope.assets(FONT)
-    assert len(scope_tiles)<=blank_id*32 and len(scope_frames)==32*256
+    if INTERACTIVE:
+        import psg_lab
+        scope_tiles,audio_cells,scope_palette,scope_frames,lab_labels,lab_fields=psg_lab.assets(FONT)
+    else:
+        scope_tiles,audio_cells,scope_palette,scope_frames=psg_scope.assets(FONT)
+    assert len(scope_tiles)<=blank_id*32 and len(scope_frames)==(41 if INTERACTIVE else 32)*256
 if NEON:
     art={name:neon.backdrop(name,blank_id,pulse=MORPH and not (INTERACTIVE and name=="vortex")) for name in neon.SCENES}
     for tiles,cells in art.values():
@@ -1126,11 +1130,18 @@ if PLAYBACK_PREVIEW:
         asm.movea(4,address);asm.movew_imm_ai(4,0)
     for volume in (0x9F,0xBF,0xDF,0xFF):
         asm.moveb_imm_ai(5,volume)
+    if INTERACTIVE:
+        import fm_lab
+        asm.bsr('fm_reset')
     asm.bsr('music_start')
 if DECK:
     import pulse
     deck_maps,deck_tiles,deck_palette,deck_lines,deck_programs,deck_beats=pulse.assets(
         FONT,show_pitch,BRASS_MUSIC,SHOW_MUSIC)
+    if INTERACTIVE:
+        deck_tiles,lab_data=fm_lab.assets(deck_maps,deck_tiles,FONT,show_pitch)
+        BRASS_MUSIC=fm_lab.indexed(BRASS_MUSIC,show_pitch)
+        SHOW_MUSIC=fm_lab.indexed(SHOW_MUSIC,show_pitch)
     assert len(deck_tiles)<=blank_id*32
 if INTERACTIVE:
     import interactive
@@ -1258,10 +1269,14 @@ if PLAYBACK_PREVIEW:
         asm.movea_ref(2,'deck_beats');asm.w(0xD4C0)
         asm.movel_imm_ai(0,0x41AC0003)
         asm.movew_imm_d(0,15);asm.bsr('copy_words')
+    if INTERACTIVE: asm.bsr('fm_draw')
     asm.bsr('poll_buttons')
+    if INTERACTIVE:
+        asm.bra('fm_controls')
     if JUKEBOX:
         asm.movew_d_d(2,1);asm.andiw(1,0x80);asm.bne('whole_demo')
         asm.andiw(2,0x0C);asm.beq('music_menu_tick')
+        if INTERACTIVE: asm.label('fm_change_track')
         asm.bsr('music_stop')
         asm.movea(4,TRACK);asm.movew_ai_d(4,0)
         asm.w(0x0A40);asm.w(1) # EORI.W #1,D0
@@ -1644,6 +1659,8 @@ asm.movew_imm_ai(0,0x8F02) # Restore ordinary VRAM autoincrement
 asm.label('bend_done');asm.rts()
 
 asm.label('run_audio')
+if INTERACTIVE:
+    asm.bra('psg_lab_start')
 asm.bsr('load_audio')
 asm.bsr('sound_on')
 asm.movea(2,0xA10001);asm.moveb_ai_d(2,0);asm.andib(0,0x40)
@@ -1682,6 +1699,9 @@ asm.dbra(6,'tick_audio')
 asm.label('scene_end_audio')
 asm.bsr('sound_off')
 asm.rts()
+
+if INTERACTIVE:
+    psg_lab.emit(asm,glints)
 
 asm.label('wait_vblank')
 asm.label('wait_leave')
@@ -2011,7 +2031,8 @@ asm.label('music_tick')
 asm.movea(4,0xFF0006);asm.movew_ai_d(4,0);asm.tstw(0)
 asm.beq('music_tick_end')
 asm.movea(4,0xFF0000);asm.movew_ai_d(4,0)
-if NIGHT_DRIVE: asm.addiw(0,SHOW_EVENTS_PER_SECOND)
+if INTERACTIVE: fm_lab.clock(asm)
+elif NIGHT_DRIVE: asm.addiw(0,SHOW_EVENTS_PER_SECOND)
 else: asm.addq(0,SHOW_EVENTS_PER_SECOND)
 asm.movea(4,0xFF0008);asm.movew_ai_d(4,1)
 asm.w(0xB041) # CMP.W D1,D0
@@ -2025,6 +2046,7 @@ asm.movea(4,0xFF0000);asm.movew_d_ai(0,4);asm.rts()
 
 asm.label('music_event')
 asm.movea(4,0xFF0002);asm.movew_ai_d(4,0)
+if INTERACTIVE: fm_lab.loop(asm)
 asm.cmpiw(0,SHOW_STEPS)
 if PLAYBACK_PREVIEW:
     asm.bne('music_event_index')
@@ -2043,6 +2065,9 @@ if JUKEBOX:
     asm.label('score_ready')
 asm.w(0xD8C0) # ADDA.W D0,A4, sixteen-byte tracker events
 for ch in range(6):
+    if INTERACTIVE:
+        fm_lab.voice(asm,ch,ym_reg)
+        continue
     key_channel=ch if ch<3 else ch+1 # YM key-on codes skip channel 3
     bank,slot_ch=ch//3,ch%3
     # An event with high byte FF is a held note, not a key-off. Peek
@@ -2082,6 +2107,10 @@ if not PLAYBACK_PREVIEW:
     asm.w(0x141C)
 asm.label('music_event_end');asm.rts()
 
+if INTERACTIVE:
+    asm.label('fm_reset');fm_lab.reset(asm)
+    asm.label('fm_draw');fm_lab.display(asm)
+    asm.label('fm_controls');fm_lab.controls(asm)
 asm.append('show_music',SHOW_MUSIC)
 if JUKEBOX:
     asm.append('brass_music',BRASS_MUSIC)
@@ -2147,6 +2176,10 @@ if SCOPE:
     asm.append('scope_frames',scope_frames)
     asm.append('scope_palette',scope_palette)
     asm.append('scope_water',psg_scope.ripples())
+if INTERACTIVE:
+    asm.append('psg_lab_records',psg_lab.records())
+    asm.append('psg_lab_labels',lab_labels)
+    for label,table in lab_fields.items(): asm.append(label,table)
 if SYNC:
     assert max(len(ALL_PATTERNS),len(road_tiles))<=1534*32
     asm.append('sunset_weather',afterburn.weather(False))
@@ -2164,7 +2197,8 @@ if DECK:
     for label,program in zip(('deck_brass','deck_night_data'),deck_programs):
         # Keep any fault-corrupted 11-bit tracker index within this table.
         asm.append(label,program.ljust(2048*16,b'\0'))
-if INTERACTIVE: print('Interactive payload',asm.here())
+if INTERACTIVE:
+    for name,data in lab_data.items(): asm.append(name,data)
 rom=asm.final()
 if DECK:
     assert len(rom)<=2**21

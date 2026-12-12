@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
 const approved = process.argv[3] === undefined;
-const version = process.argv[3]?.match(/^--(0\.3\.9[j-m])$/)?.[1];
+const version = process.argv[3]?.match(/^--(0\.3\.9[j-ms])$/)?.[1];
+const interactive = version === '0.3.9s';
 const scope = !!version || process.argv[3] === '--psg-scope';
 const neon = scope || approved || process.argv[3] === '--neon';
 const blast = neon || process.argv[3] === '--afterburn';
@@ -48,6 +49,10 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
       if (button === 'left') input[6] = -1;
       if (button === 'right') input[6] = 1;
       if (button === 'A') input[10] = 1;
+      if (button === 'B') input[11] = 1;
+      if (button === 'C') input[9] = 1;
+      if (button === 'service') input[9] = input[10] = input[11] = input[15] = 1;
+      if (button === 'next') input[9] = input[11] = 1;
       if (button === 'START') input[15] = 1;
       core._wasm_input_update();
       core._tick();
@@ -110,7 +115,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
           assert.equal(pixel(x, y), rail, `continuous footer rail at (${x}, ${y})`);
       }
     }
-    if (version === '0.3.9m') {
+    if (version === '0.3.9m' || interactive) {
       const cuts = [];
       let last = -1;
       for (let i=0; i<193*fps; i++) {
@@ -178,6 +183,9 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
         frame();
         const road = [];
         for (let x = 0; x < 320; x += 2) road.push(sample(x, 154), sample(x, 188));
+        // The fixed camera keeps the car still. Include approaching traffic and signs.
+        if (interactive) for (let y = 106; y < 220; y += 4)
+          for (let x = 0; x < 320; x += 4) road.push(sample(x,y));
         frames.add(road.join());
       }
       assert.ok(frames.size > 45, 'road and sprites animate through the curve');
@@ -230,7 +238,30 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     press('up'); // 06 to 05.
     press('A');
     assert.equal(word(6), 0, 'PSG option pauses FM');
-    if (scope) {
+    if (interactive) {
+      assert.equal(word(0x708),0);
+      run(9*fps);
+      assert.equal(word(6),0,'Hold keeps FM off indefinitely');
+      assert.equal(word(0x70a),0);
+      press('A');
+      for (let i=0; i<10; ++i) {
+        assert.equal(word(0x700), i);
+        let audible = false;
+        for (let j=0; j<40; ++j) {
+          const count = frame();
+          audible ||= left.subarray(0,count).some(v => Math.abs(v)>0.001);
+        }
+        assert.ok(audible,'PSG signal '+i);
+        assert.ok(word(0x70a)>0,'Repeat advances the signal');
+        press('down');
+      }
+      press('right'); press('B'); press('C');
+      assert.deepEqual([word(0x702),word(0x704),word(0x706)],[8,1,5]);
+      press('A');
+      const held = word(0x70a);
+      run(fps);
+      assert.equal(word(0x70a),held);
+    } else if (scope) {
       const trace = new Set(), meter = new Set(), water = new Set();
       const row = y => {
         const start = core._get_frame_buffer_ref() + (y * 640 + 32) * 4;
@@ -285,6 +316,29 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     } else run(180 * fps);
     assert.equal(word(6), 1, 'Music is still active after a full loop');
     assert.ok(Math.abs(word(2) - before) <= 2, 'Tracker wraps after 180 seconds');
+    if (interactive) {
+      press('START'); run(18);
+      press('service'); run(15);
+      for (let i=1; i<=7; ++i) {
+        press(i===6?'next':'right'); run(10);
+        assert.equal(word(0x510),i);
+      }
+      press('A'); run(15); press('A'); press('C'); run(20);
+      assert.equal(word(0x602),1);
+      assert.ok(word(0x620)>0);
+      assert.equal(word(0x630),word(0x620));
+      for (let i=1;i<6;++i) assert.equal(word(0x630+2*i),0);
+      const pitch = word(0x620);
+      press('right'); assert.equal(word(0x620),pitch+1);
+      press('B'); run(10); assert.equal(word(0x630),0);
+      press('up'); press('left');
+      assert.ok(word(0x606)>0);
+      press('up'); press('right'); assert.equal(word(0x604),9);
+      run(5*fps);
+      assert.ok(word(2)<=word(0x606) && word(2)>word(0x606)-32);
+      press('START'); run(10);
+      assert.deepEqual([word(0x602),word(0x604),word(0x606)],[0,8,0]);
+    }
     console.log({region, peak, songIndex: word(2)});
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
