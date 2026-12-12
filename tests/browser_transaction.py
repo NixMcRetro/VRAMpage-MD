@@ -76,7 +76,10 @@ window.Module=opts=>originalFactory(opts).then(core=>{
       ? {...state,supportedModelsMask:3,reason:state.modelId===2?'unsupported-mode':state.reason}
       : state;
   };
-  if(nativeSupport) core._get_vram_supported_model_mask=()=>window.__forceUnsupported?3:nativeSupport();
+  if(nativeSupport) core._get_vram_supported_model_mask=()=>{
+    if(window.__throwSupport) throw new Error('VRAM support unavailable');
+    return window.__forceUnsupported?3:nativeSupport();
+  };
   if(window.__hideRuntimeApi) {
     for(const name of ['_set_vram_fault_model','_get_vram_fault_model_state','_get_vram_supported_model_mask'])
       core[name]=undefined;
@@ -101,6 +104,44 @@ window.Module=opts=>originalFactory(opts).then(core=>{
         expect(self.page.locator("#romName")).to_have_text("ORIGINAL-VIDEO-TONE.BIN")
         expect(self.page.locator("#powerLabel")).to_have_text("CONSOLE ON")
         self.page.wait_for_function("testCore._get_logic_frame()>5")
+
+    def test_vram_activity_shortcut_and_model_limits(self):
+        self.open_core(OPTIONS.site_root / "core")
+        page = self.page
+        control = page.locator("#vramAddressActivity")
+        shortcut = page.locator("#enableVramActivity")
+        reason = page.locator("#vramActivityReason")
+        expect(control).to_be_disabled()
+        expect(reason).to_contain_text("Frame mode")
+        page.evaluate("window.__throwSupport=true")
+        expect(shortcut).to_be_hidden()
+        expect(reason).to_contain_text("Unable to check")
+        frame = page.evaluate("testCore._get_logic_frame()")
+        page.wait_for_function("before=>testCore._get_logic_frame()>before", arg=frame)
+        page.evaluate("window.__throwSupport=false")
+        page.evaluate("window.__rejectAllVram=true")
+        shortcut.click()
+        expect(control).not_to_be_checked()
+        expect(page.locator("#vramModel")).to_have_value("1")
+        page.evaluate("window.__rejectAllVram=false")
+        shortcut.click()
+        expect(control).to_be_enabled()
+        expect(control).to_be_checked()
+        expect(control).to_be_focused()
+        expect(shortcut).to_be_hidden()
+        expect(page.locator("#vramAddressActivityHelp")).to_be_visible()
+        self.assertEqual(page.evaluate("testCore._get_vram_fault_model_state().modelId"), 2)
+        page.evaluate("window.__forceUnsupported=true")
+        expect(control).to_be_disabled()
+        expect(reason).to_contain_text("Mode 5")
+        expect(shortcut).to_be_hidden()
+        page.evaluate("window.__forceUnsupported=false")
+        expect(control).to_be_enabled()
+        page.locator("#vramModel").select_option("1")
+        expect(control).to_be_disabled()
+        expect(shortcut).to_be_visible()
+        expect(page.locator("#vramAddressActivityHelp")).to_be_hidden()
+        self.assertEqual(self.errors, [])
 
     def test_runtime_model_handoffs_failures_and_export(self):
         self.open_core(OPTIONS.site_root / "core")
@@ -214,6 +255,9 @@ window.Module=opts=>originalFactory(opts).then(core=>{
         self.open_core(OPTIONS.normal_core)
         page = self.page
         self.assertTrue(page.locator('#vramModel option[value="2"]').evaluate("option=>option.disabled"))
+        expect(page.locator("#vramAddressActivity")).to_be_disabled()
+        expect(page.locator("#enableVramActivity")).to_be_hidden()
+        expect(page.locator("#vramActivityReason")).to_contain_text("core lacks")
         expect(page.locator("#transactionMetrics")).to_be_hidden()
         page.locator("#pinGrid .pin").nth(0).click()
         page.wait_for_function("testCore._get_vram_address_mask()===1")

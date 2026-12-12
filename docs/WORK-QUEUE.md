@@ -1,6 +1,6 @@
 # Development work queue
 
-Updated 11 December 2026 (Sydney). This is the current queue. **Update these sections
+Updated 12 December 2026 (Sydney). This is the current queue. **Update these sections
 in place; do not prepend historical checkpoint logs.** Exact commits, CI,
 downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).
 The root [development instructions](../AGENTS.md) remain authoritative.
@@ -41,7 +41,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 | ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
 | Work RAM activity | [#129][pr129] merged. The monitor shows address transitions or data-lane activity in the selected read/write direction. The optional physical NTSC VA6 question remains in [#73][issue73]. |
-| VRAM activity | [#128][pr128] merged. The monitor shows logical-byte address activity in Transaction mode. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
+| VRAM activity | [#128][pr128] merged. Review the browser shortcut for enabling the Transaction monitor from Frame mode. Keep the default model unchanged. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
 | Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
 | Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. [McRetro.net #514](https://github.com/NixMcRetro/mcretro.net/pull/514) deployed v0.5.3b. |
