@@ -216,6 +216,7 @@ class BrowserLogicTests(unittest.TestCase):
         ])
         choose_cartridge(page,'colour-test')
         expect(page.locator('#romName')).to_have_text('VRAMPAGE MD COLOUR TEST')
+        expect(page.locator('#screen')).to_be_focused()
         self.assertEqual(page.evaluate('mockCore.starts'),2)
         page.reload()
         expect(page.locator('#romName')).to_have_text('VRAMPAGE MD COLOUR TEST')
@@ -283,6 +284,11 @@ class BrowserLogicTests(unittest.TestCase):
             choose_cartridge(page,'local')
         chooser.value.set_files({'name':'after-cancel.bin','mimeType':'application/octet-stream','buffer':self.synthetic_rom()})
         expect(page.locator('#romName')).to_have_text('AFTER-CANCEL.BIN')
+        expect(page.locator('#screen')).to_be_focused()
+        page.keyboard.down('Enter')
+        page.wait_for_function('mockCore.inputs[15]===1', timeout=3000)
+        page.keyboard.up('Enter')
+        expect(choices).to_be_hidden()
         self.assertEqual(len(choosers),4)
 
     def test_cartridge_chooser_escape_outside_and_keyboard_do_not_control_emulator(self):

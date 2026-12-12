@@ -20,11 +20,11 @@ The footer shows the version of the build in use.
 
 ## 🎮 Built-In Cartridges
 
-The development build starts **VRAMpage MD Demo Cart v0.3.9c** automatically.
+The development build starts **VRAMpage MD Demo Cart v0.3.9h** automatically.
 It starts FM at boot, supports D-pad scene skipping, and includes **05 PSG Sound**
-and **06 FM Music Loop**. The title-screen instructions sit inside the repaired
-frame, and two borders separate the menu from the artwork. The hosted
-v0.5.3b build starts v0.3.8 and offers v0.3.9a separately.
+and **06 FM Music Loop**. Use Left or Right in the FM panel to switch between
+**Brass Transit** and **Night Drive**. Select **02 Midnight Cat** for the rotating
+cat or **07 Afterburn** for the highway.
 
 The **Choose Cartridge** menu also offers:
 - **VRAMpage MD Colour Test** — our original silent colour-pattern cartridge.
@@ -35,7 +35,7 @@ loading. Built-in choices persist for this browser-tab session; choosing a local
 file prevents automatic demo loading after refresh without storing your file.
 The demo starts its 180-second show after the menu idles. Use directions to
 select a scene and **A/B/C/START** to run it. It retains the approved captain
-portrait/logo and Chroma Reactor controls:
+portrait/logo and Prism Reactor controls:
 **A** cycles bend strengths, **B** recovers graphics, **C** maximises distortion,
 and **START** opens the menu.
 
@@ -113,7 +113,7 @@ incoming bytes before faults are applied, so a bridged or forced-low pin can
 still show activity. Sustained sound can continue between writes.
 
 The older v0.3.8 show uses PSG percussion alongside FM, so both panels can
-light together. Demo Cart v0.3.9c uses FM alone outside **05 PSG Sound**. A brief
+light together. Demo Cart v0.3.9h uses FM alone outside **05 PSG Sound**. A brief
 PSG flash can occur when the cartridge sends mute commands at startup or when
 entering the PSG demo.
 
@@ -121,7 +121,13 @@ For **SRAM (Work RAM)**, enable **Activity** and select **Address** or **Data**.
 The dots follow the selected read/write direction. A filled dot marks a bit
 that changed. [Work RAM activity details](docs/WORK-RAM-DATA.md#work-ram-activity-monitor)
 
-For **VRAM**, select the **Transaction** model and enable **Show VRAM Activity**.
+**Show VRAM Activity** is disabled in **Frame** mode because it cannot track
+individual accesses. With a cartridge running in Mega Drive VDP Mode 5, choose
+**Switch to Transaction & Enable**. This also changes how VRAM faults are applied.
+You can instead select **VRAM → Model → Transaction** and tick **Show VRAM Activity**.
+Turning the monitor off leaves the model on **Transaction**. Select **Frame**
+to return to frame projection.
+
 The dots show recent modelled CPU and DMA address activity. A filled dot marks
 an address-bit change. [VRAM activity details](docs/TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor)
 

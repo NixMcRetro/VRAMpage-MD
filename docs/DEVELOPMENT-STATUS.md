@@ -1,11 +1,49 @@
 # Development status
 
-Updated 11 December 2026 (Sydney). **Update these current sections in place; do not
+Updated 12 December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
+
+[PR #142](https://github.com/NixMcRetro/VRAMpage-MD/pull/142) merged the
+double frame and v0.3.9c default at `886d089`.
+[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981956) ·
+[CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981349)
+
+The [local v0.3.9d preview](TESTING.md#local-title-preview) passed Genesis Plus GX
+NTSC-U and PAL playback checks with the new selection strip and FM layout.
+Its SHA-256 is `7da6013f20910dedf2f20d6bd79244701b938019e5e80c2e716ecf4462998481`.
+It is outside the approved bundle.
+
+The separate [v0.3.9e audition](TESTING.md#night-drive-soundtrack-audition)
+retains that menu. Its 120 BPM score passed the NTSC-U and PAL playback and
+loop checks. ROM SHA-256 is
+`9abfcef3a263dd15efb9dfeea2de9a19a1eeabcdc90ac66d6dafc5e958a45923`.
+The owner asked to retain Night Drive as a music option.
+
+The [two-track v0.3.9f preview](TESTING.md#two-track-fm-audition) adds
+Brass Transit and retains the 23,040-byte Night Drive score unchanged.
+ROM SHA-256 is `99cbd41d66e181dbf4f1258580c6580aab6ba2a51b7b6c66ebda14ee47c25254`.
+The new arrangement and boot choice await listening feedback.
+
+The [v0.3.9g Afterburn preview](TESTING.md#afterburn-preview) passed NTSC-U
+and PAL emulator playback checks, including road animation, night switching,
+menu restoration and both FM loops. The ROM occupies 483,476 bytes of 524,288.
+SHA-256 is `4fcfb0ec7503ef65c9c6093a38d3fcd676d0931b62234decdbc1a90ed3823cbd`.
+This is an opt-in preview with no release or deployment changes.
+
+The [v0.3.9h Neon preview](TESTING.md#neon-preview) builds on
+[Afterburn](https://github.com/NixMcRetro/VRAMpage-MD/pull/146). NTSC-U and
+PAL emulator runs showed the complete 48-pose cat turn, 192 sprite formations,
+32 wireframe poses and both music loops. The 1,020,608-byte ROM fits 8 Mbit.
+SHA-256 is `35255b1b397d696ece953cf85bab1715304ba4ce1eee5fff7c4f0aaeb710f48d`.
+
+The [patchbay update](https://github.com/NixMcRetro/VRAMpage-MD/pull/148) explains unavailable VRAM
+activity and adds a [Transaction shortcut](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor).
+The default remains Frame. This change is confined to the browser and leaves
+the cartridge and runtime core unchanged.
 
 [PR #139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display
 & System, Recovery and advanced controls at main commit
@@ -139,7 +177,7 @@ the deployed package, including the same-origin source ZIP and its GitHub mirror
 [Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514) ·
 [Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48746893141)
 
-The development manifest promotes v0.3.9c as the sole built-in Demo Cart. It
+The development manifest promotes v0.3.9h as the sole built-in Demo Cart. It
 frames the title and FM Music Loop menus and shows the version once in
 Choose Cartridge. Existing tabs with the former playback cartridge selection
 automatically load the current default on refresh.

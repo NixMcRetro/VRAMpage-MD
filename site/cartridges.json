@@ -4,18 +4,24 @@
   "cartridges": [
     {
       "id": "demo",
-      "version": "0.3.9c",
+      "version": "0.3.9h",
       "displayName": "VRAMpage MD Demo Cart",
       "approved": true,
-      "path": "demo/VRAMpage-MD-Demo-Cart-v0.3.9c.bin",
+      "path": "demo/VRAMpage-MD-Demo-Cart-v0.3.9h.bin",
       "source": "demo-cart/show-lab/build_playback.py",
       "build": {
         "method": "python3",
-        "inputs": ["demo-cart/show-lab/build_show.py"],
-        "output": "demo-cart/show-lab/build/playback-preview/VRAMpage-MD-Demo-Cart-v0.3.9c.bin"
+        "inputs": [
+          "demo-cart/show-lab/build_show.py",
+          "demo-cart/show-lab/neon.py",
+          "demo-cart/show-lab/afterburn.py",
+          "demo-cart/show-lab/night_drive.py",
+          "demo-cart/show-lab/brass_transit.py"
+        ],
+        "output": "demo-cart/show-lab/build/neon/VRAMpage-MD-Demo-Cart-v0.3.9h.bin"
       },
-      "size": 174080,
-      "sha256": "6093d7451962f1ed134f220ba36326f1db60a8b72a2445df952d13ac8e6ac804",
+      "size": 1020608,
+      "sha256": "35255b1b397d696ece953cf85bab1715304ba4ce1eee5fff7c4f0aaeb710f48d",
       "license": {
         "type": "project-original",
         "attribution": "VRAMpage MD project; original program and user-approved portrait and logo assets",

@@ -1,3 +1,30 @@
+## Development Update — Demo Cart v0.3.9h
+
+- Add Spiral Tunnel, Midnight Cat, a 48-sprite planetary orbit and Prism Reactor.
+
+## Local preview — Demo Cart v0.3.9g
+
+- Add Afterburn as option 07 and replace both title holds with sunset and night highway sequences.
+
+## Local preview — Demo Cart v0.3.9f
+
+- Switch between Brass Transit and Night Drive with Left or Right in FM Music Loop.
+
+## Local preview — Demo Cart v0.3.9e
+
+- Audition Night Drive, a three-minute FM score with dedicated kick and snare voices.
+
+## Local preview — Demo Cart v0.3.9d
+
+- Highlight the selected row, align controller hints and give FM Music Loop a dedicated panel.
+
+## Development Update — Browser Patchbay
+
+- Explain why Show VRAM Activity is unavailable and offer a shortcut to switch
+  to Transaction mode and start monitoring when supported.
+- Group the chip controls and keyboard shortcuts and simplify the header.
+- Return keyboard input to the emulator after choosing a cartridge.
+
 ## Development Update — Demo Cart v0.3.9c
 
 - Frame the title menu and FM Music Loop controls with a double border.
