@@ -6,6 +6,7 @@ import neon
 
 MODE,PHASE,SPEED,STYLE,ZOOM,HOLD,X,Y,AGE,BOOST,AXIS=range(0xff0500,0xff0516,2)
 UP,DOWN,LEFT,RIGHT,B,C,A,START=(1<<i for i in range(8))
+ATTRACTION=58
 SCRATCH=0xff0900
 
 class Controls:
@@ -257,7 +258,7 @@ class Controls:
             a.w(0x2f0e) # save A6
             a.movea(6,SCRATCH)
             a.moveq(2,64)
-            with self.key(A,True): a.moveq(2,54)
+            with self.key(A,True): a.moveq(2,ATTRACTION)
             with self.key(B,True): a.moveq(2,84)
             self.get(BOOST); a.addw(0,2)
             a.moveq(5,47)
