@@ -15,7 +15,8 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-BLAST=PLAYBACK_MODE=='0.3.9g'
+NEON=PLAYBACK_MODE=='0.3.9h'
+BLAST=NEON or PLAYBACK_MODE=='0.3.9g'
 JUKEBOX=BLAST or PLAYBACK_MODE=='0.3.9f'
 NIGHT_DRIVE=JUKEBOX or PLAYBACK_MODE=='0.3.9e'
 POLISHED=NIGHT_DRIVE or PLAYBACK_MODE=='0.3.9d'
@@ -25,7 +26,8 @@ FRAMED_MENU=POLISHED or PLAYBACK_MODE=='0.3.9c'
 if PLAYBACK_PREVIEW and HOOK_PREVIEW:
     raise SystemExit('Choose one Demo Cart preview.')
 OUT = Path(__file__).resolve().parent / 'build'
-if BLAST: OUT=OUT/'afterburn'
+if NEON: OUT=OUT/'neon'
+elif BLAST: OUT=OUT/'afterburn'
 elif JUKEBOX: OUT=OUT/'jukebox'
 elif NIGHT_DRIVE: OUT=OUT/'night-drive'
 elif PLAYBACK_PREVIEW: OUT=OUT/('title-preview' if POLISHED else 'playback-preview')
@@ -189,6 +191,9 @@ if PLAYBACK_PREVIEW:
 if BLAST:
     CHOICES+=('AFTERBURN',)
     LABEL_YS+=(141,)
+if NEON:
+    import neon
+    CHOICES=('SPIRAL TUNNEL','MIDNIGHT CAT','SPRITE STORM','PRISM REACTOR')+CHOICES[4:]
 BASE_TITLE_CELLS=[int.from_bytes(TILEMAP[i:i+2],'big') for i in range(0,len(TILEMAP),2)]
 selector_pixels={}
 def label_pixels(text,x,y,colour=4):
@@ -378,9 +383,9 @@ assert all(len(x)==PHASES*60 for x in FX_SCROLLS.values())
 
 # Original v0.3.4 choreography builds on the v0.3.2 hardware effects. These are 68000-owned VDP sprites and
 # complete CRAM cycles, not simulated browser overlays or staged corruption.
-SPRITE_COUNT=20
+SPRITE_COUNT=neon.BALLS if NEON else 20
 SPRITE_VARIANTS=4
-SPRITE_PHASES=96
+SPRITE_PHASES=192 if NEON else 96
 SPRITE_TILE_COUNT=SPRITE_VARIANTS*4 # 16x16 hardware sprites require four tiles each
 
 def make_sprite_patterns():
@@ -537,7 +542,29 @@ ALL_PATTERNS=PATTERNS+b'\0'*32+b'\x00\x0F'*16+FX_PATTERNS+UI_PATTERNS+SPRITE_PAT
 assert len(ALL_PATTERNS)==(SPRITE_TILE_BASE+SPRITE_TILE_COUNT)*32
 assert len(ALL_PATTERNS)<=0xC000
 
+assert all((word&0x7FF)>=FX_BASE for scene in (tile_cells,colour_cells,sprite_cells,audio_cells) for word in scene)
+if NEON:
+    art={name:neon.backdrop(name,blank_id) for name in neon.SCENES}
+    for tiles,cells in art.values():
+        assert all((word&0x7ff)==blank_id or (word&0x7ff)*32<len(tiles) for word in cells)
+    VORTEX_MAP=art['vortex'][1]
+    AURORA_MAP=art['aurora'][1]
+    def viewport(name):
+        return [art[name][1][y*64+x] for y in range(28) for x in range(40)]
+    sprite_cells=viewport('sprites')
+    colour_cells=viewport('colour')
+    def cycle(name):
+        return b''.join(neon.palette(name,i) for i in range(PHASES))
+    for name in ('vortex','aurora'):
+        FX_PALETTES[name]=cycle(name)
+        FX_SCROLLS[name]=bytes(PHASES*60)
+    FX_PALETTES['aurora']*=2
+    COLOUR_PALETTES=cycle('colour')
+    COLOUR_SCROLLS=bytes(PHASES*60)
+    SPRITE_PALETTES=cycle('sprites')*2
+
 def sprite_sat(frame):
+    if NEON: return neon.swarm(frame,SPRITE_TILE_BASE,SPRITE_PHASES)
     records=[]
     theta=frame*math.tau/SPRITE_PHASES
     phase=frame*4/SPRITE_PHASES
@@ -571,7 +598,7 @@ def sprite_sat(frame):
 SPRITE_SAT_FRAMES=b''.join(sprite_sat(frame) for frame in range(SPRITE_PHASES))
 assert len(SPRITE_SAT_FRAMES)==SPRITE_PHASES*SPRITE_COUNT*8
 assert len(ALL_PATTERNS)<0xC000, 'Tile upload must not overlap Plane A'
-assert all((word&0x7FF)>=FX_BASE for scene in (tile_cells,colour_cells,sprite_cells,audio_cells) for word in scene)
+
 
 # This score is deliberately written as a song. The earlier experiments
 # generated similar short melodies for each visual scene, creating an
@@ -1267,6 +1294,36 @@ if PLAYBACK_PREVIEW:
     asm.movew_imm_ai(4,2)
     asm.label('preview_scene_input_end');asm.rts()
 
+if BLAST:
+    import afterburn
+    road_tiles,road_map,car,lamps,traffic,flare=afterburn.assets(blank_id)
+    assert len(road_tiles)<=len(ALL_PATTERNS)
+    dma_refs=[]
+    def road_dma(label, length=len(road_tiles)):
+        # Display off, VRAM destination zero. Patch source words after assembly.
+        words=length//2
+        for cmd in (0x8114,0x9300|(words&255),0x9400|(words>>8)):
+            asm.movew_imm_ai(0,cmd)
+        for reg in range(3):
+            asm.movew_imm_ai(0,0x9500+(reg<<8))
+            dma_refs.append((asm.here()-2,label,reg,length))
+        asm.movew_imm_ai(0,0x4000)
+        asm.movea(4,0xFF0016);asm.movew_imm_ai(4,0x0080)
+        asm.movew_a_post_ai(4,0) # Issue the final DMA command word from RAM.
+        asm.movew_imm_ai(0,0x8104)
+
+if NEON:
+    def frame_dma():
+        # Three precomputed source registers precede each HScroll record.
+        words=neon.FRAME_BYTES//2
+        for cmd in (0x8154,0x9300|(words&255),0x9400|(words>>8)):
+            asm.movew_imm_ai(0,cmd)
+        for _ in range(3): asm.movew_a_post_ai(2,0)
+        asm.movew_imm_ai(0,0x4000)
+        asm.movea(4,0xFF0016);asm.movew_imm_ai(4,0x0080)
+        asm.movew_a_post_ai(4,0)
+        asm.movew_imm_ai(0,0x8144)
+
 asm.label('run_vortex')
 asm.bsr('load_vortex')
 asm.movea(2,0xA10001);asm.moveb_ai_d(2,0);asm.andib(0,0x40)
@@ -1298,7 +1355,7 @@ asm.movea_ref(2,'scroll_vortex')
 asm.movea_ref(6,'palframes_vortex')
 asm.movew_imm_d(4,PHASES-1)
 asm.label('phase_ok_vortex')
-asm.addq(5,1)
+if not NEON: asm.addq(5,1)
 asm.bsr('poll_buttons')
 if PLAYBACK_PREVIEW:
     preview_scene_input('scene_end_vortex')
@@ -1324,10 +1381,11 @@ asm.label('start_aurora')
 asm.bsr('show_duration_aurora')
 asm.movea_ref(2,'scroll_aurora')
 asm.movea_ref(6,'palframes_aurora')
-asm.movew_imm_d(4,PHASES-1)
+asm.movew_imm_d(4,(2 if NEON else 1)*PHASES-1)
 asm.moveq(5,0)
 asm.label('tick_aurora')
 asm.bsr('wait_vblank')
+if NEON: frame_dma()
 asm.movew_imm_ai(0,0x8F20)
 asm.movel_imm_ai(0,0x78000003)
 asm.movew_imm_d(0,29)
@@ -1341,9 +1399,9 @@ asm.movew_d_ai(5,1)
 asm.dbra(4,'phase_ok_aurora')
 asm.movea_ref(2,'scroll_aurora')
 asm.movea_ref(6,'palframes_aurora')
-asm.movew_imm_d(4,PHASES-1)
+asm.movew_imm_d(4,(2 if NEON else 1)*PHASES-1)
 asm.label('phase_ok_aurora')
-asm.addq(5,1)
+if not NEON: asm.addq(5,1)
 asm.bsr('poll_buttons')
 if PLAYBACK_PREVIEW:
     preview_scene_input('scene_end_aurora')
@@ -1415,6 +1473,7 @@ asm.movew_imm_d(4,PHASES-1)
 asm.moveq(5,0) # Scene-local bend level: 0 clean, 1..3 increasingly distorted
 asm.label('tick_colour')
 asm.bsr('wait_vblank')
+if NEON: frame_dma()
 # Horizontal one-cell scrolling uses HScroll table with 32-byte autoincrement.
 asm.movew_imm_ai(0,0x8F20)
 asm.movel_imm_ai(0,0x78000003)
@@ -1558,6 +1617,16 @@ for name in ('title','vortex','aurora','sprites','colour','audio')+(('music_titl
     asm.label('load_'+name)
     asm.bsr('disable_display')
     asm.bsr('clear_sprites')
+    if NEON:
+        if name in art:
+            road_dma('tiles_'+name,len(art[name][0]))
+            if name in ('aurora','vortex'):
+                asm.movel_imm_ai(0,0xC0000000)
+                asm.movea_ref(2,'palframes_'+name)
+                asm.movew_imm_d(0,63);asm.bsr('copy_words')
+        elif name=='title':
+            road_dma('patterns',blank_id*32)
+        asm.bsr('clear_hscroll')
     asm.movel_imm_ai(0,0x40000003) # VRAM $C000
     asm.movea_ref(2,'map_'+name)
     asm.movew_imm_d(0,2047);asm.bsr('copy_words')
@@ -1615,23 +1684,6 @@ for name,seconds in (('vortex',30),('aurora',30),('sprites',35),('colour',40)):
     asm.rts()
 
 if BLAST:
-    import afterburn
-    road_tiles,road_map,car,lamps,traffic,flare=afterburn.assets(blank_id)
-    assert len(road_tiles)<=len(ALL_PATTERNS)
-    dma_refs=[]
-    def road_dma(label):
-        # Display off, VRAM destination zero. Patch source words after assembly.
-        words=len(road_tiles)//2
-        for cmd in (0x8114,0x9300|(words&255),0x9400|(words>>8)):
-            asm.movew_imm_ai(0,cmd)
-        for reg in range(3):
-            asm.movew_imm_ai(0,0x9500+(reg<<8))
-            dma_refs.append((asm.here()-2,label,reg))
-        asm.movew_imm_ai(0,0x4000)
-        asm.movea(4,0xFF0016);asm.movew_imm_ai(4,0x0080)
-        asm.movew_a_post_ai(4,0) # Issue the final DMA command word from RAM.
-        asm.movew_imm_ai(0,0x8104)
-
     for name,seconds in (('show_intro',20),('show_finale',25)):
         asm.label(name)
         asm.bsr(name+'_setup');asm.bra('road_start')
@@ -1897,11 +1949,11 @@ for name,cell in [('title',title_cells),('vortex',VORTEX_MAP),('aurora',AURORA_M
 if PLAYBACK_PREVIEW:
     asm.append('map_music_title',full_map(music_title_cells))
 for name in ('vortex','aurora'):
-    asm.append('scroll_'+name,FX_SCROLLS[name])
+    if not NEON or name!='aurora': asm.append('scroll_'+name,FX_SCROLLS[name])
     asm.append('palframes_'+name,FX_PALETTES[name])
 asm.append('satframes_sprites',SPRITE_SAT_FRAMES)
 asm.append('palframes_sprites',SPRITE_PALETTES)
-asm.append('scroll_colour',COLOUR_SCROLLS)
+if not NEON: asm.append('scroll_colour',COLOUR_SCROLLS)
 asm.append('palframes_colour',COLOUR_PALETTES)
 
 for level in range(1,BEND_LEVELS+1):
@@ -1912,10 +1964,27 @@ if BLAST:
     asm.append('show_finale_sky',afterburn.palette(True))
     asm.append('road_map',road_map)
     asm.append('road_motion',afterburn.motion(car,lamps,traffic,flare))
-    asm.append('road_tiles',road_tiles)
-    for pos,label,reg in dma_refs:
+    def dma_blob(label,data):
+        # ROM-to-VRAM DMA cannot cross a 128 KiB source boundary.
+        if asm.here()%0x20000+len(data)>0x20000:
+            asm.data.extend(bytes(-asm.here()%0x20000))
+        asm.append(label,data)
+    dma_blob('road_tiles',road_tiles)
+    if NEON:
+        for name,(tiles,_) in art.items():
+            dma_blob('tiles_'+name,tiles)
+        for name,count in neon.POSES.items():
+            controls=bytearray()
+            for i in range(count):
+                label=name+'_pose_'+str(i)
+                dma_blob(label,neon.pose(name,i))
+                address=asm.labels[label]//2
+                regs=struct.pack('>3H',*(0x9500+256*j+((address>>(8*j))&255) for j in range(3)))
+                controls.extend((regs+bytes(60))*((PHASES*2 if name=='aurora' else PHASES)//count))
+            asm.append('scroll_'+name,controls)
+    for pos,label,reg,length in dma_refs:
         addr=asm.labels[label]
-        assert addr%2==0 and addr%0x20000+len(road_tiles)<=0x20000
+        assert addr%2==0 and addr%0x20000+length<=0x20000
         asm.data[pos+1]=(addr>>(1+8*reg))&255
 rom=asm.final()
 # Header is installed only after byte offsets/branches are fixed.
@@ -2017,11 +2086,15 @@ if JUKEBOX:
         fmAlgorithms=[p[1]&7 for p in brass_transit.PATCHES],
         fmPatchOperators={name:ops for name,_,ops in brass_transit.PATCHES})
 if BLAST:
-    assert len(rom)<=512*1024
+    assert len(rom)<=(1024 if NEON else 512)*1024
     report['music']['scenes']=[('Afterburn',20),*SHOW_SCENES[1:-1],('Afterburn Night',25)]
     report['loopScenes']=['afterburn','vortex','aurora','sprites','colour','afterburn-night']
     report['afterburn']=dict(frames=afterburn.FRAMES,scrollLines=afterburn.HEIGHT,
         patternBytes=len(road_tiles),sprites=afterburn.SPRITES)
     report['restrictions'][0]='Local Afterburn preview only'
+if NEON:
+    report['music']['scenes']=[('Afterburn',20),*zip(CHOICES[:4],(30,30,35,40)),('Afterburn Night',25)]
+    report['loopScenes']=['afterburn','tunnel','cat','sprites','prism','afterburn-night']
+    report['restrictions'][0]='Local Neon preview only'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))

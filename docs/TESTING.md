@@ -1939,3 +1939,22 @@ frame from a 384-frame table, updates a palette bank and draws 14 sprites.
 DMA loads the road tiles and restores the original patterns on exit.
 Check for continuous motion across palette changes, legible menus on return
 and intact audio. Emulator checks do not establish physical console timing.
+
+# Neon preview
+
+```sh
+VRAMPAGE_PLAYBACK_PREVIEW=0.3.9h python3 demo-cart/show-lab/build_show.py
+node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --neon
+```
+
+Load the binary in `demo-cart/show-lab/build/neon/`. Choose **02 Midnight Cat**
+for a 48-pose turn, then Right for **03 Sprite Storm** and **04 Prism Reactor**.
+A cycles the reactor bends, B restores the normal palette and C selects the
+strongest bend. Start returns to the menu. **01 Spiral Tunnel** uses palette
+cycling. Options 05–07 retain the sound demos and Afterburn.
+
+The builder projects the cat and nested cubes into 96×96 tile frames. The
+68000 streams each frame to VRAM using DMA. Test both regions for complete
+turns, correct scene changes, music progress and restoration of the title.
+The extra frames move this preview to an 8 Mbit cartridge budget. Physical
+console timing remains unverified.
