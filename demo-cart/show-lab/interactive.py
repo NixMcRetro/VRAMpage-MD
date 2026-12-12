@@ -234,8 +234,17 @@ class Controls:
 
     def gravity(self):
         a=self.a
-        self.adjust(X,-108,108,LEFT,RIGHT,3)
-        self.adjust(Y,-78,78,UP,DOWN,3)
+        for addr,limit,minus,plus in ((X,108,LEFT,RIGHT),(Y,78,UP,DOWN)):
+            self.adjust(addr,-limit,limit,minus,plus,3)
+            # Let the formation drift back to centre after the pad is released.
+            skip=self.tag()
+            a.movew_d_d(3,1); a.andiw(1,minus|plus|A|B); a.bne(skip)
+            self.get(addr,1); a.w(0xe641) # ASR.W #3,D1
+            a.w(0x9041); self.clamp(-limit,limit)
+            a.cmpiw(0,8); a.branch(0x6c00,skip+'_save')
+            a.cmpiw(0,-8); a.branch(0x6f00,skip+'_save')
+            a.moveq(0,0); a.label(skip+'_save')
+            self.save(addr); a.label(skip)
         with self.key(C): self.put(BOOST,48)
         self.get(BOOST); a.beq('no_burst')
         a.subq(0); self.save(BOOST)
@@ -248,14 +257,20 @@ class Controls:
             a.w(0x2f0e) # save A6
             a.movea(6,SCRATCH)
             a.moveq(2,64)
-            with self.key(A,True): a.moveq(2,50)
+            with self.key(A,True): a.moveq(2,54)
             with self.key(B,True): a.moveq(2,84)
             self.get(BOOST); a.addw(0,2)
             a.moveq(5,47)
             a.label('project_dot')
             for addr,base in ((Y,232),(X,280)):
                 a.w(0x301a); a.addiw(0,-base)
+                # Pull horizontally tighter than vertically to respect the
+                # twenty-sprite scanline limit. Stretch wide on repulsion.
+                if addr==X:
+                    with self.key(A,True): a.addiw(2,-16)
                 a.w(0xc1c2) # MULS.W D2,D0
+                if addr==X:
+                    with self.key(A,True): a.addiw(2,16)
                 a.w(0xec80) # ASR.L #6,D0
                 self.get(addr,1); a.addw(1,0); a.addiw(0,base)
                 self.clamp(1,511)
@@ -368,7 +383,7 @@ class Controls:
                 stream.extend((regs+bytes(60))*steps)
             a.append(label,stream)
         def small(i):
-            head=neon.cat(math.tau*i/24,pulse=True)
+            head=neon.cat(math.tau*i/24,pulse=True,play=True)
             p=[bytearray([1])*96 for _ in range(96)]
             for y in range(64):
                 for x in range(64): p[16+y][16+x]=head[3*y//2][3*x//2]

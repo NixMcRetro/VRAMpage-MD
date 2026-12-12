@@ -2161,7 +2161,7 @@ if BLAST:
             controls=bytearray()
             for i in range(count):
                 label=name+'_pose_'+str(i)
-                dma_blob(label,neon.pose(name,i,pulse=MORPH))
+                dma_blob(label,neon.pose(name,i,pulse=MORPH,play=INTERACTIVE))
                 address=asm.labels[label]//2
                 regs=struct.pack('>3H',*(0x9500+256*j+((address>>(8*j))&255) for j in range(3)))
                 controls.extend((regs+bytes(60))*((PHASES*2 if name=='aurora' else PHASES)//count))
@@ -2317,6 +2317,9 @@ if DECK:
     if SYNC:
         report['music']['scenes']=[('Afterburn',20),*zip(CHOICES[:4],(v for _,v in visual_times)),('Afterburn Night',finale_time)]
     report['payloadBytes']=payload_size
+if INTERACTIVE:
+    report['show'].update(takeover='A/B/C during a visual, Start exits',service='A+B+C+Start')
+    report['music'].update(psgModes=psg_lab.MODES,tempoRangeBPM=[60,180],phraseRows=32)
     report['restrictions'][0]='Local 16 Mbit preview only'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))
