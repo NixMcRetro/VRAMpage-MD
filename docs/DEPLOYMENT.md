@@ -1,14 +1,8 @@
-## v0.5.2 — Published Release
-
-The v0.5.2 release includes the full Demo Cart v0.3.8 and the browser and FM fixes.
-[PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) records integration
-and [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118) records publication
-from the verified release commit. McRetro.net's v0.5.1 deployment has a separate
-approval history.
+## v0.5.3 with Demo Cart v0.4.0
 
 Release assets are
-[VRAMpage-MD-v0.5.2-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip),
-[VRAMpage-MD-v0.5.2-corresponding-source.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-corresponding-source.zip)
+[VRAMpage-MD-v0.5.3-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip),
+[VRAMpage-MD-v0.5.3-corresponding-source.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip)
 and [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt).
 Keep every manifest-approved cartridge, matching cartridge/emulator source,
 notices, compiled JS/WASM, local server, START.command and instructions in the

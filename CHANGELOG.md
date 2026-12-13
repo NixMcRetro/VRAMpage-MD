@@ -1,3 +1,7 @@
+## v0.5.3 — Demo Cart v0.4.0
+
+See [release notes](docs/RELEASE-NOTES-v0.5.3.md) and [controls](docs/INTERACTIVE-CART.md).
+
 ## Development Update — Demo Cart v0.3.9h
 
 - Add Spiral Tunnel, Midnight Cat, a 48-sprite planetary orbit and Prism Reactor.

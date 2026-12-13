@@ -50,3 +50,9 @@ carry a rebuildable source snapshot under `source/cartridges/`.
 The preserved Colour Test README refers to the original download's
 `SHA256SUMS.txt`. In these bundles the authoritative cartridge checksum is
 in `site/cartridges.json`; the README is retained as historical provenance.
+
+## Demo Cart v0.4.0
+
+The owner approved distribution with VRAMpage MD. SAKURA06.MID was
+sequenced by Nix McRetro. The included score contains timed note events
+for the Mega Drive arrangement. No synthesizer samples are included.
