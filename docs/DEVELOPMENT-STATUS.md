@@ -1,11 +1,15 @@
 # Development status
 
-Updated 12 December 2026 (Sydney). **Update these current sections in place; do not
+Updated 13 December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
+
+[PR #155](https://github.com/NixMcRetro/VRAMpage-MD/pull/155) targets v0.5.3 with Demo Cart v0.4.0, including the reset focus fix and [interactive controls](INTERACTIVE-CART.md).
+
+## Previous development builds
 
 [PR #142](https://github.com/NixMcRetro/VRAMpage-MD/pull/142) merged the
 double frame and v0.3.9c default at `886d089`.
@@ -177,7 +181,7 @@ the deployed package, including the same-origin source ZIP and its GitHub mirror
 [Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514) ·
 [Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48746893141)
 
-The development manifest promotes v0.3.9h as the sole built-in Demo Cart. It
+The development manifest promotes v0.4.0 as the sole built-in Demo Cart. It
 frames the title and FM Music Loop menus and shows the version once in
 Choose Cartridge. Existing tabs with the former playback cartridge selection
 automatically load the current default on refresh.

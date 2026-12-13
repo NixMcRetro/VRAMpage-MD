@@ -31,7 +31,9 @@ assert.equal(rom.toString('ascii', 0x120, 0x150).trimEnd(), `VRAMPAGE MD DEMO CA
 assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CART v${betaVersion}`);
 
 (async () => {
-  for (const [region, fps] of [[1, 60], [2, 50]]) {
+  const regions = [[1, 60], [2, 50]];
+  if (approved) regions.unshift([1,60,true], [2,50,true]);
+  for (const [region, fps, garden] of regions) {
     const core = await require(coreFile)({locateFile: name => path.join(path.dirname(coreFile), name)});
     core._init();
     assert.equal(core._set_region_request(region), 0);
@@ -114,6 +116,22 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
         for (let x = 89; x < 256; x++)
           assert.equal(pixel(x, y), rail, `continuous footer rail at (${x}, ${y})`);
       }
+    }
+    if (garden) {
+      run(38);
+      press('up'); checkTitleFrames(7);
+      press('A'); run(30);
+      assert.equal(word(20),2);
+      press('B'); press('C');
+      assert.deepEqual([word(0x800),word(0x802)],[1,1]);
+      for (let i=1;i<=5;i++) {
+        press('A'); run(20);
+        assert.equal(word(0x804),i%5);
+      }
+      press('START'); run(40);
+      assert.equal(word(0x802),0);
+      checkTitleFrames(7);
+      continue;
     }
     if (version === '0.3.9m' || interactive) {
       const cuts = [];
