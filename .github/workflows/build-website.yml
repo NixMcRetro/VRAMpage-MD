@@ -3,6 +3,13 @@ name: Build VRAMpage MD website bundle
 # Builds only in the VRAMpage repository. NEVER publishes to McRetro.net.
 on:
   workflow_call:
+    inputs:
+      beta_version:
+        type: string
+        required: false
+      source_ref:
+        type: string
+        required: false
   workflow_dispatch:
     inputs:
       beta_version:
@@ -21,6 +28,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
       - name: Ensure build dependencies
         shell: bash
         run: |
@@ -248,6 +257,8 @@ jobs:
         browser: [firefox, webkit]
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
