@@ -235,9 +235,15 @@ class BrowserLogicTests(unittest.TestCase):
     def test_cartridge_picker_cancels_pending_demo_even_when_dismissed(self):
         page=self.new_page(demo_rom=True,stalled_demo=True)
         page.wait_for_function("typeof window.__resumeDemoFetch==='function'")
+        # Keep interception enabled between cancellation and reopening, as in
+        # the direct-click/keyboard cartridge-picker regression below.
+        choosers=[]
+        page.on('filechooser',lambda chooser:choosers.append(chooser))
         with page.expect_file_chooser() as chooser:
             choose_cartridge(page,'local')
         chooser.value.set_files([])
+        self.assertFalse(page.locator('#cartridgeChooser').evaluate('node=>node.open'))
+        expect(page.locator('#cartridgeChooser > summary')).to_be_focused()
         page.evaluate('window.__resumeDemoFetch()')
         page.wait_for_timeout(100)
         self.assertEqual(page.evaluate('mockCore.starts'),0)
@@ -246,6 +252,8 @@ class BrowserLogicTests(unittest.TestCase):
             choose_cartridge(page,'local')
         chooser.value.set_files({'name':'private-local.bin','mimeType':'application/octet-stream','buffer':self.synthetic_rom()})
         expect(page.locator('#romName')).to_have_text('PRIVATE-LOCAL.BIN')
+        self.assertEqual(len(choosers),2)
+        self.assertEqual(page.evaluate('mockCore.starts'),1)
 
     def test_cartridge_picker_direct_click_enter_space_cancel_and_reopen(self):
         page=self.page
@@ -2606,6 +2614,30 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.evaluate("stepTestFrame()")
         self.assertEqual(self.page.evaluate("ramActivity.access"), [1, 2, 0, 3, 0])
         expect(self.page.locator('#workRamActivityHelp')).to_be_hidden()
+
+    def test_first_experiment_guide_is_keyboard_accessible_and_inert(self):
+        self.page.close()
+        self.page = self.new_page(circuit_config=True)
+        self.load_rom()
+        page = self.page
+        guide = page.locator('#firstExperiment')
+        summary = guide.locator('summary')
+        calls = '[mockCore.starts,mockCore.vramModel.calls.length,mockCore.logic.setterCalls.length,mockCore.psg.calls.length,mockCore.fm.calls.length]'
+        before = page.evaluate(calls)
+        self.assertFalse(guide.evaluate('el=>el.open'))
+        summary.focus()
+        page.keyboard.press('Enter')
+        self.assertTrue(guide.evaluate('el=>el.open'))
+        expect(guide.locator('ol')).to_be_visible()
+        for target in ('patchbay', 'recovery'):
+            expect(guide.locator('a[href="#' + target + '"]')).to_be_visible()
+            self.assertEqual(page.locator('#' + target).count(), 1)
+        page.set_viewport_size({'width': 360, 'height': 740})
+        self.assertTrue(guide.evaluate('el=>el.scrollWidth <= el.clientWidth + 1'))
+        summary.focus()
+        page.keyboard.press('Space')
+        self.assertFalse(guide.evaluate('el=>el.open'))
+        self.assertEqual(page.evaluate(calls), before)
 
     def test_chip_workbench_shows_four_compact_chips_at_mac_viewport(self):
         self.page.close()
