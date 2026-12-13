@@ -83,6 +83,17 @@
             <span><strong>Faults</strong> 1–9 toggle / Shift+1–9 hold / 0 next chip</span>
             <span><strong>Pause</strong> P</span>
           </p>
+          <details id="firstExperiment" class="first-experiment">
+            <summary>First Experiment · Flashing Images &amp; Sound</summary>
+            <p>Faults can cause rapid flashing, abrupt loud sounds, freezes and persistent corruption. Keep volume low and stop if uncomfortable.</p>
+            <ol>
+              <li>Wait for the Demo Cart to start, or choose Colour Test for a silent experiment.</li>
+              <li>In the <a href="#patchbay">Patchbay</a>, choose VRAM → Leg Action → Cut / Reconnect, then select one address contact. Observe the display.</li>
+              <li>Select the same contact again to reconnect it. Corrupted memory may remain even with the fault off.</li>
+              <li>Use <a href="#recovery">Recovery</a> → Disconnect All Faults to clear remaining connections, or Clean Restart to start the cartridge again.</li>
+            </ol>
+            <p>Try one fault at a time. The contacts represent conceptual digital signals, not a physical motherboard pinout. Opening this guide never changes emulator settings.</p>
+          </details>
           <p id="faultHint" class="fault-hint" hidden>A previous VRAM fault may have changed VRAM. Clean Restart resets emulation; it cannot correct missing emulator output rows.</p>
         </div>
       </section>
@@ -208,7 +219,7 @@
             <button id="logicCpuResetBtn" type="button" disabled title="CPU-only reset: clears RAM/VRAM faults, preserves PSG/FM faults, and keeps the current run state.">CPU Reset</button>
             <button id="resetBtn" type="button" disabled title="Disconnect faults and reboot from the same cartridge">Clean Restart</button>
           </div>
-          <p class="recovery-caption">Disconnect clears faults without rebooting. CPU Reset clears RAM and VRAM faults but keeps audio faults. Clean Restart clears faults and discards the checkpoint.</p>
+          <p class="recovery-caption">Disconnect All Faults clears connections without rebooting; it does not undo corrupted memory or chip state. CPU Reset clears RAM and VRAM faults but keeps audio faults and RAM contents. Clean Restart reboots the cartridge, clears faults and discards the session checkpoint.</p>
           <div class="logic-actions recovery-actions">
             <button id="logicResumeBtn" class="recovery-switch" type="button" aria-pressed="true">Force Resume: On</button>
             <button id="armCpuRecoveryBtn" class="recovery-switch" type="button" aria-pressed="true">CPU Recovery: On</button>
