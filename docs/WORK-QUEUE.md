@@ -22,6 +22,7 @@ RAM research and soak evidence when the relevant source is unchanged.
 | --- | --- | --- |
 | Guided first experiment / Firefox picker gate | [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156); repeated second-picker timeout; guide regression passed | Verify permanent filechooser interception with both trusted openings, cancellation, unchanged ROM precedence, exact events/start count, full protected checks, CodeQL and independent review before merge |
 | Play / Workbench / Laboratory views | Verified integration of PR #156 | Presentation only; preserve one session, active faults, recovery access, checkpoints, audio and input; default layout unchanged; desktop and mobile browser regressions |
+| Sakura piano roll header spacing | Owner screenshot, 14 December 2026 | Opt-in Demo Cart v0.4.1; 14px clear header gap in actual NTSC/PAL frames, full interactive playback tests, old approved v0.4.0 digest unchanged; no promotion until verified and approved |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
 | Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
 

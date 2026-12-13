@@ -4,18 +4,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
 const approved = process.argv[3] === undefined;
-const version = approved ? '0.4.0' : process.argv[3]?.match(/^--(0\.3\.9[j-ms])$/)?.[1];
-const interactive = approved || version === '0.3.9s';
+const candidate = process.argv[3] === '--0.4.1';
+const fullInteractive = approved || candidate;
+const version = approved ? '0.4.0' : candidate ? '0.4.1' : process.argv[3]?.match(/^--(0\.3\.9[j-ms])$/)?.[1];
+const interactive = fullInteractive || version === '0.3.9s';
 const scope = !!version || process.argv[3] === '--psg-scope';
-const neon = scope || approved || process.argv[3] === '--neon';
+const neon = scope || fullInteractive || process.argv[3] === '--neon';
 const blast = neon || process.argv[3] === '--afterburn';
-const rows = approved ? 8 : blast ? 7 : 6;
+const rows = fullInteractive ? 8 : blast ? 7 : 6;
 const jukebox = blast || process.argv[3] === '--jukebox';
 const nightDrive = jukebox || process.argv[3] === '--night-drive';
 const polish = nightDrive || process.argv[3] === '--title-preview';
 const preview = path.join('demo-cart/show-lab/build', version || (scope ? 'psg-scope' : neon ? 'neon' : blast ? 'afterburn' : jukebox ? 'jukebox' : nightDrive ? 'night-drive' : polish ? 'title-preview' : 'playback-preview'));
 const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'rom_report.json')));
-if (approved) assert.equal(betaVersion,"0.4.0"); else assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
+if (fullInteractive) assert.equal(betaVersion,version); else assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
 const rom = fs.readFileSync(path.join(preview, romFile));
 const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
@@ -32,7 +34,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
 
 (async () => {
   const regions = [[1, 60], [2, 50]];
-  if (approved) regions.unshift([1,60,true], [2,50,true]);
+  if (fullInteractive) regions.unshift([1,60,true], [2,50,true]);
   for (const [region, fps, garden] of regions) {
     const core = await require(coreFile)({locateFile: name => path.join(path.dirname(coreFile), name)});
     core._init();
@@ -68,7 +70,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     function checkMusicPanel() {
       if (!version) return checkTitleFrames();
-      assert.equal(rom.length, approved ? 4194304 : 2097152);
+      assert.equal(rom.length, fullInteractive ? 4194304 : 2097152);
       assert.equal(rom.readUInt32BE(0x1a4), rom.length-1);
       const levels = Array.from({length:6},()=>new Set());
       const beats = new Set();
@@ -103,7 +105,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
           assert.notEqual(pixel(25, 127) & 0xffffff, 0, "FM artwork visible");
         }
         for (let row = 0; selected >= 0 && row < rows; row++) {
-          const y = approved ? 69 + 10 * row : 67 + 12 * row;
+          const y = fullInteractive ? 69 + 10 * row : 67 + 12 * row;
           for (let x = 12; x < 140; x++)
             assert.equal(Boolean(pixel(x, y) & 0xffffff), row === selected, 'single complete selection strip');
           if (row === selected)
@@ -127,6 +129,20 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
       for (let i=1;i<=5;i++) {
         press('A'); run(20);
         assert.equal(word(0x804),i%5);
+        if (candidate && i===4) {
+          const base = core._get_frame_buffer_ref();
+          const pixel = (x,y) => memory.getUint32(base+4*(640*y+x),true);
+          const bg = pixel(165,8);
+          let titleInk=0, subtitleInk=0;
+          for (let y=10; y<24; y++) {
+            for (let x=160; x<174; x++) assert.equal(pixel(x,y),bg,`clear header gap at ${x},${y}`);
+            for (let x=16; x<158; x++) titleInk += Number(pixel(x,y)!==bg);
+            for (let x=174; x<304; x++) subtitleInk += Number(pixel(x,y)!==bg);
+            for (let x=304; x<320; x++) assert.equal(pixel(x,y),bg,'subtitle fits right margin');
+          }
+          assert.ok(titleInk>100 && subtitleInk>50,'both header labels are actually rendered');
+          console.log(`PASS: Sakura piano roll separated header, region ${region}`);
+        }
       }
       press('START'); run(40);
       assert.equal(word(0x802),0);
@@ -176,11 +192,11 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
           press('C'); assert.equal(state(2),1);
         } else if (scene===2) {
           for (let i=0;i<18;i++) frame('left');
-          assert.equal(state(2),approved ? 65534 : 65524);
+          assert.equal(state(2),fullInteractive ? 65534 : 65524);
           press('down'); assert.equal(state(4),1);
           press('B'); assert.equal(state(3),1);
           press('A'); assert.equal(state(1),20);
-          press('C'); assert.ok(state(2)>=(approved ? 1 : 10));
+          press('C'); assert.ok(state(2)>=(fullInteractive ? 1 : 10));
         } else if (scene===3) {
           for (let i=0;i<30;i++) frame('right');
           assert.equal(state(6),90);
@@ -205,7 +221,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
         press('START'); run(12);
         checkTitleFrames(scene===0 ? 6 : scene-1);
         press('down');
-        if (approved && scene===0) press('down');
+        if (fullInteractive && scene===0) press('down');
       }
     }
     if (neon) {
@@ -241,7 +257,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
     }
     press('up');
     if (blast) {
-      if (approved) { checkTitleFrames(7); press('up'); }
+      if (fullInteractive) { checkTitleFrames(7); press('up'); }
       checkTitleFrames(6);
       press('A');
       run(12);
