@@ -45,7 +45,23 @@ jobs:
             exit 1
           fi
 
+  cartridge-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and verify manifest-approved cartridges once
+        run: python3 scripts/build-demo-cart.py
+      - name: Export only approved generated ROMs
+        run: python3 scripts/cartridge_artifact.py export "$RUNNER_TEMP/approved-cartridges"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: approved-cartridges
+          path: ${{ runner.temp }}/approved-cartridges/
+          if-no-files-found: error
+          retention-days: 1
+
   browser-tests:
+    needs: cartridge-build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -80,8 +96,12 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.browser-cache.outputs.cache-primary-key }}
-      - name: Build and verify manifest-approved cartridges
-        run: python3 scripts/build-demo-cart.py
+      - uses: actions/download-artifact@v8
+        with:
+          name: approved-cartridges
+          path: ${{ runner.temp }}/approved-cartridges
+      - name: Verify and stage same-run approved cartridges
+        run: python3 scripts/cartridge_artifact.py import "$RUNNER_TEMP/approved-cartridges"
       - name: Run ${{ matrix.browser }} layout and input tests
         run: python tests/browser_display.py --browser ${{ matrix.browser }} --artifacts artifacts/browser
       - name: Run ${{ matrix.browser }} logic interface tests
