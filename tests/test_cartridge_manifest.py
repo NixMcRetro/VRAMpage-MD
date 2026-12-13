@@ -15,6 +15,9 @@ from cartridges import (CartridgeError, STATIC_FILES, approved_assets, build_car
                         source_paths, stage_site, validate_manifest, verify_site)
 
 
+from cartridge_artifact import export_roms, import_roms
+
+
 class CartridgeManifestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -32,6 +35,42 @@ class CartridgeManifestTests(unittest.TestCase):
             if not target.exists():
                 target.parent.mkdir(parents=True,exist_ok=True)
                 target.write_bytes(b'\0asmfixture' if relative.endswith('.wasm') else b'static fixture')
+
+    def test_component_artifact_round_trip_and_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'checkout'
+            self.fixture(root)
+            artifact = Path(directory) / 'artifact'
+            export_roms(artifact, root)
+            expected = {cart['path'] for cart in self.manifest['cartridges']}
+            self.assertEqual({p.relative_to(artifact).as_posix()
+                              for p in artifact.rglob('*') if p.is_file()}, expected)
+            for relative in expected:
+                (root / 'site' / relative).unlink()
+            import_roms(artifact, root)
+            before = {p: (root / 'site' / p).read_bytes() for p in expected}
+            relative = sorted(expected)[-1]
+            target = artifact / relative
+            original = target.read_bytes()
+            for mutation in ('missing', 'corrupt', 'extra', 'symlink'):
+                extra = artifact / 'demo/extra.bin'
+                if mutation == 'missing':
+                    target.unlink()
+                elif mutation == 'corrupt':
+                    target.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+                elif mutation == 'extra':
+                    extra.write_bytes(b'unapproved')
+                else:
+                    target.unlink()
+                    target.symlink_to(root / 'site' / relative)
+                with self.subTest(mutation=mutation), self.assertRaises(CartridgeError):
+                    import_roms(artifact, root)
+                self.assertEqual(before, {p: (root / 'site' / p).read_bytes() for p in expected})
+                if extra.exists():
+                    extra.unlink()
+                if target.is_symlink():
+                    target.unlink()
+                target.write_bytes(original)
 
     def test_all_outputs_reproduce_manifest_identities_and_region_headers(self):
         for entry in self.manifest['cartridges']:

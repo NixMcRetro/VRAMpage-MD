@@ -7,6 +7,8 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
+VRAMpage MD [v0.5.3d](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3d) is published from `bd42fea8455ec4c58f21cde960d2fa4d9cbf3ee2`. [Website PR #586](https://github.com/NixMcRetro/mcretro.net/pull/586) merged; [deployment and live-byte verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/49151624283) passed. The separate [Sakura header candidate PR #157](https://github.com/NixMcRetro/VRAMpage-MD/pull/157) has green source checks at `3fc66060c40395669f18d777340d51e90da95015`; promotion remains separate. The [component pipeline pilot](COMPONENT-PIPELINES.md) shares same-run approved ROMs among browser tests only; full integration remains mandatory.
+
 [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156), guided first
 experiment: native collapsed help, recovery navigation and clearer consequences.
 At head `845ff968983bbffd2362bb50a8840a4bfb7bb539`,
