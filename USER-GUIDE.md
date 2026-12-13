@@ -47,6 +47,12 @@ not update published downloads or the live website.
 
 ## 🎮 Try It
 
+In the development workbench, open **First Experiment** beneath the keyboard
+shortcuts for a guided VRAM contact experiment and recovery links. It does not
+apply any fault automatically. Faults may produce rapid flashing, sudden loud
+sounds, freezes, or corruption that persists after disconnection. Keep volume
+low; use Colour Test for a silent starting point.
+
 In development builds with the reorganised workbench, open **Display & System**
 for raw output, region, and FM output model. The heading shows when a change
 needs **Clean Restart**. On a narrow screen, **Faults** jumps to the chip panels.
