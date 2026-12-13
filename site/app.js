@@ -71,7 +71,7 @@
   let coreReadyPromise, cartridgeManifestPromise;
   let romIdentity = null;
   const CORE_PIN = '6090aff9e9b2f578cd28882bd4571d2e35b1d674';
-  const APPLICATION_VERSION = '0.5.2';
+  const APPLICATION_VERSION = '0.5.3';
   let buildInfo = {status:'unavailable',applicationVersion:APPLICATION_VERSION,sourceCommit:null};
   loadBuildInfo().then(info=>{buildInfo=info;});
 
@@ -2873,7 +2873,7 @@
       schemaVersion:1,
       machine:machineObservation(),
       build:{...buildInfo},
-      modelVersion:'0.5.2-experimental',
+      modelVersion:'0.5.3-experimental',
       vramFault:{kind:vramAddressMask?'address-stuck-low':actualPair()?'address-bridge':'none',
         addressMask:vramAddressMask,lines:vramLines(vramAddressMask),bridge:actualPair()?[...actualPair()]:null},
       vramAddressLineChanges:vramAddressLineChanges.map(entry=>({...entry})),
@@ -3674,15 +3674,22 @@
     } else void loadBuiltInCartridge(id);
   }
 
+  function finishManualReset(focused) {
+    if (pressed.delete('Enter')) checkpointBlockedKeys.add('Enter');
+    if (document.activeElement===focused) canvas.focus({preventScroll:true});
+  }
+
   async function cleanRestart() {
     if (!romBytes) return;
-    ++romLoadGeneration;
+    const focused=document.activeElement;
+    const generation=++romLoadGeneration;
     try {
       await startCartridge(romBytes,loadedName,{cleanRestart:true});
       possibleVramResidue = false;
       updateFaultUI();
       setLogicStatus(logicApiAvailable ? 'Clean Restart: VRAM/Work RAM faults cleared; counters reset.' : 'Rebuild core for logic faults');
       stamp('Clean Restart: VRAM/Work RAM reset; all fault domains disconnected');
+      if (generation===romLoadGeneration) finishManualReset(focused);
     } catch (error) { stamp(`Restart failed: ${error.message}`); }
   }
 
@@ -3717,6 +3724,8 @@
       if (/^Digit[1-9]$/.test(code) && keyboardTarget==='VRAM' &&
           event.target.closest('[data-ram-frame-pair]')) return;
       if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter'].includes(code))event.preventDefault();
+      // Enter's initial downstroke may have activated a button before focus returned to the game.
+      if (code==='Enter' && event.repeat && !pressed.has(code)) return;
       if (/^Digit[0-9]$/.test(code)) {
         event.preventDefault();
         if (event.repeat) return;
@@ -3889,7 +3898,8 @@
       forceResumeEnabled=!forceResumeEnabled;resetCpuRecoveryObservation();updateLogicControls();
     });
     $('logicCpuResetBtn').addEventListener('click',()=>{
-      recoverLogicCPU(2);
+      const focused=document.activeElement;
+      if (recoverLogicCPU(2)) finishManualReset(focused);
       $('randomiserStatus').textContent=$('logicStatus').textContent;
     });
     $('saveCheckpointBtn').addEventListener('click',saveCheckpoint);
