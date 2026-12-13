@@ -1,9 +1,6 @@
 # Versioning policy
 
-`VERSION` is **0.5.2**, the [latest published application release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.2).
-It bundles the full Demo Cart v0.3.8. The [release audit](https://github.com/NixMcRetro/VRAMpage-MD/pull/118)
-records verification, published checksums and publication. McRetro.net serves
-the [v0.5.3b prerelease](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3b).
+`VERSION` is **0.5.3**, paired with Demo Cart v0.4.0. See [release notes](RELEASE-NOTES-v0.5.3.md).
 
 ## Lettered beta builds
 

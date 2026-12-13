@@ -21,7 +21,7 @@ contains no commercial recordings or transcribed commercial music. The separate
 The earlier `fx-lab/build_fx.py` remains available for historical regressions.
 
 On 2 December 2026 (Sydney), the owner authorized bundling the playback ROM
-v0.3.9a. The current `show-lab/build_playback.py` builds v0.3.9h with the
+v0.3.9a. The current `show-lab/build_playback.py` builds v0.4.0 with the
 double-framed menu and repaired instruction frame from the same original program and artwork. It
 replaces earlier Demo Carts in new bundles with the owner’s approval. Earlier
 published bundles preserve both older versions.
@@ -50,3 +50,9 @@ carry a rebuildable source snapshot under `source/cartridges/`.
 The preserved Colour Test README refers to the original download's
 `SHA256SUMS.txt`. In these bundles the authoritative cartridge checksum is
 in `site/cartridges.json`; the README is retained as historical provenance.
+
+## Demo Cart v0.4.0
+
+The owner approved distribution with VRAMpage MD. SAKURA06.MID was
+sequenced by Nix McRetro. The included score contains timed note events
+for the Mega Drive arrangement. No synthesizer samples are included.
