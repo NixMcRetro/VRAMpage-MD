@@ -578,3 +578,11 @@ footer { padding-top:9px; font-size:10px; }
   .audio-grid { grid-template-columns:1fr; }
   .fault-jump { min-height:40px; }
 }
+
+/* Native, collapsed help leaves the existing workbench layout and controls intact. */
+.first-experiment { margin-top:4px; color:var(--ink); font-size:12px; line-height:1.5; }
+.first-experiment > summary { cursor:pointer; font-weight:700; }
+.first-experiment p, .first-experiment ol { margin:6px 0; }
+.first-experiment ol { padding-inline-start:1.5em; }
+.first-experiment li + li { margin-top:3px; }
+.first-experiment a { color:inherit; text-decoration:underline; text-underline-offset:2px; }
