@@ -2607,6 +2607,30 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("ramActivity.access"), [1, 2, 0, 3, 0])
         expect(self.page.locator('#workRamActivityHelp')).to_be_hidden()
 
+    def test_first_experiment_guide_is_keyboard_accessible_and_inert(self):
+        self.page.close()
+        self.page = self.new_page(circuit_config=True)
+        self.load_rom()
+        page = self.page
+        guide = page.locator('#firstExperiment')
+        summary = guide.locator('summary')
+        calls = '[mockCore.starts,mockCore.vramModel.calls.length,mockCore.logic.setterCalls.length,mockCore.psg.calls.length,mockCore.fm.calls.length]'
+        before = page.evaluate(calls)
+        self.assertFalse(guide.evaluate('el=>el.open'))
+        summary.focus()
+        page.keyboard.press('Enter')
+        self.assertTrue(guide.evaluate('el=>el.open'))
+        expect(guide.locator('ol')).to_be_visible()
+        for target in ('patchbay', 'recovery'):
+            expect(guide.locator('a[href="#' + target + '"]')).to_be_visible()
+            self.assertEqual(page.locator('#' + target).count(), 1)
+        page.set_viewport_size({'width': 360, 'height': 740})
+        self.assertTrue(guide.evaluate('el=>el.scrollWidth <= el.clientWidth + 1'))
+        summary.focus()
+        page.keyboard.press('Space')
+        self.assertFalse(guide.evaluate('el=>el.open'))
+        self.assertEqual(page.evaluate(calls), before)
+
     def test_chip_workbench_shows_four_compact_chips_at_mac_viewport(self):
         self.page.close()
         self.page=self.new_page(circuit_config=True)
