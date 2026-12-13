@@ -235,9 +235,15 @@ class BrowserLogicTests(unittest.TestCase):
     def test_cartridge_picker_cancels_pending_demo_even_when_dismissed(self):
         page=self.new_page(demo_rom=True,stalled_demo=True)
         page.wait_for_function("typeof window.__resumeDemoFetch==='function'")
+        # Keep interception enabled between cancellation and reopening, as in
+        # the direct-click/keyboard cartridge-picker regression below.
+        choosers=[]
+        page.on('filechooser',lambda chooser:choosers.append(chooser))
         with page.expect_file_chooser() as chooser:
             choose_cartridge(page,'local')
         chooser.value.set_files([])
+        self.assertFalse(page.locator('#cartridgeChooser').evaluate('node=>node.open'))
+        expect(page.locator('#cartridgeChooser > summary')).to_be_focused()
         page.evaluate('window.__resumeDemoFetch()')
         page.wait_for_timeout(100)
         self.assertEqual(page.evaluate('mockCore.starts'),0)
@@ -246,6 +252,8 @@ class BrowserLogicTests(unittest.TestCase):
             choose_cartridge(page,'local')
         chooser.value.set_files({'name':'private-local.bin','mimeType':'application/octet-stream','buffer':self.synthetic_rom()})
         expect(page.locator('#romName')).to_have_text('PRIVATE-LOCAL.BIN')
+        self.assertEqual(len(choosers),2)
+        self.assertEqual(page.evaluate('mockCore.starts'),1)
 
     def test_cartridge_picker_direct_click_enter_space_cancel_and_reopen(self):
         page=self.page
