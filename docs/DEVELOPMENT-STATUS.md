@@ -7,6 +7,12 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
+Guided first experiment candidate (`feature/guided-first-experiment`): native
+collapsed help, existing VRAM and recovery navigation, and clarified recovery
+consequences. Browser regression added; execution, independent review and
+protected checks remain pending. No runtime, cartridge, version, release or
+website deployment changes.
+
 [PR #155](https://github.com/NixMcRetro/VRAMpage-MD/pull/155) targets v0.5.3 with Demo Cart v0.4.0, including the reset focus fix and [interactive controls](INTERACTIVE-CART.md).
 
 ## Previous development builds
