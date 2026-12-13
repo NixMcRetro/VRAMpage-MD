@@ -17,7 +17,7 @@ FM starts on the title screen. Leave it idle for about ten seconds to watch
 the three-minute show, or select a demo and press a button to launch it.
 While watching, press Left or Up to skip back and Right or Down to skip ahead.
 Release the launch button and tap A, B or C again to take control. Look for
-**MANUAL** at top left. The scene keeps running until you press Start to
+**MANUAL** at the top centre. The scene keeps running until you press Start to
 return to the menu. Sound labs have their own controls from the moment they open.
 
 ## Visuals
@@ -25,7 +25,7 @@ return to the menu. Sound labs have their own controls from the moment they open
 | Scene | D-pad | A | B | C |
 | --- | --- | --- | --- | --- |
 | 01 Spiral Tunnel | Left/Right change signed speed. Up or Down switches zoom | Freeze or resume | Colour, monochrome or green | Restore classic settings |
-| 02 Midnight Cat | Hold Left/Right to spin, release to coast. Down shrinks, Up restores size | Face forward and blink | Change eye colour | Fast spin |
+| 02 Midnight Cat | Hold Left/Right to spin, release to coast. Down shrinks, Up restores size | Face forward and blink | Change eye colour | Spin clockwise |
 | 03 Sprite Storm | Move the formation centre | Hold to pull inward | Hold to push outward | Burst and regroup |
 | 04 Prism Reactor | Left/Right change rotation or step while frozen. Up or Down switches between nested cubes and an octahedron on a different axis | Freeze or resume | Cycle palettes | Toggle trails |
 | 07 Afterburn | Steer Left/Right. Up or Down switches day and night | Brake while held, tap to reduce cruising speed | Tap to accelerate | Hold for turbo |
@@ -59,7 +59,7 @@ Up and Down select a voice, tempo or two-bar loop. On a voice, press A
 to solo it, B to mute it and C to lock the current pitch. A resting voice
 starts at A4. The cartridge retriggers the locked note once per beat so
 decaying patches stay audible. Left and Right change pitch in semitones
-while locked. Unlock to switch between Brass Transit and Night Drive.
+while locked. Unlock to switch among Brass Transit, Night Drive and SAKURA06.MID.
 The note and nominal Hz displays describe programmed pitches.
 
 On Tempo, Left and Right adjust the speed from 60 to 180 BPM in steps of
