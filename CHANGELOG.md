@@ -2,6 +2,14 @@
 
 See [release notes](docs/RELEASE-NOTES-v0.5.3.md) and [controls](docs/INTERACTIVE-CART.md).
 
+## Development Update — Guided First Experiment
+
+- Add compact, keyboard-operable first-experiment help with flashing/audio warnings,
+  a reversible VRAM contact exercise, and Patchbay/Recovery navigation.
+- Explain that disconnecting faults does not repair corrupted memory or chip state.
+- Add a browser regression for keyboard activation, narrow layout, and inert help.
+  Development source only; no release or cartridge changes.
+
 ## Development Update — Demo Cart v0.3.9h
 
 - Add Spiral Tunnel, Midnight Cat, a 48-sprite planetary orbit and Prism Reactor.
