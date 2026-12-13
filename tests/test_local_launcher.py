@@ -48,7 +48,7 @@ class LocalLauncherTests(unittest.TestCase):
         lines = queue.Queue()
         threading.Thread(target=lambda: lines.put(process.stdout.readline()), daemon=True).start()
         try:
-            ready = lines.get(timeout=30)
+            ready = lines.get(timeout=5)
         except queue.Empty:
             self.fail("Launcher did not report readiness within five seconds")
         if not ready:
@@ -59,7 +59,7 @@ class LocalLauncherTests(unittest.TestCase):
     def stop_server(self, process):
         if process.poll() is None:
             process.send_signal(2)
-        stdout, stderr = process.communicate(timeout=30)
+        stdout, stderr = process.communicate(timeout=5)
         return stdout, stderr
 
     def test_mac_launcher_reports_unusable_python_shim(self):
@@ -75,7 +75,7 @@ class LocalLauncherTests(unittest.TestCase):
             shim.chmod(0o755)
             result = subprocess.run([shutil.which("bash"), str(launcher)],
                                     env={"PATH": str(tools)}, input="\n",
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 1)
             self.assertIn("Python 3.8 or later", result.stdout)
             self.assertIn("python.org/downloads/macos", result.stdout)
@@ -85,7 +85,7 @@ class LocalLauncherTests(unittest.TestCase):
             launcher = Path(directory) / "START.command"
             shutil.copy2(ROOT / "START.command", launcher)
             result = subprocess.run([shutil.which("bash"), str(launcher)], input="\n",
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 1)
             self.assertIn("scripts/serve.py is missing", result.stdout)
             self.assertIn("extract the whole folder", result.stdout)
@@ -95,7 +95,7 @@ class LocalLauncherTests(unittest.TestCase):
             launcher = make_bundle(Path(directory), core=False)
             result = subprocess.run(
                 [sys.executable, str(launcher), "--no-browser", "--port", "0"],
-                capture_output=True, text=True, timeout=30)
+                capture_output=True, text=True, timeout=5)
         self.assertEqual(result.returncode, 1)
         self.assertIn("site/core/genplus.js", result.stderr)
         self.assertIn("site/core/genplus.wasm", result.stderr)
@@ -128,7 +128,7 @@ class LocalLauncherTests(unittest.TestCase):
                 port = int(ready.rsplit(":", 1)[1].rstrip("/"))
                 second = subprocess.run(
                     [sys.executable, str(launcher), "--no-browser", "--port", str(port)],
-                    capture_output=True, text=True, timeout=30)
+                    capture_output=True, text=True, timeout=5)
                 self.assertEqual(second.returncode, 1)
                 self.assertIn(f"Port {port} is already in use", second.stderr)
                 self.assertIn("--port", second.stderr)
