@@ -7,10 +7,20 @@ retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
 
-Guided first experiment candidate (`feature/guided-first-experiment`): native
-collapsed help, existing VRAM and recovery navigation, and clarified recovery
-consequences. Browser regression added; execution, independent review and
-protected checks remain pending. No runtime, cartridge, version, release or
+[PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156), guided first
+experiment: native collapsed help, recovery navigation and clearer consequences.
+At head `845ff968983bbffd2362bb50a8840a4bfb7bb539`,
+[source checks run 49083454436](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49083454436)
+passed six of seven jobs on both attempts; the new guide regression passed in
+all three browser engines. Firefox logic failed twice at the second filechooser
+event in `test_cartridge_picker_cancels_pending_demo_even_when_dismissed`
+([second failed job](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49083454436/job/151008016479)).
+The passing neighbouring picker regression retains a permanent event listener
+between openings. Apply that same harness pattern to the stalled-demo test,
+retain every existing assertion and add exact event/start counts and menu
+focus/closure assertions. This is a proposed interception-lifecycle correction,
+not a verified diagnosis of an application defect. New-head CI, CodeQL and
+independent review remain required. No runtime, cartridge, version, release or
 website deployment changes.
 
 [PR #155](https://github.com/NixMcRetro/VRAMpage-MD/pull/155) targets v0.5.3 with Demo Cart v0.4.0, including the reset focus fix and [interactive controls](INTERACTIVE-CART.md).
