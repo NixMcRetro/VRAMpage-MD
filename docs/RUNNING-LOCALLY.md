@@ -1,7 +1,7 @@
-**v0.5.2** includes the approved full Demo Cart v0.3.8, FM output-model selection
+**v0.5.3** includes the approved full Demo Cart v0.4.0, FM output-model selection
 and browser input/audio recovery fixes in the complete local browser package.
 The hosted app remains at v0.5.1; website deployment requires separate approval.
-See [release notes](RELEASE-NOTES-v0.5.2.md) and [build instructions](DEPLOYMENT.md).
+See [release notes](RELEASE-NOTES-v0.5.3.md) and [build instructions](DEPLOYMENT.md).
 
 # Run VRAMpage MD in Your Browser
 
@@ -12,7 +12,7 @@ a browser. Running a local copy requires Python 3 for its small HTTP server.
 
 ## Get the Complete Browser Package
 
-[Download VRAMpage-MD-v0.5.2-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip) · [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-corresponding-source.zip) · [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt).
+[Download VRAMpage-MD-v0.5.3-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip) · [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip) · [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt).
 
 Extract the complete ZIP and open its **VRAMpage-MD** folder. BUILD-INFO.json
 identifies the exact released source commit. Check the downloaded ZIP against
@@ -43,7 +43,7 @@ your default browser. If it does not open, copy the printed `http://127.0.0.1:�
 address into a browser. Keep the terminal open while playing; press **Ctrl+C**
 there to stop the server. No online account is needed to run an extracted copy.
 
-v0.5.2 starts the approved Demo Cart v0.3.8. Its full 180-second show starts after
+v0.5.3 starts the approved Demo Cart v0.4.0. Its full 180-second show starts after
 the menu idles; directions select a scene and **A/B/C/START** launches it. Use
 **Choose Cartridge** for the Demo Cart, silent Colour Test, or the direct
 **Load Your Own ROM…** file-picker action. Click **Enable Sound** separately

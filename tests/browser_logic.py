@@ -489,6 +489,39 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(page.evaluate('mockCore.starts'),2)
         expect(page.locator('#romName')).to_have_text('SYNTHETIC-TEST.BIN')
 
+    def test_manual_reset_menu_accepts_fresh_enter_without_repeating_reset(self):
+        for button,starts,recoveries in (('#resetBtn',2,[]),('#logicCpuResetBtn',1,[2])):
+            with self.subTest(button=button):
+                page=self.new_page()
+                self.load_rom(page)
+                page.locator(button).focus()
+                page.keyboard.down('Enter')
+                expect(page.locator('#screen')).to_be_focused(timeout=1500)
+                page.keyboard.down('Enter') # Auto-repeat of the reset activation.
+                page.wait_for_function('tick => mockCore.ticks > tick', arg=page.evaluate('mockCore.ticks'))
+                self.assertEqual(page.evaluate('mockCore.inputs[15]'),0)
+                page.keyboard.up('Enter')
+                page.keyboard.down('Enter')
+                page.wait_for_function('mockCore.inputs[15] === 1')
+                page.keyboard.up('Enter')
+                self.assertEqual(page.evaluate('[mockCore.starts,mockCore.logic.recoveries]'),[starts,recoveries])
+
+    def test_manual_reset_menu_preserves_focus_moved_by_the_user(self):
+        for button,method in (('#resetBtn','_start'),('#logicCpuResetBtn','_recover_logic_cpu')):
+            with self.subTest(button=button):
+                page=self.new_page()
+                self.load_rom(page)
+                page.evaluate('''method => {
+                    const native=mockCore.core[method];
+                    mockCore.core[method]=(...args)=>{
+                        const result=native(...args);
+                        document.querySelector('#pauseBtn').focus();
+                        return result;
+                    };
+                }''',method)
+                page.locator(button).click()
+                expect(page.locator('#pauseBtn')).to_be_focused()
+
     def load_rom(self, page=None):
         page = page or self.page
         data = self.synthetic_rom()

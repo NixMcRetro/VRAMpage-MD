@@ -6,24 +6,23 @@ A browser workbench for circuit-bending a Sega Mega Drive / Genesis. Experiment
 with video memory, Work RAM and FM/PSG sound through a modified emulator.
 
 **[Open VRAMpage MD](https://mcretro.net/homepages/vrampage-md/)** ·
-**[Download v0.5.2](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-browser.zip)** ·
-[Corresponding Source](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/VRAMpage-MD-v0.5.2-corresponding-source.zip) ·
-[Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt)
+**[Download v0.5.3](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip)** ·
+[Corresponding Source](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip) ·
+[Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt)
 
-**v0.5.2** includes the owner-approved Demo Cart v0.3.8 full 180-second show,
+**v0.5.3** includes the owner-approved Demo Cart v0.4.0 full 180-second show,
 Discrete/Integrated FM output selection and browser input/audio recovery fixes.
-See the [release notes](docs/RELEASE-NOTES-v0.5.2.md). Complete corresponding
+See the [release notes](docs/RELEASE-NOTES-v0.5.3.md). Complete corresponding
 source and licence notices accompany the package. Earlier public assets remain
-unchanged. The hosted app serves the
-[v0.5.3b prerelease](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3b).
+unchanged. See the [interactive cart controls](docs/INTERACTIVE-CART.md).
 The footer shows the version of the build in use.
 
 ## 🎮 Built-In Cartridges
 
-The development build starts **VRAMpage MD Demo Cart v0.3.9h** automatically.
+VRAMpage MD starts **VRAMpage MD Demo Cart v0.4.0** automatically.
 It starts FM at boot, supports D-pad scene skipping, and includes **05 PSG Sound**
 and **06 FM Music Loop**. Use Left or Right in the FM panel to switch between
-**Brass Transit** and **Night Drive**. Select **02 Midnight Cat** for the rotating
+**Brass Transit**, **Night Drive** and **SAKURA06.MID**. Select **02 Midnight Cat** for the rotating
 cat or **07 Afterburn** for the highway.
 
 The **Choose Cartridge** menu also offers:
@@ -83,6 +82,11 @@ These are experimental digital models, not electrically accurate motherboard
 simulations. A fault can stop a game or leave corrupted memory/sound state after
 it is removed. **CPU Reset** preserves RAM and sound-chip state, although
 restarted game code can overwrite RAM. **Clean Restart** fully reboots.
+
+If Enter restarts the cartridge instead of opening a menu, click the game
+screen, release Enter and press it again. The C key also sends Mega Drive A.
+After a successful manual CPU Reset or Clean Restart the development build
+returns keyboard focus to the game unless you moved to another control.
 See the [controls and recovery guide](docs/RUNNING-LOCALLY.md).
 
 The app includes [Work RAM Write Inhibit](docs/WORK-RAM-WRITE-INHIBIT.md),
@@ -93,7 +97,7 @@ The app also offers optional [RGB Encoder Input Contacts](docs/RGB-ENCODER-INPUT
 an output-only approximation separate from memory and sound faults.
 The app also offers [Region Selection](docs/REGION-PROFILES-PLAN.md):
 NTSC-U remains the default; stage another region and apply it with Clean Restart.
-These controls remain available in v0.5.2. **FM Output Model** stages a choice
+These controls remain available in v0.5.3. **FM Output Model** stages a choice
 between Discrete (default) and Integrated; Clean Restart or a new cartridge
 applies it. CPU Reset and Restore Checkpoint retain the active model.
 
@@ -112,8 +116,8 @@ consecutive writes. FM includes register selection and value writes. The monitor
 incoming bytes before faults are applied, so a bridged or forced-low pin can
 still show activity. Sustained sound can continue between writes.
 
-The older v0.3.8 show uses PSG percussion alongside FM, so both panels can
-light together. Demo Cart v0.3.9h uses FM alone outside **05 PSG Sound**. A brief
+The older v0.4.0 show uses PSG percussion alongside FM, so both panels can
+light together. Demo Cart v0.4.0 also offers optional PSG in **08 SAKURA06.MID**. A brief
 PSG flash can occur when the cartridge sends mute commands at startup or when
 entering the PSG demo.
 
@@ -136,7 +140,7 @@ with the runtime core. [Audio activity build](https://github.com/NixMcRetro/VRAM
 
 ## 💻 Run Locally
 
-Download and extract the complete **v0.5.2 browser ZIP** above. From its
+Download and extract the complete **v0.5.3 browser ZIP** above. From its
 **VRAMpage-MD** folder, run:
 
 | System | Command |
