@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,6 +25,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+class PersistentQuietHandler(QuietHandler):
+    """Diagnostic HTTP transport for the same local static fixtures."""
+    protocol_version = "HTTP/1.1"
+    disable_nagle_algorithm = True
+
+
 def initial_page(**options):
     """Use the test's required fixture on its first page, not a discarded default."""
     def decorate(method):
@@ -35,8 +42,12 @@ def initial_page(**options):
 class BrowserLogicTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        handler = (PersistentQuietHandler if os.environ.get("VRAMPAGE_HTTP_KEEPALIVE") == "1"
+                   else QuietHandler)
+        print(f"Fixture HTTP transport: {handler.protocol_version}; "
+              f"TCP_NODELAY={handler.disable_nagle_algorithm}", flush=True)
         cls.server = ThreadingHTTPServer(
-            ("127.0.0.1", 0), partial(QuietHandler, directory=ROOT / "site"))
+            ("127.0.0.1", 0), partial(handler, directory=ROOT / "site"))
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.addClassCleanup(cls.server.server_close)
