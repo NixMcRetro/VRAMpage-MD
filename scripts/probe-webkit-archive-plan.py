@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Non-installing Noble archive-plan experiment; never populate an APT cache."""
+import argparse
 import hashlib
 import json
 import os
@@ -213,12 +214,68 @@ def sample_fixtures(work, manifest):
     print("Real authenticated archive and seven rejection fixtures PASS", flush=True)
 
 
+def benchmark_state():
+    root = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    return root / "vrampage-archive-benchmark"
+
+
+def verify_restored(expected):
+    state = benchmark_state()
+    require(re.fullmatch(r"[0-9a-f]{64}", expected), "Invalid expected fingerprint")
+    require(state.is_dir() and not state.is_symlink(), "Invalid benchmark state")
+    identity = json.loads((state / "manifest.json").read_text())
+    require(hashlib.sha256(canonical(identity)).hexdigest() == expected,
+            "Local freshly generated manifest changed")
+    before = (state / "dpkg-status.sha256").read_text().strip()
+    require(sha(Path("/var/lib/dpkg/status")) == before, "Installed package status changed")
+    started = time.monotonic()
+    verify_directory(state / "archives", identity["packages"])
+    print("WARM ARCHIVE VERIFICATION PASS", len(identity["packages"]),
+          "packages", sum(x["size"] for x in identity["packages"].values()),
+          "bytes", round(time.monotonic() - started, 3), "seconds", flush=True)
+    require(sha(Path("/var/lib/dpkg/status")) == before, "Installed package status changed")
+
+
+def export_benchmark(mode, identity, before):
+    state = benchmark_state()
+    state.mkdir(mode=0o700)
+    manifest = identity["packages"]
+    fingerprint = hashlib.sha256(canonical(identity)).hexdigest()
+    (state / "manifest.json").write_bytes(canonical(identity))
+    (state / "dpkg-status.sha256").write_text(before + "\n")
+    if mode == "seed":
+        archives = state / "archives"
+        archives.mkdir(mode=0o700)
+        specs = [x["package"] + (":" + x["arch"] if x["arch"] != "all" else "")
+                 + "=" + x["version"] for x in manifest.values()]
+        started = time.monotonic()
+        print(run([APT, "download", *specs], cwd=archives), flush=True)
+        print("COLD DOWNLOAD", len(manifest), "packages",
+              round(time.monotonic() - started, 3), "seconds", flush=True)
+        started = time.monotonic()
+        verify_directory(archives, manifest)
+        print("COLD ARCHIVE VERIFICATION PASS", len(manifest), "packages",
+              sum(x["size"] for x in manifest.values()), "bytes",
+              round(time.monotonic() - started, 3), "seconds", flush=True)
+    require(sha(Path("/var/lib/dpkg/status")) == before, "Installed package status changed")
+    with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        out.write("fingerprint=" + fingerprint + "\n")
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--benchmark", choices=("seed", "consumer"))
+    parser.add_argument("--verify-restored")
+    options = parser.parse_args()
+    require(not (options.benchmark and options.verify_restored), "Conflicting modes")
     started = time.monotonic()
     require(os.geteuid() != 0, "Probe must run unprivileged")
     require("VERSION_ID=\"24.04\"" in Path("/etc/os-release").read_text()
             and run(["/usr/bin/dpkg", "--print-architecture"]).strip() == "amd64",
             "Expected Noble amd64 runner")
+    if options.verify_restored is not None:
+        verify_restored(options.verify_restored)
+        return
     before = sha(Path("/var/lib/dpkg/status"))
     # The existing wrapper establishes the original signed Ubuntu-only sources.
     # No package installation: only authenticate refreshed metadata.
@@ -239,6 +296,8 @@ def main():
         print("PLAN packages", len(manifest), "bytes", sum(x["size"] for x in manifest.values()),
               "elapsed", round(time.monotonic() - started, 2), flush=True)
         sample_fixtures(work, manifest)
+        if options.benchmark:
+            export_benchmark(options.benchmark, identity, before)
     require(sha(Path("/var/lib/dpkg/status")) == before, "Installed package status changed")
     print("NON-INSTALLING PROBE PASS", round(time.monotonic() - started, 2), "seconds")
 
