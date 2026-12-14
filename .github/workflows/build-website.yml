@@ -555,6 +555,10 @@ jobs:
           sha256sum -c SHA256SUMS.txt
       - name: Extract and verify packaged runtime and fallback cores
         shell: bash
+        env:
+          PACKAGE_COMMIT: ${{ needs.build-verified-core.outputs.package_source_commit }}
+          CORE_JS_SHA: ${{ needs.build-verified-core.outputs.runtime_js }}
+          CORE_WASM_SHA: ${{ needs.build-verified-core.outputs.runtime_wasm }}
         run: |
           python3 - "$RUNNER_TEMP/package-intermediate/release" "$RUNNER_TEMP/extracted-review" <<'PY'
           from pathlib import Path
@@ -581,6 +585,21 @@ jobs:
           missing = [str(path) for path in required if not path.is_file()]
           if missing:
               raise SystemExit("Packaged site is missing runtime/fallback files:\n  " + "\n  ".join(missing))
+          import hashlib
+          import json
+          import os
+          for metadata in (project / "BUILD-INFO.json", project / "site/build-info.json"):
+              if json.loads(metadata.read_text())["source_commit"] != os.environ["PACKAGE_COMMIT"]:
+                  raise SystemExit("Packaged checkout provenance mismatch")
+          expected = {
+              "site/core/genplus.js": os.environ["CORE_JS_SHA"],
+              "site/core/genplus.wasm": os.environ["CORE_WASM_SHA"],
+              "site/source/src/main/js/genplus.js": "3b984104bf92fd9e7a47fa5f081ed18d020e61dee6cd87df7580c147a3edc3bd",
+              "site/source/src/main/js/genplus.wasm": "dbd28f8f7dd101a5331c9a38911dd7a187d1c7790bed41ede2da8854083f2ad7",
+          }
+          for relative, digest in expected.items():
+              if hashlib.sha256((project / relative).read_bytes()).hexdigest() != digest:
+                  raise SystemExit(f"Packaged core hash mismatch: {relative}")
           PY
       - name: Verify packaged runtime and normal fallback in ${{ matrix.browser }}
         run: |
