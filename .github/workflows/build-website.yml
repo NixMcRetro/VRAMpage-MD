@@ -235,8 +235,40 @@ jobs:
         run: |
           python3 scripts/build-demo-cart.py
           python3 -m unittest discover -s demo-cart/show-lab/tests -v
-          node tests/test_demo_cart_v038_wasm.cjs site/core/genplus.js
-          node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js
+          # Both probes read the same verified core and distinct ROMs. Only
+          # the historical probe writes evidence, to its own artifact directory.
+          # Run both in this runner when two CPUs are available; never share
+          # emulator state or relax either probe's exit status.
+          run_probe() {
+            local label="$1" script="$2" started=$SECONDS status
+            if node "$script" site/core/genplus.js; then
+              status=0
+            else
+              status=$?
+            fi
+            printf '%s elapsed: %ss; exit: %s\n' "$label" "$((SECONDS - started))" "$status"
+            return "$status"
+          }
+          printf 'Available CPUs: %s\n' "$(nproc)"
+          if [ "$(nproc)" -ge 2 ]; then
+            started=$SECONDS
+            run_probe historical tests/test_demo_cart_v038_wasm.cjs > "$RUNNER_TEMP/demo-historical.log" 2>&1 &
+            historical_pid=$!
+            run_probe current tests/test_demo_cart_playback_wasm.cjs > "$RUNNER_TEMP/demo-current.log" 2>&1 &
+            current_pid=$!
+            historical_status=0
+            current_status=0
+            wait "$historical_pid" || historical_status=$?
+            wait "$current_pid" || current_status=$?
+            cat "$RUNNER_TEMP/demo-historical.log"
+            cat "$RUNNER_TEMP/demo-current.log"
+            printf 'Concurrent playback elapsed: %ss\n' "$((SECONDS - started))"
+            test "$historical_status" -eq 0
+            test "$current_status" -eq 0
+          else
+            run_probe historical tests/test_demo_cart_v038_wasm.cjs
+            run_probe current tests/test_demo_cart_playback_wasm.cjs
+          fi
       - name: Verify separate experimental music-lab audition
         shell: bash
         run: |
