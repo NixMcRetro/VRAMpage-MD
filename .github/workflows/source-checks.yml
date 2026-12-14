@@ -103,12 +103,15 @@ jobs:
           SHARD_INDEX: ${{ matrix.shard }}
           SHARD_COUNT: ${{ matrix.shards }}
         run: |
-          python - <<'PY'
+          cat > "$RUNNER_TEMP/browser-logic-shard.py" <<'PY'
           import argparse
+          from concurrent.futures import ThreadPoolExecutor
           import hashlib
           import os
           from pathlib import Path
           import sys
+          import subprocess
+          import time
           import unittest
 
           sys.path.insert(0, str(Path("tests").resolve()))
@@ -146,14 +149,86 @@ jobs:
           digest = hashlib.sha256("\n".join(ids).encode()).hexdigest()
           print(f"Full suite: {len(ids)} tests; SHA-256 {digest}; "
                 f"shard {index + 1}/{count}: {len(selected)} tests", flush=True)
-          browser_logic.OPTIONS = argparse.Namespace(
-              browser=browser, executable=None, artifacts=Path("artifacts/browser-logic"))
-          result = unittest.TextTestRunner(
-              verbosity=2, resultclass=browser_logic.AnnotatedBrowserResult
-          ).run(unittest.TestSuite(selected))
-          if result.testsRun != len(selected) or not result.wasSuccessful():
-              raise SystemExit("Browser shard failed or did not execute its full assigned suite")
+          def run_selected(tests_to_run):
+              browser_logic.OPTIONS = argparse.Namespace(
+                  browser=browser, executable=None, artifacts=Path("artifacts/browser-logic"))
+              result = unittest.TextTestRunner(
+                  verbosity=2, resultclass=browser_logic.AnnotatedBrowserResult
+              ).run(unittest.TestSuite(tests_to_run))
+              if result.testsRun != len(tests_to_run) or not result.wasSuccessful():
+                  raise SystemExit("Browser shard failed or did not execute its full assigned suite")
+
+          def local_workers():
+              # WebKit only: keep other browser workers serial.
+              if browser != "webkit":
+                  return 1
+              try:
+                  if len(os.sched_getaffinity(0)) < 4:
+                      return 1
+                  available = next(int(line.split()[1]) * 1024
+                                   for line in Path("/proc/meminfo").read_text().splitlines()
+                                   if line.startswith("MemAvailable:"))
+                  limit_path = Path("/sys/fs/cgroup/memory.max")
+                  if limit_path.is_file():
+                      limit = limit_path.read_text().strip()
+                      if limit != "max":
+                          current = int(Path("/sys/fs/cgroup/memory.current").read_text())
+                          available = min(available, int(limit) - current)
+                  quota_path = Path("/sys/fs/cgroup/cpu.max")
+                  if quota_path.is_file():
+                      quota, period = quota_path.read_text().split()
+                      if quota != "max" and int(quota) < 4 * int(period):
+                          return 1
+                  return 2 if available >= 8 * 1024**3 and len(selected) >= 2 else 1
+              except (AttributeError, OSError, ValueError, StopIteration):
+                  return 1
+
+          # Each subprocess rediscovers the complete suite and verifies the
+          # original shard before selecting its deterministic local partition.
+          local_parts = [selected[n::2] for n in range(2)]
+          local_ids = [test.id() for part in local_parts for test in part]
+          if (sorted(local_ids) != sorted(test.id() for test in selected)
+                  or len(local_ids) != len(set(local_ids))):
+              raise SystemExit("Local browser partition lost or duplicated tests")
+
+          if len(sys.argv) != 1:
+              if (browser != "webkit" or len(sys.argv) != 3
+                      or sys.argv[1] != "--local-part" or sys.argv[2] not in ("0", "1")
+                      or not all(local_parts)):
+                  raise SystemExit("Invalid local browser partition")
+              part = int(sys.argv[2])
+              print(f"Local partition {part + 1}/2: {len(local_parts[part])} tests", flush=True)
+              run_selected(local_parts[part])
+          elif local_workers() == 2:
+              if not all(local_parts):
+                  raise SystemExit("Empty local browser partition")
+              started = time.monotonic()
+              print("Local WebKit processes: 2", flush=True)
+
+              def run_part(part):
+                  begin = time.monotonic()
+                  result = subprocess.run(
+                      [sys.executable, __file__, "--local-part", str(part)],
+                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                      encoding="utf-8", errors="replace", check=False)
+                  return part, result, time.monotonic() - begin
+
+              # Independent Playwright instances, HTTP servers, and contexts.
+              # Test IDs (and screenshot filenames) are disjoint by construction.
+              with ThreadPoolExecutor(max_workers=2) as executor:
+                  results = list(executor.map(run_part, range(2)))
+              for part, result, elapsed in results:
+                  print(result.stdout, end="", flush=True)
+                  print(f"Local partition {part + 1}/2 elapsed: {elapsed:.2f}s; "
+                        f"exit: {result.returncode}", flush=True)
+              print(f"Concurrent WebKit logic elapsed: {time.monotonic() - started:.2f}s", flush=True)
+              if any(result.returncode for _, result, _ in results):
+                  raise SystemExit("Local browser partition failed")
+          else:
+              print("Local browser processes: 1", flush=True)
+              run_selected(selected)
           PY
+          python "$RUNNER_TEMP/browser-logic-shard.py"
       - name: Upload browser screenshots
         if: always()
         uses: actions/upload-artifact@v7
