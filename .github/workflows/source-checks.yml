@@ -56,9 +56,8 @@ jobs:
           - {browser: chromium, shard: 0, shards: 1, suffix: ''}
           - {browser: firefox, shard: 0, shards: 2, suffix: ''}
           - {browser: firefox, shard: 1, shards: 2, suffix: '-shard-2'}
-          - {browser: webkit, shard: 0, shards: 3, suffix: ''}
-          - {browser: webkit, shard: 1, shards: 3, suffix: '-shard-2'}
-          - {browser: webkit, shard: 2, shards: 3, suffix: '-shard-3'}
+          - {browser: webkit, shard: 0, shards: 2, suffix: ''}
+          - {browser: webkit, shard: 1, shards: 2, suffix: '-shard-2'}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -118,7 +117,7 @@ jobs:
           browser = os.environ["BROWSER"]
           index = int(os.environ["SHARD_INDEX"])
           count = int(os.environ["SHARD_COUNT"])
-          expected_counts = {"firefox": 2, "webkit": 3}
+          expected_counts = {"firefox": 2, "webkit": 2}
           if expected_counts.get(browser) != count or not 0 <= index < count:
               raise SystemExit("Invalid browser shard configuration")
 
