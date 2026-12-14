@@ -159,8 +159,8 @@ jobs:
                   raise SystemExit("Browser shard failed or did not execute its full assigned suite")
 
           def local_workers():
-              # Draft pilot only: one WebKit shard; keep other workers serial.
-              if browser != "webkit" or index != 0:
+              # WebKit only: keep other browser workers serial.
+              if browser != "webkit":
                   return 1
               try:
                   if len(os.sched_getaffinity(0)) < 4:
@@ -192,7 +192,7 @@ jobs:
               raise SystemExit("Local browser partition lost or duplicated tests")
 
           if len(sys.argv) != 1:
-              if (browser != "webkit" or index != 0 or len(sys.argv) != 3
+              if (browser != "webkit" or len(sys.argv) != 3
                       or sys.argv[1] != "--local-part" or sys.argv[2] not in ("0", "1")
                       or not all(local_parts)):
                   raise SystemExit("Invalid local browser partition")
