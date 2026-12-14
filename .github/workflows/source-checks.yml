@@ -45,13 +45,21 @@ jobs:
             exit 1
           fi
 
-  browser-tests:
+  browser-workers:
+    name: browser-worker (${{ matrix.browser }}, shard ${{ matrix.shard }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - {browser: chromium, shard: 0, shards: 1, suffix: ''}
+          - {browser: firefox, shard: 0, shards: 3, suffix: ''}
+          - {browser: firefox, shard: 1, shards: 3, suffix: '-shard-2'}
+          - {browser: firefox, shard: 2, shards: 3, suffix: '-shard-3'}
+          - {browser: webkit, shard: 0, shards: 3, suffix: ''}
+          - {browser: webkit, shard: 1, shards: 3, suffix: '-shard-2'}
+          - {browser: webkit, shard: 2, shards: 3, suffix: '-shard-3'}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -82,17 +90,98 @@ jobs:
           key: ${{ steps.browser-cache.outputs.cache-primary-key }}
       - name: Build and verify manifest-approved cartridges
         run: python3 scripts/build-demo-cart.py
+      # Run the full original display suite once per browser.
       - name: Run ${{ matrix.browser }} layout and input tests
+        if: matrix.shard == 0
         run: python tests/browser_display.py --browser ${{ matrix.browser }} --artifacts artifacts/browser
       - name: Run ${{ matrix.browser }} logic interface tests
+        if: matrix.shards == 1
         run: python tests/browser_logic.py --browser ${{ matrix.browser }} --artifacts artifacts/browser-logic
+      - name: Run ${{ matrix.browser }} logic interface shard
+        if: matrix.shards > 1
+        shell: bash
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ matrix.shards }}
+        run: |
+          python - <<'PY'
+          import argparse
+          import hashlib
+          import os
+          from pathlib import Path
+          import sys
+          import unittest
+
+          sys.path.insert(0, str(Path("tests").resolve()))
+          import browser_logic
+
+          browser = os.environ["BROWSER"]
+          index = int(os.environ["SHARD_INDEX"])
+          count = int(os.environ["SHARD_COUNT"])
+          if browser not in ("firefox", "webkit") or count != 3 or not 0 <= index < count:
+              raise SystemExit("Invalid browser shard configuration")
+
+          # Discover the same complete module suite as the existing CLI.
+          # Reject duplicates, empty shards and any unexpected loader errors.
+          loader = unittest.TestLoader()
+          suite = loader.loadTestsFromModule(browser_logic)
+
+          def flatten(node):
+              if isinstance(node, unittest.TestSuite):
+                  for child in node:
+                      yield from flatten(child)
+              else:
+                  yield node
+
+          tests = sorted(flatten(suite), key=lambda test: test.id())
+          ids = [test.id() for test in tests]
+          if loader.errors or not tests or len(ids) != len(set(ids)):
+              raise SystemExit("Invalid or duplicate browser test discovery")
+          parts = [tests[n::count] for n in range(count)]
+          assigned = [test.id() for part in parts for test in part]
+          if not all(parts) or sorted(assigned) != ids or len(assigned) != len(set(assigned)):
+              raise SystemExit("Browser shard partition lost or duplicated tests")
+
+          selected = parts[index]
+          digest = hashlib.sha256("\n".join(ids).encode()).hexdigest()
+          print(f"Full suite: {len(ids)} tests; SHA-256 {digest}; "
+                f"shard {index + 1}/{count}: {len(selected)} tests", flush=True)
+          browser_logic.OPTIONS = argparse.Namespace(
+              browser=browser, executable=None, artifacts=Path("artifacts/browser-logic"))
+          result = unittest.TextTestRunner(
+              verbosity=2, resultclass=browser_logic.AnnotatedBrowserResult
+          ).run(unittest.TestSuite(selected))
+          if result.testsRun != len(selected) or not result.wasSuccessful():
+              raise SystemExit("Browser shard failed or did not execute its full assigned suite")
+          PY
       - name: Upload browser screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-display-${{ matrix.browser }}-screenshots
+          name: browser-display-${{ matrix.browser }}${{ matrix.suffix }}-screenshots
           path: |
             artifacts/browser/
             artifacts/browser-logic/
           if-no-files-found: warn
           retention-days: 14
+
+  # Preserve all three protected check names. Every matrix worker must finish
+  # successfully: failed, cancelled or skipped workers fail the required gate.
+  browser-tests:
+    needs: browser-workers
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Require all browser workers and complete logic partitions
+        shell: bash
+        env:
+          WORKERS_RESULT: ${{ needs.browser-workers.result }}
+        run: |
+          printf 'Browser worker matrix: %s\n' "$WORKERS_RESULT"
+          test "$WORKERS_RESULT" = success
