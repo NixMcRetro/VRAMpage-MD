@@ -426,29 +426,9 @@ jobs:
           VRAMPAGE_WASM_GENPLUS="$GITHUB_WORKSPACE/vendor/wasm-genplus" \
             python3 -m unittest tests.test_vram_transaction_wasm -v
 
-  # Preserve the protected check name. Always report failure when any
-  # prerequisite fails, is cancelled or is skipped; never rely on a skipped
-  # required check to protect the release bundle.
-  build-site:
-    needs: [assemble-site, wasm-diagnostics, verify-demo-carts]
-    if: ${{ always() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Require complete assembly, Demo Cart and isolated WASM verification
-        shell: bash
-        env:
-          ASSEMBLY_RESULT: ${{ needs.assemble-site.result }}
-          DIAGNOSTICS_RESULT: ${{ needs.wasm-diagnostics.result }}
-          DEMO_RESULT: ${{ needs.verify-demo-carts.result }}
-        run: |
-          printf 'Assembly: %s\nDiagnostics: %s\nDemo Carts: %s\n' "$ASSEMBLY_RESULT" "$DIAGNOSTICS_RESULT" "$DEMO_RESULT"
-          test "$ASSEMBLY_RESULT" = success
-          test "$DIAGNOSTICS_RESULT" = success
-          test "$DEMO_RESULT" = success
-
   packaged-transaction-browsers:
-    needs: build-site
+    # The verified review artifact is produced by assembly, not the final gate.
+    needs: assemble-site
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -544,3 +524,26 @@ jobs:
           python3 tests/browser_core.py \
             --browser ${{ matrix.browser }} \
             --site-root "$RUNNER_TEMP/extracted-review/VRAMpage-MD/site"
+
+  # Preserve the protected check name. Always report failure when any
+  # prerequisite fails, is cancelled or is skipped; never rely on a skipped
+  # required check to protect the release bundle.
+  build-site:
+    needs: [assemble-site, wasm-diagnostics, verify-demo-carts, packaged-transaction-browsers]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require complete assembly, Demo Cart, isolated WASM and packaged browser verification
+        shell: bash
+        env:
+          ASSEMBLY_RESULT: ${{ needs.assemble-site.result }}
+          DIAGNOSTICS_RESULT: ${{ needs.wasm-diagnostics.result }}
+          DEMO_RESULT: ${{ needs.verify-demo-carts.result }}
+          PACKAGED_RESULT: ${{ needs.packaged-transaction-browsers.result }}
+        run: |
+          printf 'Assembly: %s\nDiagnostics: %s\nDemo Carts: %s\nPackaged browsers: %s\n' "$ASSEMBLY_RESULT" "$DIAGNOSTICS_RESULT" "$DEMO_RESULT" "$PACKAGED_RESULT"
+          test "$ASSEMBLY_RESULT" = success
+          test "$DIAGNOSTICS_RESULT" = success
+          test "$DEMO_RESULT" = success
+          test "$PACKAGED_RESULT" = success
