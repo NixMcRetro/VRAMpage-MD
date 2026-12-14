@@ -44,3 +44,44 @@ Acquire::http::Timeout "30";
 Acquire::https::Timeout "30";
 Acquire::Retries "1";
 APT
+
+# Playwright runs apt-get through sudo. Restrict only this invocation to the
+# hosted Noble image's existing signed Ubuntu source definition; leave the
+# original third-party sources and keyrings untouched for later steps.
+if (($# == 0)); then
+  echo 'Pass the original Playwright install-deps command.' >&2
+  exit 1
+fi
+task_ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources
+task_apt_config=/etc/apt/apt.conf.d/99vrampage-browser-sources
+if [[ ! -f "$task_ubuntu_sources" ]] || \
+    ! grep -Eq '^Signed-By:[[:space:]]+/usr/share/keyrings/ubuntu-archive-keyring.gpg[[:space:]]*$' "$task_ubuntu_sources" || \
+    [[ ! -r /usr/share/keyrings/ubuntu-archive-keyring.gpg ]]; then
+  echo 'Expected signed Ubuntu deb822 sources were not found; review the runner image.' >&2
+  exit 1
+fi
+if [[ -e "$task_apt_config" || -L "$task_apt_config" ]]; then
+  echo 'Unexpected existing browser APT source override.' >&2
+  exit 1
+fi
+task_apt_dir=$(sudo mktemp -d /etc/apt/vrampage-browser-sources.XXXXXXXX)
+task_restore_apt_sources() {
+  local task_status=$?
+  trap - EXIT
+  sudo rm -f -- "$task_apt_config" || task_status=1
+  sudo rm -rf -- "$task_apt_dir" || task_status=1
+  exit "$task_status"
+}
+trap task_restore_apt_sources EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+sudo chmod 0755 "$task_apt_dir"
+sudo install -m 0644 "$task_ubuntu_sources" "$task_apt_dir/ubuntu.sources"
+sudo tee "$task_apt_config" >/dev/null <<APT
+Dir::Etc::sourcelist "/dev/null";
+Dir::Etc::sourceparts "$task_apt_dir";
+APT::Update::Error-Mode "any";
+APT
+
+printf '%s\n' 'Browser dependencies: using the original signed Ubuntu sources only.'
+"$@"
