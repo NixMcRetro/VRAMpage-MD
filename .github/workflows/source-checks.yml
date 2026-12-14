@@ -48,6 +48,8 @@ jobs:
   browser-workers:
     name: browser-worker (${{ matrix.browser }}, shard ${{ matrix.shard }})
     runs-on: ubuntu-24.04
+    # DRAFT PROBE ONLY: capture the registry digest before any merge.
+    container: ${{ matrix.browser == 'webkit' && matrix.shard == 0 && 'mcr.microsoft.com/playwright/python:v1.65.3-noble' || '' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -60,28 +62,54 @@ jobs:
           - {browser: webkit, shard: 1, shards: 2, suffix: '-shard-2'}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: ${{ !(matrix.browser == 'webkit' && matrix.shard == 0) }}
       - uses: actions/setup-python@v7
+        if: matrix.browser != 'webkit' || matrix.shard != 0
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: tests/requirements-browser.txt
       - name: Install pinned browser test dependency
         run: python -m pip install -r tests/requirements-browser.txt
+      - name: Verify preinstalled WebKit environment (draft probe)
+        if: matrix.browser == 'webkit' && matrix.shard == 0
+        shell: bash
+        run: |
+          python - <<'PY'
+          import importlib.metadata
+          import os
+          from pathlib import Path
+          import sys
+          from playwright.sync_api import sync_playwright
+
+          assert sys.version_info[:2] == (3, 12), sys.version
+          assert importlib.metadata.version("playwright") == "1.65.3"
+          assert os.environ.get("PLAYWRIGHT_BROWSERS_PATH") == "/ms-playwright"
+          with sync_playwright() as playwright:
+              executable = Path(playwright.webkit.executable_path)
+              assert executable.is_file(), executable
+              assert executable.is_relative_to("/ms-playwright"), executable
+              print(f"Preinstalled WebKit executable: {executable}")
+          PY
       - name: Restore pinned browser binaries
+        if: matrix.browser != 'webkit' || matrix.shard != 0
         id: browser-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-v1-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ matrix.browser }}-${{ hashFiles('tests/requirements-browser.txt') }}
       - name: Install system dependencies
+        if: matrix.browser != 'webkit' || matrix.shard != 0
         timeout-minutes: 6
         run: |
           bash scripts/prepare-browser-deps.sh
           python -m playwright install-deps ${{ matrix.browser }}
       - name: Ensure pinned browser binaries
+        if: matrix.browser != 'webkit' || matrix.shard != 0
         run: python -m playwright install ${{ matrix.browser }}
       - name: Save pinned browser binaries
-        if: steps.browser-cache.outputs.cache-hit != 'true'
+        if: (matrix.browser != 'webkit' || matrix.shard != 0) && steps.browser-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
