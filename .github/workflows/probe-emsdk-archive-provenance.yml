@@ -1,0 +1,93 @@
+name: Diagnostic Emscripten archive provenance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/probe-emsdk-archive-provenance.yml'
+permissions:
+  contents: read
+jobs:
+  inspect-official-archives:
+    if: github.head_ref == 'ci/probe-emsdk-archive-provenance' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2]
+    steps:
+      - name: Read official object metadata and hash generation-specific bytes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import json
+          import re
+          import time
+          import urllib.parse
+          import urllib.request
+
+          # Diagnostic only. Do not extract, install, execute or cache any bytes.
+          bucket = "webassembly"
+          base = "https://storage.googleapis.com/storage/v1/b/"
+          objects = {
+              "emscripten-releases-builds/deps/node-v24.19.0-linux-x64.tar.xz": 31633904,
+              "emscripten-releases-builds/linux/aaa43392544d695232b70eda706d751f18980c2a/wasm-binaries.tar.xz": 356114228,
+          }
+
+          def request(url):
+              req = urllib.request.Request(url, headers={"Accept-Encoding": "identity"})
+              response = urllib.request.urlopen(req, timeout=60)
+              target = urllib.parse.urlsplit(response.geturl())
+              if target.scheme != "https" or target.hostname != "storage.googleapis.com":
+                  response.close()
+                  raise RuntimeError("Unexpected response origin")
+              return response
+
+          for name, expected_size in objects.items():
+              url = base + bucket + "/o/" + urllib.parse.quote(name, safe="")
+              with request(url) as response:
+                  meta = json.load(response)
+              if meta.get("bucket") != bucket or meta.get("name") != name:
+                  raise RuntimeError("Unexpected object identity")
+              generation = meta["generation"]
+              if not re.fullmatch(r"[0-9]+", generation):
+                  raise RuntimeError("Invalid generation")
+              if int(meta["size"]) != expected_size:
+                  raise RuntimeError("Unexpected size relative to accepted CI logs")
+              start = time.monotonic()
+              sha = hashlib.sha256()
+              md5 = hashlib.md5(usedforsecurity=False)
+              total = 0
+              media_url = url + "?" + urllib.parse.urlencode({"alt": "media", "generation": generation})
+              with request(media_url) as response:
+                  actual_generation = response.headers.get("x-goog-generation")
+                  if actual_generation is not None and actual_generation != generation:
+                      raise RuntimeError("Generation mismatch")
+                  if response.headers.get("Content-Encoding", "identity") != "identity":
+                      raise RuntimeError("Unexpected content encoding")
+                  while chunk := response.read(1024 * 1024):
+                      total += len(chunk)
+                      if total > expected_size:
+                          raise RuntimeError("Unexpected extra bytes")
+                      sha.update(chunk)
+                      md5.update(chunk)
+              if total != expected_size:
+                  raise RuntimeError("Truncated object")
+              observed_md5 = base64.b64encode(md5.digest()).decode("ascii")
+              if meta.get("md5Hash") and observed_md5 != meta["md5Hash"]:
+                  raise RuntimeError("Publisher object MD5 mismatch")
+              print("OFFICIAL_ARCHIVE_OBSERVATION " + json.dumps({
+                  "object": name,
+                  "generation": generation,
+                  "size": total,
+                  "sha256_observed": sha.hexdigest(),
+                  "publisher_md5": meta.get("md5Hash"),
+                  "publisher_crc32c": meta.get("crc32c"),
+                  "publisher_metadata_sha256": (meta.get("metadata") or {}).get("sha256"),
+                  "observed_md5": observed_md5,
+                  "elapsed_seconds": round(time.monotonic() - start, 3),
+              }, sort_keys=True), flush=True)
+          print("DIAGNOSTIC COMPLETE: no archives extracted, installed, executed or cached.")
+          PY
