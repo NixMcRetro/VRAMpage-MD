@@ -73,10 +73,42 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-v1-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ matrix.browser }}-${{ hashFiles('tests/requirements-browser.txt') }}
+      # Pilot only one WebKit source worker. Other workers retain the original install.
+      - name: Resolve exact authenticated WebKit archive plan
+        if: matrix.browser == 'webkit' && matrix.shard == 0
+        id: webkit-plan
+        timeout-minutes: 6
+        run: bash scripts/prepare-browser-deps.sh python scripts/verified-webkit-archives.py --plan
+      - name: Restore exact verified WebKit archives
+        if: matrix.browser == 'webkit' && matrix.shard == 0
+        id: webkit-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vrampage-verified-webkit/archives
+          key: verified-webkit-noble-v1-${{ steps.webkit-plan.outputs.fingerprint }}
+      - name: Download authenticated archives on exact cache miss
+        if: matrix.browser == 'webkit' && matrix.shard == 0 && steps.webkit-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 6
+        env:
+          FINGERPRINT: ${{ steps.webkit-plan.outputs.fingerprint }}
+        run: bash scripts/prepare-browser-deps.sh python scripts/verified-webkit-archives.py --download-missing "$FINGERPRINT"
       - name: Install system dependencies
+        if: matrix.browser != 'webkit' || matrix.shard != 0
         timeout-minutes: 6
         run: |
           bash scripts/prepare-browser-deps.sh python -m playwright install-deps ${{ matrix.browser }}
+      - name: Install verified WebKit system dependencies
+        if: matrix.browser == 'webkit' && matrix.shard == 0
+        timeout-minutes: 6
+        env:
+          FINGERPRINT: ${{ steps.webkit-plan.outputs.fingerprint }}
+        run: bash scripts/prepare-browser-deps.sh python scripts/verified-webkit-archives.py --install-restored "$FINGERPRINT"
+      - name: Save independently authenticated WebKit archives
+        if: matrix.browser == 'webkit' && matrix.shard == 0 && steps.webkit-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vrampage-verified-webkit/archives
+          key: verified-webkit-noble-v1-${{ steps.webkit-plan.outputs.fingerprint }}
       - name: Ensure pinned browser binaries
         run: python -m playwright install ${{ matrix.browser }}
       - name: Save pinned browser binaries
