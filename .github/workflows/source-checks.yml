@@ -54,9 +54,8 @@ jobs:
       matrix:
         include:
           - {browser: chromium, shard: 0, shards: 1, suffix: ''}
-          - {browser: firefox, shard: 0, shards: 3, suffix: ''}
-          - {browser: firefox, shard: 1, shards: 3, suffix: '-shard-2'}
-          - {browser: firefox, shard: 2, shards: 3, suffix: '-shard-3'}
+          - {browser: firefox, shard: 0, shards: 2, suffix: ''}
+          - {browser: firefox, shard: 1, shards: 2, suffix: '-shard-2'}
           - {browser: webkit, shard: 0, shards: 3, suffix: ''}
           - {browser: webkit, shard: 1, shards: 3, suffix: '-shard-2'}
           - {browser: webkit, shard: 2, shards: 3, suffix: '-shard-3'}
@@ -119,7 +118,8 @@ jobs:
           browser = os.environ["BROWSER"]
           index = int(os.environ["SHARD_INDEX"])
           count = int(os.environ["SHARD_COUNT"])
-          if browser not in ("firefox", "webkit") or count != 3 or not 0 <= index < count:
+          expected_counts = {"firefox": 2, "webkit": 3}
+          if expected_counts.get(browser) != count or not 0 <= index < count:
               raise SystemExit("Invalid browser shard configuration")
 
           # Discover the same complete module suite as the existing CLI.
