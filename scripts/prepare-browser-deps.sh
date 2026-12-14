@@ -81,6 +81,9 @@ sudo tee "$task_apt_config" >/dev/null <<APT
 Dir::Etc::sourcelist "/dev/null";
 Dir::Etc::sourceparts "$task_apt_dir";
 APT::Update::Error-Mode "any";
+// Browser installation does not consume translated package descriptions.
+// Keep package indexes, Release signatures, and package authentication intact.
+Acquire::Languages "none";
 APT
 
 printf '%s\n' 'Browser dependencies: using the original signed Ubuntu sources only.'
