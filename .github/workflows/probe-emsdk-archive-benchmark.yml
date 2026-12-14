@@ -1,4 +1,4 @@
-name: Diagnostic verified SDK provisioning benchmark
+name: Diagnostic verified SDK extraction benchmark
 on:
   pull_request:
     branches: [main]
@@ -8,39 +8,37 @@ on:
 permissions:
   contents: read
 jobs:
-  cold:
+  paired-extraction:
     if: github.head_ref == 'ci/probe-emsdk-archive-provenance' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        first: [baseline, parallel]
     steps:
       - uses: actions/checkout@v7
-      - name: Download exact official archive generations
-        run: bash scripts/probe-emsdk-archive-benchmark.sh fetch
-      - name: Authenticate and independently install without network
-        run: bash scripts/probe-emsdk-archive-benchmark.sh install
-      - name: Save only the authenticated compressed archives
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/emsdk-archive-benchmark/archives
-          key: diagnostic-emsdk-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}-14b342e71204f811bde6153be8e04b62aef63c236fef92b55f9c83154b409647-5f1565fe45a1223cedf3b0300f5089c2c64954d2895b2aaedc85043c719be965
-  warm:
-    needs: cold
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v7
-      - name: Restore exact same-run compressed archives
-        id: archives
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/emsdk-archive-benchmark/archives
-          key: diagnostic-emsdk-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}-14b342e71204f811bde6153be8e04b62aef63c236fef92b55f9c83154b409647-5f1565fe45a1223cedf3b0300f5089c2c64954d2895b2aaedc85043c719be965
-          fail-on-cache-miss: true
-      - name: Require exact cache hit and independently verify bytes
+      - name: First authenticated fresh installation
         env:
-          CACHE_HIT: ${{ steps.archives.outputs.cache-hit }}
+          PROBE_VARIANT: ${{ matrix.first }}
         run: |
-          test "$CACHE_HIT" = true
-          bash scripts/probe-emsdk-archive-benchmark.sh verify
-      - name: Authenticate and independently install without network
-        run: bash scripts/probe-emsdk-archive-benchmark.sh install
+          bash scripts/probe-emsdk-archive-benchmark.sh fetch
+          bash scripts/probe-emsdk-archive-benchmark.sh install
+      - name: Second authenticated fresh installation
+        env:
+          FIRST: ${{ matrix.first }}
+        run: |
+          if test "$FIRST" = baseline; then export PROBE_VARIANT=parallel; else export PROBE_VARIANT=baseline; fi
+          bash scripts/probe-emsdk-archive-benchmark.sh fetch
+          bash scripts/probe-emsdk-archive-benchmark.sh install
+      - name: Require identical extracted trees and fresh compiler outputs
+        shell: bash
+        run: |
+          a="$RUNNER_TEMP/emsdk-archive-benchmark-baseline"
+          b="$RUNNER_TEMP/emsdk-archive-benchmark-parallel"
+          for name in tree-node-v24.19.0-linux-x64.tar.xz.sha256 tree-aaa43392544d695232b70eda706d751f18980c2a-wasm-binaries.tar.xz.sha256 smoke.js smoke.wasm; do
+            cmp "$a/$name" "$b/$name"
+            printf 'EXACT_MATCH %s\n' "$name"
+            sha256sum "$a/$name"
+          done
+          echo 'PAIRED EXTRACTION AND COMPILATION PASS'
