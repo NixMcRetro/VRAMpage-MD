@@ -76,7 +76,7 @@ os.execv('/usr/bin/apt-get', ['/usr/bin/apt-get', *args])
     installs = [line for line in simulation.splitlines() if line.startswith("Inst ")]
     planned = []
     for line in installs:
-        match = re.fullmatch(r"Inst (\S+)(?: \[[^\]]+\])? \((\S+) .* \[([a-z0-9-]+)\]\)", line)
+        match = re.fullmatch(r"Inst (\S+)(?: \[[^\]]+\])? \((\S+) .* \[([a-z0-9-]+)\]\)(?: \[[a-z0-9+.: -]*\])?", line)
         require(match is not None, "Unrecognised simulation record: " + line)
         name, version, arch = match.groups()
         package = name.split(":")[0]
