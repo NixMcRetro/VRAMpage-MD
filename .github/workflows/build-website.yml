@@ -61,34 +61,111 @@ jobs:
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           test -f scripts/build-core.sh || { echo "Import v0.1 source first"; exit 1; }
-          bash scripts/test.sh
-          bash scripts/build-core.sh
-          mkdir -p "$RUNNER_TEMP/normal-core"
-          cp site/core/genplus.js site/core/genplus.wasm "$RUNNER_TEMP/normal-core/"
-          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "3b984104bf92fd9e7a47fa5f081ed18d020e61dee6cd87df7580c147a3edc3bd"
-          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "dbd28f8f7dd101a5331c9a38911dd7a187d1c7790bed41ede2da8854083f2ad7"
-          test -s site/core/genplus.js
-          test -s site/core/genplus.wasm
-          test -f site/source/README.txt
-          node tests/test_musashi_notice_wasm.cjs site/core/genplus.wasm \
-            site/source/src/main/c/core/m68k/m68k.h \
-            0bb55f946e5bb20ba0efc24e81776305ba8e1d9a82e0a3dcdca9e6218fbbe6d9
-          bash scripts/build-core.sh site-runtime
-          test -s site/core/genplus.js
-          test -s site/core/genplus.wasm
-          test -f site/source/runtime-profile/BUILDING.txt
-          test -f site/source/runtime-profile/source/scripts/vram_transaction_api.js
-          test -f site/source/runtime-profile/source/scripts/region_profile_api.js
-          test -f site/source/runtime-profile/source/scripts/fm_output_model_runtime.c
-          test -f site/source/runtime-profile/source/scripts/fm_output_model_runtime.h
-          test -f site/source/runtime-profile/source/scripts/fm_output_model_api.js
-          node tests/test_musashi_notice_wasm.cjs site/core/genplus.wasm \
-            site/source/runtime-profile/source/wasm-genplus/src/main/c/core/m68k/m68k.h \
-            68bc4b6a48c80d0865cc031f0b25708804ca2cb71d1d1ee55d77d63b699b1644
-          node tests/test_runtime_build_profile.cjs site/core/genplus.js
-          node tests/test_region_profile_wasm.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
-          node tests/test_session_checkpoint_runtime.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
-          node tests/test_wasm_logic.cjs site/core/genplus.js
+          # The full source suite expects a clean tree without the generated
+          # vendor/core. Run it in an exact detached worktree on sufficiently
+          # large runners while the primary checkout builds the original cores.
+          task_build_core() {
+            bash scripts/build-core.sh
+            mkdir -p "$RUNNER_TEMP/normal-core"
+            cp site/core/genplus.js site/core/genplus.wasm "$RUNNER_TEMP/normal-core/"
+            test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "3b984104bf92fd9e7a47fa5f081ed18d020e61dee6cd87df7580c147a3edc3bd"
+            test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "dbd28f8f7dd101a5331c9a38911dd7a187d1c7790bed41ede2da8854083f2ad7"
+            test -s site/core/genplus.js
+            test -s site/core/genplus.wasm
+            test -f site/source/README.txt
+            node tests/test_musashi_notice_wasm.cjs site/core/genplus.wasm \
+              site/source/src/main/c/core/m68k/m68k.h \
+              0bb55f946e5bb20ba0efc24e81776305ba8e1d9a82e0a3dcdca9e6218fbbe6d9
+            bash scripts/build-core.sh site-runtime
+            test -s site/core/genplus.js
+            test -s site/core/genplus.wasm
+            test -f site/source/runtime-profile/BUILDING.txt
+            test -f site/source/runtime-profile/source/scripts/vram_transaction_api.js
+            test -f site/source/runtime-profile/source/scripts/region_profile_api.js
+            test -f site/source/runtime-profile/source/scripts/fm_output_model_runtime.c
+            test -f site/source/runtime-profile/source/scripts/fm_output_model_runtime.h
+            test -f site/source/runtime-profile/source/scripts/fm_output_model_api.js
+            node tests/test_musashi_notice_wasm.cjs site/core/genplus.wasm \
+              site/source/runtime-profile/source/wasm-genplus/src/main/c/core/m68k/m68k.h \
+              68bc4b6a48c80d0865cc031f0b25708804ca2cb71d1d1ee55d77d63b699b1644
+            node tests/test_runtime_build_profile.cjs site/core/genplus.js
+            node tests/test_region_profile_wasm.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
+            node tests/test_session_checkpoint_runtime.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
+            node tests/test_wasm_logic.cjs site/core/genplus.js
+          }
+          task_parallel=$(python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          def eligible():
+              try:
+                  if len(os.sched_getaffinity(0)) < 4:
+                      return False
+                  available = next(int(line.split()[1]) * 1024
+                                   for line in Path("/proc/meminfo").read_text().splitlines()
+                                   if line.startswith("MemAvailable:"))
+                  limit_path = Path("/sys/fs/cgroup/memory.max")
+                  if limit_path.is_file():
+                      limit = limit_path.read_text().strip()
+                      if limit != "max":
+                          current = int(Path("/sys/fs/cgroup/memory.current").read_text())
+                          available = min(available, int(limit) - current)
+                  quota_path = Path("/sys/fs/cgroup/cpu.max")
+                  if quota_path.is_file():
+                      quota, period = quota_path.read_text().split()
+                      if quota != "max" and int(quota) < 4 * int(period):
+                          return False
+                  return available >= 8 * 1024**3
+              except (AttributeError, OSError, ValueError, StopIteration):
+                  return False
+
+          print(int(eligible()))
+          PY
+          )
+          if [ "$task_parallel" -eq 1 ]; then
+            task_commit=$(git rev-parse HEAD)
+            task_source_dir="$RUNNER_TEMP/core-source-checkout"
+            test "$task_commit" = "$GITHUB_SHA"
+            test ! -e "$task_source_dir"
+            test ! -e vendor/wasm-genplus
+            git worktree add --detach "$task_source_dir" "$task_commit"
+            printf '%s\n' 'Verified core preparation: two isolated processes.'
+            task_started=$SECONDS
+            (
+              set -e -o pipefail
+              cd "$task_source_dir"
+              test "$(git rev-parse HEAD)" = "$task_commit"
+              test -z "$(git status --porcelain --untracked-files=all)"
+              test ! -e vendor/wasm-genplus
+              export GITHUB_WORKSPACE="$task_source_dir"
+              bash scripts/test.sh
+            ) > "$RUNNER_TEMP/core-source-checks.log" 2>&1 &
+            task_source_pid=$!
+            (
+              set -e -o pipefail
+              # Reproduce the approved cartridge output in the primary tree;
+              # do not copy generated files from the source-check worktree.
+              python3 scripts/build-demo-cart.py
+              task_build_core
+            ) > "$RUNNER_TEMP/core-build-checks.log" 2>&1 &
+            task_build_pid=$!
+            task_source_status=0
+            wait "$task_source_pid" || task_source_status=$?
+            task_source_elapsed=$((SECONDS - task_started))
+            task_build_status=0
+            wait "$task_build_pid" || task_build_status=$?
+            cat "$RUNNER_TEMP/core-source-checks.log"
+            printf 'Isolated source checks elapsed: %ss; exit: %s\n' "$task_source_elapsed" "$task_source_status"
+            cat "$RUNNER_TEMP/core-build-checks.log"
+            printf 'Core build exit: %s; concurrent preparation elapsed: %ss\n' "$task_build_status" "$((SECONDS - task_started))"
+            git worktree remove --force "$task_source_dir"
+            test "$task_source_status" -eq 0
+            test "$task_build_status" -eq 0
+          else
+            printf '%s\n' 'Verified core preparation: original serial path.'
+            bash scripts/test.sh
+            task_build_core
+          fi
       - name: Verify MAME FM output model PCM, status and fault routing
         shell: bash
         run: |
