@@ -158,8 +158,8 @@ jobs:
               if result.testsRun != len(tests_to_run) or not result.wasSuccessful():
                   raise SystemExit("Browser shard failed or did not execute its full assigned suite")
 
-          # Retain both accepted WebKit shards; pilot Firefox shard 0 only.
-          parallel_eligible = browser == "webkit" or (browser == "firefox" and index == 0)
+          # Both Firefox and WebKit shards may use bounded local parallelism.
+          parallel_eligible = browser in ("webkit", "firefox")
           browser_label = {"webkit": "WebKit", "firefox": "Firefox"}[browser]
 
           def local_workers():
