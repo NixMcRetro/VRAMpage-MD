@@ -136,6 +136,30 @@ jobs:
           if loader.errors or not tests or len(ids) != len(set(ids)):
               raise SystemExit("Invalid or duplicate browser test discovery")
           parts = [tests[n::count] for n in range(count)]
+          # WebKit shard zero also owns all nine display tests. Across
+          # accepted #176/#177 runs these cost 14-23 seconds, in addition
+          # to its logic half. Move ten evenly spaced logic tests to shard
+          # one (five from each previous local partition), without adding
+          # a runner or changing discovery, assertions, or display coverage.
+          if browser == "webkit":
+              move_count = 10
+              original = parts[0]
+              if len(original) <= move_count:
+                  raise SystemExit("WebKit display-load rebalance cannot preserve nonempty shards")
+              moved_indices = {
+                  2 * ((n // 2) * (len(original) // 2) // (move_count // 2))
+                  + n % 2
+                  for n in range(move_count)
+              }
+              if (len(moved_indices) != move_count
+                      or max(moved_indices) >= len(original)):
+                  raise SystemExit("Invalid WebKit display-load rebalance")
+              parts[0] = [test for n, test in enumerate(original) if n not in moved_indices]
+              parts[1] = sorted(
+                  parts[1] + [test for n, test in enumerate(original) if n in moved_indices],
+                  key=lambda test: test.id())
+              print("WebKit logic balance for display load: "
+                    f"{len(parts[0])}/{len(parts[1])}", flush=True)
           assigned = [test.id() for part in parts for test in part]
           if not all(parts) or sorted(assigned) != ids or len(assigned) != len(set(assigned)):
               raise SystemExit("Browser shard partition lost or duplicated tests")
