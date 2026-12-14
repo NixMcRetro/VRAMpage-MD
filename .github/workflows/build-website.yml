@@ -246,14 +246,18 @@ jobs:
           "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           emcc --version
-      - name: Fetch exact pinned upstream source for isolated diagnostics
+      # The profile-switching regression copies the normal build's patched
+      # vendor checkout (excluding generated JS/WASM and build directories).
+      # Reproduce that prerequisite locally rather than transfer mutable vendor
+      # state or relax the regression's dirty-checkout protection.
+      - name: Prepare and verify normal core for diagnostic fixtures
         shell: bash
         run: |
-          mkdir -p vendor
-          git clone --recursive https://github.com/h1romas4/wasm-genplus.git vendor/wasm-genplus
-          git -C vendor/wasm-genplus checkout --detach 6090aff9e9b2f578cd28882bd4571d2e35b1d674
-          git -C vendor/wasm-genplus submodule update --init --recursive
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          bash scripts/build-core.sh
           test "$(git -C vendor/wasm-genplus rev-parse HEAD)" = "6090aff9e9b2f578cd28882bd4571d2e35b1d674"
+          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "3b984104bf92fd9e7a47fa5f081ed18d020e61dee6cd87df7580c147a3edc3bd"
+          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "dbd28f8f7dd101a5331c9a38911dd7a187d1c7790bed41ede2da8854083f2ad7"
       - name: Verify isolated RAM diagnostics with synthetic CPU tests
         shell: bash
         run: |
