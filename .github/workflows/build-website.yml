@@ -378,8 +378,7 @@ jobs:
       - name: Install system dependencies
         timeout-minutes: 6
         run: |
-          bash scripts/prepare-browser-deps.sh
-          python3 -m playwright install-deps chromium
+          bash scripts/prepare-browser-deps.sh python3 -m playwright install-deps chromium
       - name: Ensure pinned browser binaries
         run: python3 -m playwright install chromium
       - name: Save pinned browser binaries
@@ -568,8 +567,7 @@ jobs:
       - name: Install system dependencies
         timeout-minutes: 6
         run: |
-          bash scripts/prepare-browser-deps.sh
-          python3 -m playwright install-deps ${{ matrix.browser }}
+          bash scripts/prepare-browser-deps.sh python3 -m playwright install-deps ${{ matrix.browser }}
       - name: Ensure pinned browser binaries
         run: python3 -m playwright install ${{ matrix.browser }}
       - name: Save pinned browser binaries
