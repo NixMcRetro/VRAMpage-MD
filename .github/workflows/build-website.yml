@@ -23,6 +23,10 @@ jobs:
       source_commit: ${{ steps.core-provenance.outputs.source_commit }}
       runtime_js: ${{ steps.core-provenance.outputs.runtime_js }}
       runtime_wasm: ${{ steps.core-provenance.outputs.runtime_wasm }}
+      package_artifact_id: ${{ steps.upload-package.outputs.artifact-id }}
+      package_archive_sha256: ${{ steps.package-provenance.outputs.archive_sha256 }}
+      package_version: ${{ steps.package.outputs.version }}
+      package_source_commit: ${{ steps.package-provenance.outputs.source_commit }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -112,6 +116,90 @@ jobs:
           path: ${{ runner.temp }}/verified-core.tar.gz
           if-no-files-found: error
           retention-days: 1
+      # Package in a clean detached checkout, never the mutable build/vendor tree.
+      # Only the explicit verified core archive and manifest-approved ROMs enter it.
+      - name: Prepare clean exact-commit package checkout
+        shell: bash
+        env:
+          CORE_COMMIT: ${{ steps.core-provenance.outputs.source_commit }}
+          CORE_ARCHIVE_SHA: ${{ steps.core-provenance.outputs.archive_sha256 }}
+          CORE_JS_SHA: ${{ steps.core-provenance.outputs.runtime_js }}
+          CORE_WASM_SHA: ${{ steps.core-provenance.outputs.runtime_wasm }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CORE_COMMIT"
+          test "$(sha256sum "$RUNNER_TEMP/verified-core.tar.gz" | cut -d ' ' -f1)" = "$CORE_ARCHIVE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/package-checkout" "$CORE_COMMIT"
+          cd "$RUNNER_TEMP/package-checkout"
+          test "$(git rev-parse HEAD)" = "$CORE_COMMIT"
+          tar -xzf "$RUNNER_TEMP/verified-core.tar.gz" site/core/genplus.js site/core/genplus.wasm site/source site/README.md
+          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "$CORE_JS_SHA"
+          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "$CORE_WASM_SHA"
+          python3 scripts/build-demo-cart.py
+          python3 scripts/cartridges.py verify-site
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Package static website with corresponding emulator source
+        id: package
+        shell: bash
+        env:
+          BETA_VERSION: ${{ inputs.beta_version }}
+        run: |
+          cd "$RUNNER_TEMP/package-checkout"
+          package_version="$(cat VERSION)"
+          beta_args=()
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]$ ]]; then
+            BETA_VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if [[ -n "$BETA_VERSION" ]]; then
+            package_version="$BETA_VERSION"
+            beta_args+=(--beta-version "$BETA_VERSION" --published-beta)
+          fi
+          mkdir -p release
+          python3 scripts/package-website.py --output release/vrampage "${beta_args[@]}"
+          printf 'version=%s\n' "$package_version" >> "$GITHUB_OUTPUT"
+          printf 'beta_version=%s\n' "$BETA_VERSION" >> "$GITHUB_OUTPUT"
+          source_zip="VRAMpage-MD-v${package_version}-corresponding-source.zip"
+          cp "release/vrampage/source/$source_zip" release/
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          task_source_sha=$(sha256sum "release/$source_zip" | cut -d ' ' -f1)
+          python3 scripts/verify-corresponding-source.py "release/$source_zip" \
+            --expected-sha256 "$task_source_sha" --output "$RUNNER_TEMP/rebuilt-corresponding-source"
+          tar -czf release/VRAMpage-MD-static-site.tar.gz -C release vrampage
+      - name: Package cross-platform browser app
+        env:
+          BETA_VERSION: ${{ steps.package.outputs.beta_version }}
+          PACKAGE_VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/package-checkout"
+          beta_args=()
+          if [[ -n "$BETA_VERSION" ]]; then beta_args+=(--beta-version "$BETA_VERSION"); fi
+          python3 scripts/package-review.py --output "release/VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" "${beta_args[@]}"
+          cd release
+          sha256sum "VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" "VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip" > SHA256SUMS.txt
+      - name: Record exact package intermediate provenance
+        id: package-provenance
+        shell: bash
+        env:
+          CORE_COMMIT: ${{ steps.core-provenance.outputs.source_commit }}
+          PACKAGE_VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/package-checkout"
+          test "$(git rev-parse HEAD)" = "$CORE_COMMIT"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          (cd release && sha256sum -c SHA256SUMS.txt)
+          tar -czf "$RUNNER_TEMP/package-intermediate.tar.gz" \
+            "release/VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" \
+            "release/VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip" \
+            release/VRAMpage-MD-static-site.tar.gz release/SHA256SUMS.txt
+          printf 'source_commit=%s\n' "$CORE_COMMIT" >> "$GITHUB_OUTPUT"
+          printf 'archive_sha256=%s\n' "$(sha256sum "$RUNNER_TEMP/package-intermediate.tar.gz" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Upload candidate same-run package intermediate
+        id: upload-package
+        uses: actions/upload-artifact@v7
+        with:
+          name: VRAMpage-MD-package-intermediate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package-intermediate.tar.gz
+          if-no-files-found: error
+          retention-days: 1
 
   verify-demo-carts:
     needs: build-verified-core
@@ -193,31 +281,6 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
-      - name: Ensure build dependencies
-        shell: bash
-        run: |
-          task_missing_packages=()
-          for task_tool in cmake python3 git make; do
-            if ! command -v "$task_tool" >/dev/null 2>&1; then
-              task_missing_packages+=("$task_tool")
-            fi
-          done
-          if ((${#task_missing_packages[@]})); then
-            sudo apt-get update
-            sudo apt-get install -y "${task_missing_packages[@]}"
-          fi
-          cmake --version
-          python3 --version
-          git --version
-          make --version
-      - name: Install Emscripten
-        shell: bash
-        run: |
-          git clone https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
-          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.23
-          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
-          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          emcc --version
       - name: Download exact same-run verified core
         uses: actions/download-artifact@v8
         with:
@@ -296,65 +359,67 @@ jobs:
         run: |
           test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "$CORE_JS_SHA"
           test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "$CORE_WASM_SHA"
-      - name: Package static website with corresponding emulator source
-        id: package
+      - name: Download exact same-run package intermediate
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build-verified-core.outputs.package_artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/package-intermediate-download
+      - name: Validate package provenance and checksums
         shell: bash
         env:
-          BETA_VERSION: ${{ inputs.beta_version }}
+          PACKAGE_COMMIT: ${{ needs.build-verified-core.outputs.package_source_commit }}
+          PACKAGE_ARCHIVE_SHA: ${{ needs.build-verified-core.outputs.package_archive_sha256 }}
+          PACKAGE_VERSION: ${{ needs.build-verified-core.outputs.package_version }}
         run: |
-          package_version="$(cat VERSION)"
-          beta_args=()
-          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]$ ]]; then
-            BETA_VERSION="${GITHUB_REF_NAME#v}"
-          fi
-          if [[ -n "$BETA_VERSION" ]]; then
-            package_version="$BETA_VERSION"
-            beta_args+=(--beta-version "$BETA_VERSION" --published-beta)
-          fi
-          mkdir -p release
-          python3 scripts/package-website.py --output release/vrampage "${beta_args[@]}"
-          printf 'version=%s\n' "$package_version" >> "$GITHUB_OUTPUT"
-          printf 'beta_version=%s\n' "$BETA_VERSION" >> "$GITHUB_OUTPUT"
-          source_zip="VRAMpage-MD-v${package_version}-corresponding-source.zip"
-          cp "release/vrampage/source/$source_zip" release/
-          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          task_source_sha=$(sha256sum "release/$source_zip" | cut -d ' ' -f1)
-          python3 scripts/verify-corresponding-source.py "release/$source_zip" \
-            --expected-sha256 "$task_source_sha" --output "$RUNNER_TEMP/rebuilt-corresponding-source"
-          python3 tests/browser_website.py --browser chromium --site-root release/vrampage
-          tar -czf release/VRAMpage-MD-static-site.tar.gz -C release vrampage
-      - name: Package cross-platform browser app
+          test "$(git rev-parse HEAD)" = "$PACKAGE_COMMIT"
+          archive="$RUNNER_TEMP/package-intermediate-download/package-intermediate.tar.gz"
+          test -f "$archive"
+          test "$(sha256sum "$archive" | cut -d ' ' -f1)" = "$PACKAGE_ARCHIVE_SHA"
+          test ! -e "$RUNNER_TEMP/package-intermediate"
+          mkdir "$RUNNER_TEMP/package-intermediate"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/package-intermediate"
+          cd "$RUNNER_TEMP/package-intermediate/release"
+          test -f "VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip"
+          test -f "VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip"
+          test -f VRAMpage-MD-static-site.tar.gz
+          sha256sum -c SHA256SUMS.txt
+      - name: Verify static website package in Chromium
+        shell: bash
         env:
-          BETA_VERSION: ${{ steps.package.outputs.beta_version }}
-          PACKAGE_VERSION: ${{ steps.package.outputs.version }}
+          PACKAGE_VERSION: ${{ needs.build-verified-core.outputs.package_version }}
+          CORE_JS_SHA: ${{ needs.build-verified-core.outputs.runtime_js }}
+          CORE_WASM_SHA: ${{ needs.build-verified-core.outputs.runtime_wasm }}
         run: |
-          beta_args=()
-          if [[ -n "$BETA_VERSION" ]]; then beta_args+=(--beta-version "$BETA_VERSION"); fi
-          python3 scripts/package-review.py --output "release/VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" "${beta_args[@]}"
-          cd release
-          sha256sum "VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" "VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip" > SHA256SUMS.txt
+          release_dir="$RUNNER_TEMP/package-intermediate/release"
+          tar -xzf "$release_dir/VRAMpage-MD-static-site.tar.gz" -C "$release_dir"
+          cmp "$release_dir/VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip" "$release_dir/vrampage/source/VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip"
+          test "$(sha256sum "$release_dir/vrampage/core/genplus.js" | cut -d ' ' -f1)" = "$CORE_JS_SHA"
+          test "$(sha256sum "$release_dir/vrampage/core/genplus.wasm" | cut -d ' ' -f1)" = "$CORE_WASM_SHA"
+          python3 tests/browser_website.py --browser chromium --site-root "$release_dir/vrampage"
+          (cd "$release_dir" && sha256sum -c SHA256SUMS.txt)
       - name: Upload ready-to-run browser app
         uses: actions/upload-artifact@v7
         with:
           name: VRAMpage-MD-local-review
           retention-days: 30
           path: |
-            release/VRAMpage-MD-v${{ steps.package.outputs.version }}-browser.zip
-            release/SHA256SUMS.txt
+            ${{ runner.temp }}/package-intermediate/release/VRAMpage-MD-v${{ needs.build-verified-core.outputs.package_version }}-browser.zip
+            ${{ runner.temp }}/package-intermediate/release/SHA256SUMS.txt
           if-no-files-found: error
       - name: Upload complete corresponding-source archive
         uses: actions/upload-artifact@v7
         with:
           name: VRAMpage-MD-corresponding-source
           retention-days: 30
-          path: release/VRAMpage-MD-v${{ steps.package.outputs.version }}-corresponding-source.zip
+          path: ${{ runner.temp }}/package-intermediate/release/VRAMpage-MD-v${{ needs.build-verified-core.outputs.package_version }}-corresponding-source.zip
           if-no-files-found: error
       - name: Upload static hosting bundle
         uses: actions/upload-artifact@v7
         with:
           name: VRAMpage-MD-static-site
           retention-days: 30
-          path: release/VRAMpage-MD-static-site.tar.gz
+          path: ${{ runner.temp }}/package-intermediate/release/VRAMpage-MD-static-site.tar.gz
           if-no-files-found: error
 
   # Independent tests archive the exact upstream Git object, not the mutable
@@ -427,8 +492,8 @@ jobs:
             python3 -m unittest tests.test_vram_transaction_wasm -v
 
   packaged-transaction-browsers:
-    # The verified review artifact is produced by assembly, not the final gate.
-    needs: assemble-site
+    # Test the exact candidate bytes in parallel with assembly's Chromium checks.
+    needs: build-verified-core
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -463,15 +528,35 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.browser-cache.outputs.cache-primary-key }}
-      - name: Download packaged local review app
+      - name: Download exact same-run package intermediate
         uses: actions/download-artifact@v8
         with:
-          name: VRAMpage-MD-local-review
-          path: ${{ runner.temp }}/packaged-review
+          artifact-ids: ${{ needs.build-verified-core.outputs.package_artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/package-intermediate-download
+      - name: Validate package provenance and checksums
+        shell: bash
+        env:
+          PACKAGE_COMMIT: ${{ needs.build-verified-core.outputs.package_source_commit }}
+          PACKAGE_ARCHIVE_SHA: ${{ needs.build-verified-core.outputs.package_archive_sha256 }}
+          PACKAGE_VERSION: ${{ needs.build-verified-core.outputs.package_version }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PACKAGE_COMMIT"
+          archive="$RUNNER_TEMP/package-intermediate-download/package-intermediate.tar.gz"
+          test -f "$archive"
+          test "$(sha256sum "$archive" | cut -d ' ' -f1)" = "$PACKAGE_ARCHIVE_SHA"
+          test ! -e "$RUNNER_TEMP/package-intermediate"
+          mkdir "$RUNNER_TEMP/package-intermediate"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/package-intermediate"
+          cd "$RUNNER_TEMP/package-intermediate/release"
+          test -f "VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip"
+          test -f "VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip"
+          test -f VRAMpage-MD-static-site.tar.gz
+          sha256sum -c SHA256SUMS.txt
       - name: Extract and verify packaged runtime and fallback cores
         shell: bash
         run: |
-          python3 - "$RUNNER_TEMP/packaged-review" "$RUNNER_TEMP/extracted-review" <<'PY'
+          python3 - "$RUNNER_TEMP/package-intermediate/release" "$RUNNER_TEMP/extracted-review" <<'PY'
           from pathlib import Path
           import sys
           import zipfile
