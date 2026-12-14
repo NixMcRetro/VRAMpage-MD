@@ -92,11 +92,7 @@ jobs:
       - name: Run ${{ matrix.browser }} layout and input tests
         if: matrix.shard == 0
         run: python tests/browser_display.py --browser ${{ matrix.browser }} --artifacts artifacts/browser
-      - name: Run ${{ matrix.browser }} logic interface tests
-        if: matrix.shards == 1
-        run: python tests/browser_logic.py --browser ${{ matrix.browser }} --artifacts artifacts/browser-logic
       - name: Run ${{ matrix.browser }} logic interface shard
-        if: matrix.shards > 1
         shell: bash
         env:
           BROWSER: ${{ matrix.browser }}
@@ -120,7 +116,7 @@ jobs:
           browser = os.environ["BROWSER"]
           index = int(os.environ["SHARD_INDEX"])
           count = int(os.environ["SHARD_COUNT"])
-          expected_counts = {"firefox": 2, "webkit": 2}
+          expected_counts = {"chromium": 1, "firefox": 2, "webkit": 2}
           if expected_counts.get(browser) != count or not 0 <= index < count:
               raise SystemExit("Invalid browser shard configuration")
 
@@ -158,9 +154,9 @@ jobs:
               if result.testsRun != len(tests_to_run) or not result.wasSuccessful():
                   raise SystemExit("Browser shard failed or did not execute its full assigned suite")
 
-          # Both Firefox and WebKit shards may use bounded local parallelism.
-          parallel_eligible = browser in ("webkit", "firefox")
-          browser_label = {"webkit": "WebKit", "firefox": "Firefox"}[browser]
+          # All validated browser shards may use bounded local parallelism.
+          parallel_eligible = browser in expected_counts
+          browser_label = {"webkit": "WebKit", "firefox": "Firefox", "chromium": "Chromium"}[browser]
 
           def local_workers():
               if not parallel_eligible:
