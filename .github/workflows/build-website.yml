@@ -635,6 +635,8 @@ jobs:
           key: playwright-v1-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ matrix.browser }}-${{ hashFiles('tests/requirements-browser.txt') }}
       - name: Install system dependencies
         timeout-minutes: 6
+        env:
+          VRAMPAGE_APT_SECURITY_HOST: ${{ matrix.browser == 'webkit' && '1' || '0' }}
         run: |
           bash scripts/prepare-browser-deps.sh python3 -m playwright install-deps ${{ matrix.browser }}
       - name: Ensure pinned browser binaries

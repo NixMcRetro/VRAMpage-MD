@@ -77,6 +77,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 sudo chmod 0755 "$task_apt_dir"
 sudo install -m 0644 "$task_ubuntu_sources" "$task_apt_dir/ubuntu.sources"
+if [[ "${VRAMPAGE_APT_SECURITY_HOST:-0}" == 1 ]]; then
+  sudo python3 scripts/split-browser-apt-security.py "$task_apt_dir/ubuntu.sources"
+fi
 sudo tee "$task_apt_config" >/dev/null <<APT
 Dir::Etc::sourcelist "/dev/null";
 Dir::Etc::sourceparts "$task_apt_dir";
