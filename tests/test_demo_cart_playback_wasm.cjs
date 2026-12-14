@@ -3,7 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const coreFile = path.resolve(process.argv[2] || 'site/core/genplus.js');
-const approved = process.argv[3] === undefined;
+// The optional approved-region selector partitions only independent native
+// emulator instances. Without it the original complete CLI remains unchanged.
+const approvedRegion = process.argv[3]?.match(/^--approved-region=(ntsc|pal)$/)?.[1];
+if (process.argv[3]?.startsWith('--approved-region'))
+  assert.ok(approvedRegion, 'Expected --approved-region=ntsc or --approved-region=pal');
+const approved = process.argv[3] === undefined || approvedRegion !== undefined;
 const version = approved ? '0.4.0' : process.argv[3]?.match(/^--(0\.3\.9[j-ms])$/)?.[1];
 const interactive = approved || version === '0.3.9s';
 const scope = !!version || process.argv[3] === '--psg-scope';
@@ -34,6 +39,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
   const regions = [[1, 60], [2, 50]];
   if (approved) regions.unshift([1,60,true], [2,50,true]);
   for (const [region, fps, garden] of regions) {
+    if (approvedRegion && region !== (approvedRegion === 'ntsc' ? 1 : 2)) continue;
     const core = await require(coreFile)({locateFile: name => path.join(path.dirname(coreFile), name)});
     core._init();
     assert.equal(core._set_region_request(region), 0);
@@ -131,6 +137,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
       press('START'); run(40);
       assert.equal(word(0x802),0);
       checkTitleFrames(7);
+      console.log('Approved native playback completed:', region === 1 ? 'NTSC' : 'PAL', 'garden');
       continue;
     }
     if (version === '0.3.9m' || interactive) {
@@ -411,5 +418,6 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
       assert.deepEqual([word(0x602),word(0x604),word(0x606)],[0,8,0]);
     }
     console.log({region, peak, songIndex: word(2)});
+    if (approved) console.log('Approved native playback completed:', region === 1 ? 'NTSC' : 'PAL', 'full');
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

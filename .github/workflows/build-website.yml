@@ -235,13 +235,14 @@ jobs:
         run: |
           python3 scripts/build-demo-cart.py
           python3 -m unittest discover -s demo-cart/show-lab/tests -v
-          # Both probes read the same verified core and distinct ROMs. Only
-          # the historical probe writes evidence, to its own artifact directory.
-          # Run both in this runner when two CPUs are available; never share
-          # emulator state or relax either probe's exit status.
+          # All probes read the same verified core and distinct emulator
+          # instances. Only the historical probe writes its evidence directory.
+          # With four CPUs, split the approved current probe by region; on
+          # smaller runners preserve the prior concurrent or serial path.
           run_probe() {
             local label="$1" script="$2" started=$SECONDS status
-            if node "$script" site/core/genplus.js; then
+            shift 2
+            if node "$script" site/core/genplus.js "$@"; then
               status=0
             else
               status=$?
@@ -249,22 +250,39 @@ jobs:
             printf '%s elapsed: %ss; exit: %s\n' "$label" "$((SECONDS - started))" "$status"
             return "$status"
           }
-          printf 'Available CPUs: %s\n' "$(nproc)"
-          if [ "$(nproc)" -ge 2 ]; then
+          cpus=$(nproc)
+          printf 'Available CPUs: %s\n' "$cpus"
+          if [ "$cpus" -ge 2 ]; then
             started=$SECONDS
+            labels=(historical)
             run_probe historical tests/test_demo_cart_v038_wasm.cjs > "$RUNNER_TEMP/demo-historical.log" 2>&1 &
-            historical_pid=$!
-            run_probe current tests/test_demo_cart_playback_wasm.cjs > "$RUNNER_TEMP/demo-current.log" 2>&1 &
-            current_pid=$!
-            historical_status=0
-            current_status=0
-            wait "$historical_pid" || historical_status=$?
-            wait "$current_pid" || current_status=$?
-            cat "$RUNNER_TEMP/demo-historical.log"
-            cat "$RUNNER_TEMP/demo-current.log"
+            pids=("$!")
+            if [ "$cpus" -ge 4 ]; then
+              labels+=(current-ntsc current-pal)
+              run_probe current-ntsc tests/test_demo_cart_playback_wasm.cjs --approved-region=ntsc > "$RUNNER_TEMP/demo-current-ntsc.log" 2>&1 &
+              pids+=("$!")
+              run_probe current-pal tests/test_demo_cart_playback_wasm.cjs --approved-region=pal > "$RUNNER_TEMP/demo-current-pal.log" 2>&1 &
+              pids+=("$!")
+            else
+              labels+=(current)
+              run_probe current tests/test_demo_cart_playback_wasm.cjs > "$RUNNER_TEMP/demo-current.log" 2>&1 &
+              pids+=("$!")
+            fi
+            failed=0
+            for i in "${!pids[@]}"; do
+              status=0
+              wait "${pids[i]}" || status=$?
+              cat "$RUNNER_TEMP/demo-${labels[i]}.log"
+              if [ "$status" -ne 0 ]; then failed=1; fi
+            done
             printf 'Concurrent playback elapsed: %ss\n' "$((SECONDS - started))"
-            test "$historical_status" -eq 0
-            test "$current_status" -eq 0
+            test "$failed" -eq 0
+            if [ "$cpus" -ge 4 ]; then
+              grep -Fx 'Approved native playback completed: NTSC garden' "$RUNNER_TEMP/demo-current-ntsc.log"
+              grep -Fx 'Approved native playback completed: NTSC full' "$RUNNER_TEMP/demo-current-ntsc.log"
+              grep -Fx 'Approved native playback completed: PAL garden' "$RUNNER_TEMP/demo-current-pal.log"
+              grep -Fx 'Approved native playback completed: PAL full' "$RUNNER_TEMP/demo-current-pal.log"
+            fi
           else
             run_probe historical tests/test_demo_cart_v038_wasm.cjs
             run_probe current tests/test_demo_cart_playback_wasm.cjs
