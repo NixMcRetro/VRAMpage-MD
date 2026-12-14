@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  build-site:
+  assemble-site:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -118,30 +118,6 @@ jobs:
           path: artifacts/demo-cart-v035-genplus/
           if-no-files-found: error
           retention-days: 14
-      - name: Verify isolated RAM diagnostics with synthetic CPU tests
-        shell: bash
-        run: |
-          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          python3 scripts/build-vblank-wait-diagnostic.py "$RUNNER_TEMP/vblank-wait"
-          mkdir -p "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/build"
-          (
-            cd "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/build"
-            emcmake cmake .. -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-            emmake make -j2
-          )
-          node tests/test_store_origin_wasm.cjs "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/src/main/js/genplus.js"
-          node tests/test_vblank_wait_wasm.cjs "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/src/main/js/genplus.js"
-      - name: Verify diagnostic VRAM transactions in actual WASM
-        shell: bash
-        run: |
-          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          test -d vendor/wasm-genplus/.git || { echo "Pinned vendor checkout is required for VRAM transaction tests" >&2; exit 1; }
-          command -v emcmake >/dev/null
-          command -v emmake >/dev/null
-          command -v cmake >/dev/null
-          command -v node >/dev/null
-          VRAMPAGE_WASM_GENPLUS="$GITHUB_WORKSPACE/vendor/wasm-genplus" \
-            python3 -m unittest tests.test_vram_transaction_wasm -v
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -237,6 +213,94 @@ jobs:
           retention-days: 30
           path: release/VRAMpage-MD-static-site.tar.gz
           if-no-files-found: error
+
+  # Independent tests archive the exact upstream Git object, not the mutable
+  # normal/runtime build checkout. Keep their original commands and toolchain.
+  wasm-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ensure build dependencies
+        shell: bash
+        run: |
+          task_missing_packages=()
+          for task_tool in cmake python3 git make; do
+            if ! command -v "$task_tool" >/dev/null 2>&1; then
+              task_missing_packages+=("$task_tool")
+            fi
+          done
+          if ((${#task_missing_packages[@]})); then
+            sudo apt-get update
+            sudo apt-get install -y "${task_missing_packages[@]}"
+          fi
+          cmake --version
+          python3 --version
+          git --version
+          make --version
+      - name: Install Emscripten
+        shell: bash
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.23
+          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          emcc --version
+      # The profile-switching regression copies the normal build's patched
+      # vendor checkout (excluding generated JS/WASM and build directories).
+      # Reproduce that prerequisite locally rather than transfer mutable vendor
+      # state or relax the regression's dirty-checkout protection.
+      - name: Prepare and verify normal core for diagnostic fixtures
+        shell: bash
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          bash scripts/build-core.sh
+          test "$(git -C vendor/wasm-genplus rev-parse HEAD)" = "6090aff9e9b2f578cd28882bd4571d2e35b1d674"
+          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "3b984104bf92fd9e7a47fa5f081ed18d020e61dee6cd87df7580c147a3edc3bd"
+          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "dbd28f8f7dd101a5331c9a38911dd7a187d1c7790bed41ede2da8854083f2ad7"
+      - name: Verify isolated RAM diagnostics with synthetic CPU tests
+        shell: bash
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          python3 scripts/build-vblank-wait-diagnostic.py "$RUNNER_TEMP/vblank-wait"
+          mkdir -p "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/build"
+          (
+            cd "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/build"
+            emcmake cmake .. -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+            emmake make -j2
+          )
+          node tests/test_store_origin_wasm.cjs "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/src/main/js/genplus.js"
+          node tests/test_vblank_wait_wasm.cjs "$RUNNER_TEMP/vblank-wait/store-origin/wasm-genplus/src/main/js/genplus.js"
+      - name: Verify diagnostic VRAM transactions in actual WASM
+        shell: bash
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          test -d vendor/wasm-genplus/.git || { echo "Pinned vendor checkout is required for VRAM transaction tests" >&2; exit 1; }
+          command -v emcmake >/dev/null
+          command -v emmake >/dev/null
+          command -v cmake >/dev/null
+          command -v node >/dev/null
+          VRAMPAGE_WASM_GENPLUS="$GITHUB_WORKSPACE/vendor/wasm-genplus" \
+            python3 -m unittest tests.test_vram_transaction_wasm -v
+
+  # Preserve the protected check name. Always report failure when either
+  # prerequisite fails, is cancelled or is skipped; never rely on a skipped
+  # required check to protect the release bundle.
+  build-site:
+    needs: [assemble-site, wasm-diagnostics]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require complete assembly and isolated WASM verification
+        shell: bash
+        env:
+          ASSEMBLY_RESULT: ${{ needs.assemble-site.result }}
+          DIAGNOSTICS_RESULT: ${{ needs.wasm-diagnostics.result }}
+        run: |
+          printf 'Assembly: %s\nDiagnostics: %s\n' "$ASSEMBLY_RESULT" "$DIAGNOSTICS_RESULT"
+          test "$ASSEMBLY_RESULT" = success
+          test "$DIAGNOSTICS_RESULT" = success
 
   packaged-transaction-browsers:
     needs: build-site
