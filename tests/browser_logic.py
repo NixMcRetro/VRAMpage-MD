@@ -4239,6 +4239,9 @@ class BrowserLogicTests(unittest.TestCase):
     def ordered_page(self, **options):
         self.page.close()
         self.page=self.new_page(circuit_config=True,manual_frames=True,automatic_recovery=True,**options)
+        return self.prepare_ordered_page()
+
+    def prepare_ordered_page(self):
         self.page.locator('#romFile').set_input_files({'name':'ordered.bin','mimeType':'application/octet-stream','buffer':self.synthetic_rom()})
         expect(self.page.locator('#powerLabel')).to_have_text('CONSOLE ON')
         self.recovery_frames(2)
@@ -4250,8 +4253,9 @@ class BrowserLogicTests(unittest.TestCase):
     def persistent_halt(self):
         self.page.evaluate("() => {mockCore.cpuFlagsByFrame=new Proxy({}, {get:()=>2});}")
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_defaults_on_and_preferences_survive_restart(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         for selector,label in [('#logicResumeBtn','Force Resume: On'),('#armCpuRecoveryBtn','CPU Recovery: On')]:
             expect(page.locator(selector)).to_have_text(label)
             expect(page.locator(selector)).to_have_attribute('aria-pressed','true')
@@ -4265,8 +4269,9 @@ class BrowserLogicTests(unittest.TestCase):
         expect(page.locator('#armCpuRecoveryBtn')).to_have_text('CPU Recovery: On')
         self.assertEqual(self.export_payload()['automaticRecovery']['waitFrames'],8)
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_ignores_stop_static_output_and_both_off(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         for flags in [0,1]:
             page.evaluate('flags=>mockCore.logic.cpuFlags=flags',flags)
             self.recovery_frames(20)
@@ -4275,8 +4280,9 @@ class BrowserLogicTests(unittest.TestCase):
         self.persistent_halt();self.recovery_frames(20)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[])
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_confirms_halt_and_cancels_reset_after_flag_clears(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         page.evaluate('mockCore.logic.cpuFlags=2')
         self.recovery_frames(1)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[])
@@ -4292,8 +4298,9 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(len(event['observedFrames']),2)
         self.assertEqual(event['outcome'],'issued')
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_waits_eight_halt_frames_and_never_loops(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         page.evaluate('mockCore.core._set_psg_data_bridge(1,0,1);mockCore.core._set_fm_data_bridge(1,2,3)')
         self.persistent_halt();self.recovery_frames(2)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1])
@@ -4317,8 +4324,9 @@ class BrowserLogicTests(unittest.TestCase):
         expect(page.locator('#logicResumeBtn')).to_have_attribute('aria-pressed','true')
         expect(page.locator('#armCpuRecoveryBtn')).to_have_attribute('aria-pressed','true')
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_rgb_encoder_edits_preserve_pending_recovery_without_rearming_it(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         self.persistent_halt();self.recovery_frames(2)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1])
         before=self.export_payload()['automaticRecovery']
@@ -4351,8 +4359,9 @@ class BrowserLogicTests(unittest.TestCase):
                 self.persistent_halt();self.recovery_frames(20)
                 self.assertEqual(page.evaluate('mockCore.logic.recoveries'),expected)
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_explicit_resume_or_fault_edit_permits_new_sequence(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         self.persistent_halt();self.recovery_frames(10)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1,2])
         page.locator('#pauseBtn').click();page.locator('#pauseBtn').click()
@@ -4361,8 +4370,9 @@ class BrowserLogicTests(unittest.TestCase):
         page.locator('#logicApplyBtn').click();self.recovery_frames(10)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1,2,1,2,1,2])
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_toggle_change_cancels_old_escalation(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         self.persistent_halt();self.recovery_frames(2)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1])
         page.locator('#armCpuRecoveryBtn').click()  # Explicit policy change starts a new opportunity.
@@ -4370,8 +4380,9 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1,1])
         self.assertFalse(self.export_payload()['automaticRecovery']['cpuRecoveryEnabled'])
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_defers_entire_ram_pulse_and_contact_end_frame(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         page.locator('#ramWriteMode').select_option('pulse')
         page.locator('[data-ram-frame-pair="10,11"]').click()
         self.persistent_halt()
@@ -4385,8 +4396,9 @@ class BrowserLogicTests(unittest.TestCase):
         payload=self.export_payload();end=payload['faultPulses'][-1]['endFrame']
         self.assertEqual(payload['cpuInterventions'][-1]['observedFrames'],[end+1,end+2])
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_held_contact_blur_and_hidden_cancel_without_turning_off(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         pair=page.locator('[data-ram-frame-pair="10,11"]')
         pair.hover();page.mouse.down()
         self.persistent_halt();self.recovery_frames(12)
@@ -4404,8 +4416,9 @@ class BrowserLogicTests(unittest.TestCase):
         self.recovery_frames(12)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1])
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_hidden_held_release_does_not_rearm(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         pair=page.locator('[data-ram-frame-pair="10,11"]')
         pair.hover();page.mouse.down()
         self.persistent_halt();self.recovery_frames(12)
@@ -4461,8 +4474,9 @@ class BrowserLogicTests(unittest.TestCase):
                 self.assertEqual(event['outcome'],'aborted')
                 expect(page.locator('#logicResumeBtn')).to_have_attribute('aria-pressed','true')
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True)
     def test_ordered_recovery_waiting_telemetry_failure_records_cpu_stage(self):
-        page=self.ordered_page()
+        page=self.prepare_ordered_page()
         self.persistent_halt();self.recovery_frames(5)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[1])
         page.evaluate('mockCore.throwCpuFlags=true');self.recovery_frames(1)
@@ -4508,8 +4522,9 @@ class BrowserLogicTests(unittest.TestCase):
                 self.assertIsNone(event['flagsAfter'])
                 self.assertIn('telemetryError',event)
 
+    @initial_page(circuit_config=True,manual_frames=True,automatic_recovery=True,legacy_recovery=True)
     def test_ordered_recovery_legacy_core_reports_unavailable_without_actions(self):
-        page=self.ordered_page(legacy_recovery=True)
+        page=self.prepare_ordered_page()
         self.persistent_halt();self.recovery_frames(20)
         self.assertEqual(page.evaluate('mockCore.logic.recoveries'),[])
         expect(page.locator('#cpuRecoveryStatus')).to_have_text('Automatic Recovery Unavailable')
