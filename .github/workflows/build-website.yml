@@ -16,7 +16,13 @@ permissions:
   contents: read
 
 jobs:
-  assemble-site:
+  build-verified-core:
+    outputs:
+      artifact_id: ${{ steps.upload-core.outputs.artifact-id }}
+      archive_sha256: ${{ steps.core-provenance.outputs.archive_sha256 }}
+      source_commit: ${{ steps.core-provenance.outputs.source_commit }}
+      runtime_js: ${{ steps.core-provenance.outputs.runtime_js }}
+      runtime_wasm: ${{ steps.core-provenance.outputs.runtime_wasm }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -84,6 +90,58 @@ jobs:
         run: |
           node tests/test_fm_output_model_runtime.cjs \
             site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
+      - name: Record and archive exact verified core and corresponding source
+        id: core-provenance
+        shell: bash
+        run: |
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cmp site/source/src/main/js/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
+          cmp site/source/src/main/js/genplus.wasm "$RUNNER_TEMP/normal-core/genplus.wasm"
+          tar -czf "$RUNNER_TEMP/verified-core.tar.gz" \
+            -C "$GITHUB_WORKSPACE" site/core/genplus.js site/core/genplus.wasm site/source site/README.md \
+            -C "$RUNNER_TEMP" normal-core
+          printf 'source_commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          printf 'archive_sha256=%s\n' "$(sha256sum "$RUNNER_TEMP/verified-core.tar.gz" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          printf 'runtime_js=%s\n' "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          printf 'runtime_wasm=%s\n' "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Upload verified same-run core intermediate
+        id: upload-core
+        uses: actions/upload-artifact@v7
+        with:
+          name: VRAMpage-MD-verified-core-intermediate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-core.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  verify-demo-carts:
+    needs: build-verified-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download exact same-run verified core
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build-verified-core.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/verified-core-download
+      - name: Validate core archive provenance and restore runtime binaries
+        shell: bash
+        env:
+          CORE_COMMIT: ${{ needs.build-verified-core.outputs.source_commit }}
+          CORE_ARCHIVE_SHA: ${{ needs.build-verified-core.outputs.archive_sha256 }}
+          CORE_JS_SHA: ${{ needs.build-verified-core.outputs.runtime_js }}
+          CORE_WASM_SHA: ${{ needs.build-verified-core.outputs.runtime_wasm }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CORE_COMMIT"
+          archive="$RUNNER_TEMP/verified-core-download/verified-core.tar.gz"
+          test -f "$archive"
+          test "$(sha256sum "$archive" | cut -d ' ' -f1)" = "$CORE_ARCHIVE_SHA"
+          test ! -e site/core/genplus.js
+          test ! -e site/core/genplus.wasm
+          tar -xzf "$archive" -C "$GITHUB_WORKSPACE" site/core/genplus.js site/core/genplus.wasm
+          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "$CORE_JS_SHA"
+          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "$CORE_WASM_SHA"
       - name: Verify current and historical Demo Carts inside real Genesis Plus GX
         shell: bash
         run: |
@@ -118,6 +176,79 @@ jobs:
           path: artifacts/demo-cart-v035-genplus/
           if-no-files-found: error
           retention-days: 14
+      - name: Confirm runtime core bytes are unchanged
+        shell: bash
+        env:
+          CORE_COMMIT: ${{ needs.build-verified-core.outputs.source_commit }}
+          CORE_ARCHIVE_SHA: ${{ needs.build-verified-core.outputs.archive_sha256 }}
+          CORE_JS_SHA: ${{ needs.build-verified-core.outputs.runtime_js }}
+          CORE_WASM_SHA: ${{ needs.build-verified-core.outputs.runtime_wasm }}
+        run: |
+          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "$CORE_JS_SHA"
+          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "$CORE_WASM_SHA"
+
+  assemble-site:
+    needs: build-verified-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ensure build dependencies
+        shell: bash
+        run: |
+          task_missing_packages=()
+          for task_tool in cmake python3 git make; do
+            if ! command -v "$task_tool" >/dev/null 2>&1; then
+              task_missing_packages+=("$task_tool")
+            fi
+          done
+          if ((${#task_missing_packages[@]})); then
+            sudo apt-get update
+            sudo apt-get install -y "${task_missing_packages[@]}"
+          fi
+          cmake --version
+          python3 --version
+          git --version
+          make --version
+      - name: Install Emscripten
+        shell: bash
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.23
+          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          emcc --version
+      - name: Download exact same-run verified core
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build-verified-core.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/verified-core-download
+      - name: Validate core archive provenance and restore core and corresponding source
+        shell: bash
+        env:
+          CORE_COMMIT: ${{ needs.build-verified-core.outputs.source_commit }}
+          CORE_ARCHIVE_SHA: ${{ needs.build-verified-core.outputs.archive_sha256 }}
+          CORE_JS_SHA: ${{ needs.build-verified-core.outputs.runtime_js }}
+          CORE_WASM_SHA: ${{ needs.build-verified-core.outputs.runtime_wasm }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CORE_COMMIT"
+          archive="$RUNNER_TEMP/verified-core-download/verified-core.tar.gz"
+          test -f "$archive"
+          test "$(sha256sum "$archive" | cut -d ' ' -f1)" = "$CORE_ARCHIVE_SHA"
+          test ! -e site/core/genplus.js
+          test ! -e site/core/genplus.wasm
+          test ! -e site/source
+          test ! -e site/README.md
+          test ! -e "$RUNNER_TEMP/normal-core"
+          tar -xzf "$archive" -C "$GITHUB_WORKSPACE" site/core/genplus.js site/core/genplus.wasm site/source site/README.md
+          tar -xzf "$archive" -C "$RUNNER_TEMP" normal-core
+          test "$(sha256sum "$RUNNER_TEMP/normal-core/genplus.js" | cut -d ' ' -f1)" = "3b984104bf92fd9e7a47fa5f081ed18d020e61dee6cd87df7580c147a3edc3bd"
+          test "$(sha256sum "$RUNNER_TEMP/normal-core/genplus.wasm" | cut -d ' ' -f1)" = "dbd28f8f7dd101a5331c9a38911dd7a187d1c7790bed41ede2da8854083f2ad7"
+          cmp site/source/src/main/js/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
+          cmp site/source/src/main/js/genplus.wasm "$RUNNER_TEMP/normal-core/genplus.wasm"
+          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "$CORE_JS_SHA"
+          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "$CORE_WASM_SHA"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -144,6 +275,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.browser-cache.outputs.cache-primary-key }}
+      - name: Build approved cartridges for actual-core browser tests
+        run: python3 scripts/build-demo-cart.py
       - name: Verify actual-core video, audio and controls
         run: python3 tests/browser_core.py --browser chromium
       - name: Verify actual runtime and legacy VRAM model handoffs
@@ -153,6 +286,16 @@ jobs:
         run: |
           python3 scripts/build-demo-cart.py
           python3 scripts/cartridges.py verify-site
+      - name: Confirm runtime core bytes are unchanged
+        shell: bash
+        env:
+          CORE_COMMIT: ${{ needs.build-verified-core.outputs.source_commit }}
+          CORE_ARCHIVE_SHA: ${{ needs.build-verified-core.outputs.archive_sha256 }}
+          CORE_JS_SHA: ${{ needs.build-verified-core.outputs.runtime_js }}
+          CORE_WASM_SHA: ${{ needs.build-verified-core.outputs.runtime_wasm }}
+        run: |
+          test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "$CORE_JS_SHA"
+          test "$(sha256sum site/core/genplus.wasm | cut -d ' ' -f1)" = "$CORE_WASM_SHA"
       - name: Package static website with corresponding emulator source
         id: package
         shell: bash
@@ -283,24 +426,26 @@ jobs:
           VRAMPAGE_WASM_GENPLUS="$GITHUB_WORKSPACE/vendor/wasm-genplus" \
             python3 -m unittest tests.test_vram_transaction_wasm -v
 
-  # Preserve the protected check name. Always report failure when either
+  # Preserve the protected check name. Always report failure when any
   # prerequisite fails, is cancelled or is skipped; never rely on a skipped
   # required check to protect the release bundle.
   build-site:
-    needs: [assemble-site, wasm-diagnostics]
+    needs: [assemble-site, wasm-diagnostics, verify-demo-carts]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require complete assembly and isolated WASM verification
+      - name: Require complete assembly, Demo Cart and isolated WASM verification
         shell: bash
         env:
           ASSEMBLY_RESULT: ${{ needs.assemble-site.result }}
           DIAGNOSTICS_RESULT: ${{ needs.wasm-diagnostics.result }}
+          DEMO_RESULT: ${{ needs.verify-demo-carts.result }}
         run: |
-          printf 'Assembly: %s\nDiagnostics: %s\n' "$ASSEMBLY_RESULT" "$DIAGNOSTICS_RESULT"
+          printf 'Assembly: %s\nDiagnostics: %s\nDemo Carts: %s\n' "$ASSEMBLY_RESULT" "$DIAGNOSTICS_RESULT" "$DEMO_RESULT"
           test "$ASSEMBLY_RESULT" = success
           test "$DIAGNOSTICS_RESULT" = success
+          test "$DEMO_RESULT" = success
 
   packaged-transaction-browsers:
     needs: build-site
