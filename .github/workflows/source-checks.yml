@@ -158,9 +158,12 @@ jobs:
               if result.testsRun != len(tests_to_run) or not result.wasSuccessful():
                   raise SystemExit("Browser shard failed or did not execute its full assigned suite")
 
+          # Retain both accepted WebKit shards; pilot Firefox shard 0 only.
+          parallel_eligible = browser == "webkit" or (browser == "firefox" and index == 0)
+          browser_label = {"webkit": "WebKit", "firefox": "Firefox"}[browser]
+
           def local_workers():
-              # WebKit only: keep other browser workers serial.
-              if browser != "webkit":
+              if not parallel_eligible:
                   return 1
               try:
                   if len(os.sched_getaffinity(0)) < 4:
@@ -192,7 +195,7 @@ jobs:
               raise SystemExit("Local browser partition lost or duplicated tests")
 
           if len(sys.argv) != 1:
-              if (browser != "webkit" or len(sys.argv) != 3
+              if (not parallel_eligible or len(sys.argv) != 3
                       or sys.argv[1] != "--local-part" or sys.argv[2] not in ("0", "1")
                       or not all(local_parts)):
                   raise SystemExit("Invalid local browser partition")
@@ -203,7 +206,7 @@ jobs:
               if not all(local_parts):
                   raise SystemExit("Empty local browser partition")
               started = time.monotonic()
-              print("Local WebKit processes: 2", flush=True)
+              print(f"Local {browser_label} processes: 2", flush=True)
 
               def run_part(part):
                   begin = time.monotonic()
@@ -221,7 +224,7 @@ jobs:
                   print(result.stdout, end="", flush=True)
                   print(f"Local partition {part + 1}/2 elapsed: {elapsed:.2f}s; "
                         f"exit: {result.returncode}", flush=True)
-              print(f"Concurrent WebKit logic elapsed: {time.monotonic() - started:.2f}s", flush=True)
+              print(f"Concurrent {browser_label} logic elapsed: {time.monotonic() - started:.2f}s", flush=True)
               if any(result.returncode for _, result, _ in results):
                   raise SystemExit("Local browser partition failed")
           else:
