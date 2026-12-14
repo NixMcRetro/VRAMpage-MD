@@ -102,6 +102,7 @@ jobs:
           import argparse
           from concurrent.futures import ThreadPoolExecutor
           import hashlib
+          import json
           import os
           from pathlib import Path
           import sys
@@ -136,30 +137,39 @@ jobs:
           if loader.errors or not tests or len(ids) != len(set(ids)):
               raise SystemExit("Invalid or duplicate browser test discovery")
           parts = [tests[n::count] for n in range(count)]
-          # WebKit shard zero also owns all nine display tests. Across
-          # accepted #176/#177 runs these cost 14-23 seconds, in addition
-          # to its logic half. Move ten evenly spaced logic tests to shard
-          # one (five from each previous local partition), without adding
-          # a runner or changing discovery, assertions, or display coverage.
+          # Balance WebKit's four existing local partitions by measured duration.
+          # Both local partitions on remote shard zero share the display overhead.
+          # Stable IDs break ties and each resulting partition runs in ID order.
+          webkit_local_parts = None
           if browser == "webkit":
-              move_count = 10
-              original = parts[0]
-              if len(original) <= move_count:
-                  raise SystemExit("WebKit display-load rebalance cannot preserve nonempty shards")
-              moved_indices = {
-                  2 * ((n // 2) * (len(original) // 2) // (move_count // 2))
-                  + n % 2
-                  for n in range(move_count)
-              }
-              if (len(moved_indices) != move_count
-                      or max(moved_indices) >= len(original)):
-                  raise SystemExit("Invalid WebKit display-load rebalance")
-              parts[0] = [test for n, test in enumerate(original) if n not in moved_indices]
-              parts[1] = sorted(
-                  parts[1] + [test for n, test in enumerate(original) if n in moved_indices],
-                  key=lambda test: test.id())
-              print("WebKit logic balance for display load: "
-                    f"{len(parts[0])}/{len(parts[1])}", flush=True)
+              profile = json.loads(Path("tests/webkit-test-weights.json").read_text())
+              weights = profile["weights_ms"]
+              fallback = profile["default_weight_ms"]
+              display = profile["display_overhead_ms"]
+              if (not isinstance(weights, dict)
+                      or not all(isinstance(key, str) and type(value) is int and value > 0
+                                 for key, value in weights.items())
+                      or type(fallback) is not int or fallback <= 0
+                      or type(display) is not int or display < 0):
+                  raise SystemExit("Invalid WebKit duration profile")
+              webkit_local_parts = [[] for _ in range(4)]
+              loads = [display, display, 0, 0]
+              for test in sorted(tests, key=lambda t: (-weights.get(t.id(), fallback), t.id())):
+                  target = min(range(4), key=lambda n: (loads[n], n))
+                  webkit_local_parts[target].append(test)
+                  loads[target] += weights.get(test.id(), fallback)
+              if not all(webkit_local_parts):
+                  raise SystemExit("Empty weighted WebKit partition")
+              for part in webkit_local_parts:
+                  part.sort(key=lambda test: test.id())
+              parts = [sorted(webkit_local_parts[n] + webkit_local_parts[n + 1],
+                              key=lambda test: test.id()) for n in (0, 2)]
+              print("WebKit weighted partition counts: "
+                    + "/".join(str(len(part)) for part in webkit_local_parts), flush=True)
+              print("WebKit estimated partition ms including display: "
+                    + "/".join(str(load) for load in loads), flush=True)
+              print("WebKit tests using default duration: "
+                    + str(sum(test.id() not in weights for test in tests)), flush=True)
           assigned = [test.id() for part in parts for test in part]
           if not all(parts) or sorted(assigned) != ids or len(assigned) != len(set(assigned)):
               raise SystemExit("Browser shard partition lost or duplicated tests")
@@ -207,7 +217,9 @@ jobs:
 
           # Each subprocess rediscovers the complete suite and verifies the
           # original shard before selecting its deterministic local partition.
-          local_parts = [selected[n::2] for n in range(2)]
+          local_parts = (webkit_local_parts[2 * index:2 * index + 2]
+                         if webkit_local_parts is not None
+                         else [selected[n::2] for n in range(2)])
           local_ids = [test.id() for part in local_parts for test in part]
           if (sorted(local_ids) != sorted(test.id() for test in selected)
                   or len(local_ids) != len(set(local_ids))):
