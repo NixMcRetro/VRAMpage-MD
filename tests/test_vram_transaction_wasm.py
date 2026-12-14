@@ -1,5 +1,6 @@
 """Build normal and diagnostic pinned cores, then run real WASM VDP paths."""
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import io
 import hashlib
 import os
@@ -7,6 +8,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,6 +140,58 @@ def build(staged: Path, diagnostic: bool, alt_renderer: bool = False, runtime: b
     return staged / "src/main/js/genplus.js"
 
 
+def diagnostic_build_workers():
+    """Bound CI to two builds of make -j2; keep local and constrained runs serial."""
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not hasattr(os, "sched_getaffinity"):
+        return 1
+    try:
+        if len(os.sched_getaffinity(0)) < 4:
+            return 1
+        available = next(int(line.split()[1]) * 1024
+                         for line in Path("/proc/meminfo").read_text().splitlines()
+                         if line.startswith("MemAvailable:"))
+        # Respect a cgroup v2 memory limit when present.
+        limit_path = Path("/sys/fs/cgroup/memory.max")
+        if limit_path.is_file():
+            limit = limit_path.read_text().strip()
+            if limit != "max":
+                current = int(Path("/sys/fs/cgroup/memory.current").read_text())
+                available = min(available, int(limit) - current)
+        quota_path = Path("/sys/fs/cgroup/cpu.max")
+        if quota_path.is_file():
+            quota, period = quota_path.read_text().split()
+            if quota != "max" and int(quota) < 4 * int(period):
+                return 1
+        return 2 if available >= 8 * 1024**3 else 1
+    except (OSError, ValueError, StopIteration):
+        return 1
+
+
+def build_profiles(profiles):
+    """Compile independent staged trees, retaining the original profile order."""
+    workers = diagnostic_build_workers()
+    started = time.monotonic()
+    print(f"Diagnostic build workers: {workers} (make -j2 each)", flush=True)
+
+    def compile_profile(profile):
+        attribute, source, options = profile
+        begin = time.monotonic()
+        result = build(source, **options)
+        print(f"Diagnostic build {attribute}: {time.monotonic() - begin:.2f}s", flush=True)
+        return attribute, result
+
+    # Warm the SDK system-library cache before concurrent compilations.
+    # Emscripten also serialises any subsequent cache writes with its own lock.
+    results = [compile_profile(profiles[0])]
+    if workers == 1:
+        results.extend(compile_profile(profile) for profile in profiles[1:])
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            results.extend(executor.map(compile_profile, profiles[1:]))
+    print(f"Diagnostic profile builds elapsed: {time.monotonic() - started:.2f}s", flush=True)
+    return results
+
+
 def test_previous_diagnostic_build_upgrades(vendor: Path, target: Path):
     stage_source(vendor, target)
     expected = {}
@@ -218,13 +272,17 @@ class VramTransactionWasm(unittest.TestCase):
             "git", "-C", str(vendor), "show",
             f"{PIN}:src/main/c/core/vdp_render.c"])
         (baseline_source / "src/main/c/core/vdp_render.c").write_bytes(original_render)
-        cls.normal_js = build(normal_source, diagnostic=False)
-        cls.runtime_js = build(runtime_source, diagnostic=False, runtime=True)
-        cls.diagnostic_js = build(diagnostic_source, diagnostic=True)
-        cls.diagnostic_alt_js = build(alt_source, diagnostic=True, alt_renderer=True)
-        cls.baseline_js = build(baseline_source, diagnostic=False)
-        cls.normal_ym3438_js = build(normal_ym3438_source, diagnostic=False, ym3438=True)
-        cls.runtime_ym3438_js = build(ym3438_source, diagnostic=False, runtime=True, ym3438=True)
+        profiles = (
+            ("normal_js", normal_source, {"diagnostic": False}),
+            ("runtime_js", runtime_source, {"diagnostic": False, "runtime": True}),
+            ("diagnostic_js", diagnostic_source, {"diagnostic": True}),
+            ("diagnostic_alt_js", alt_source, {"diagnostic": True, "alt_renderer": True}),
+            ("baseline_js", baseline_source, {"diagnostic": False}),
+            ("normal_ym3438_js", normal_ym3438_source, {"diagnostic": False, "ym3438": True}),
+            ("runtime_ym3438_js", ym3438_source, {"diagnostic": False, "runtime": True, "ym3438": True}),
+        )
+        for attribute, output in build_profiles(profiles):
+            setattr(cls, attribute, output)
 
     @classmethod
     def tearDownClass(cls):
