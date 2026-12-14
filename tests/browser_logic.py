@@ -24,6 +24,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def initial_page(**options):
+    """Use the test's required fixture on its first page, not a discarded default."""
+    def decorate(method):
+        method._initial_page_options = options
+        return method
+    return decorate
+
+
 class BrowserLogicTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -43,7 +51,8 @@ class BrowserLogicTests(unittest.TestCase):
     def setUp(self):
         self.contexts = []
         self.errors = []
-        self.page = self.new_page()
+        method = getattr(self, self._testMethodName)
+        self.page = self.new_page(**getattr(method, "_initial_page_options", {}))
 
     def tearDown(self):
         if OPTIONS.artifacts:
@@ -1376,8 +1385,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('mockCore.logic.dataMask'),0)
         self.assertEqual(self.page.evaluate('mockCore.logic.setterCalls.at(-1)'),[2,1,1,7])
 
+    @initial_page(circuit_config=True)
     def test_ram_data_mask_configuration_roundtrip_and_legacy_preflight(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramChipSignals').select_option('2')
         self.page.locator('#logicAccess').select_option('3')
@@ -1407,8 +1416,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(legacy.evaluate('mockCore.logic.setterCalls.at(-1)'),[2,1,8,15])
         self.assertIsNone(self.export_payload_for(legacy)['logic']['dataMask'])
 
+    @initial_page(circuit_config=True)
     def test_ram_data_mask_rejection_restores_previous_vram(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#pinGrid .pin').nth(2).click()
         before=self.page.evaluate('mockCore.vramModel.mask')
@@ -1448,8 +1457,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator('#disconnectAllFaultsStatus')).to_contain_text('RAM: clear failed')
         self.assertEqual(self.page.evaluate('mockCore.logic.dataMask'),0)
 
+    @initial_page(session_checkpoint=True,circuit_config=True)
     def test_ram_data_mask_restores_after_temporary_address_shortcut_and_cpu_reset(self):
-        self.page.close();self.page=self.new_page(session_checkpoint=True,circuit_config=True)
         self.load_rom()
         self.page.locator('#saveCheckpointBtn').click()
         self.page.locator('#ramChipSignals').select_option('2')
@@ -1521,8 +1530,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('mockCore.logic.writeInhibit'),0)
         self.assertEqual(self.page.evaluate('mockCore.logic.setterCalls.at(-1)'),[2,2,0,7])
 
+    @initial_page(circuit_config=True)
     def test_write_inhibit_configuration_roundtrip_and_legacy_preflight(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramChipSignals').select_option('3')
         self.page.locator('[data-chip-line]').nth(1).click()
@@ -1569,8 +1578,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.locator('#chipRestoreBtn').click()
         self.assertFalse(self.export_payload()['faultActive'])
 
+    @initial_page(circuit_config=True)
     def test_write_inhibit_rejection_restores_vram_and_shift_shortcut_restores_inhibit(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#pinGrid .pin').nth(2).click()
         before=self.page.evaluate('mockCore.vramModel.mask')
@@ -1588,8 +1597,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.keyboard.up('Digit1');self.page.keyboard.up('Shift')
         self.assertEqual(self.page.evaluate('mockCore.logic.writeInhibit'),2)
 
+    @initial_page(circuit_config=True)
     def test_write_inhibit_untracked_or_mismatched_state_cannot_be_saved_or_applied(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.evaluate('mockCore.core._set_logic_write_inhibit(3)')
         self.page.locator('#circuitConfigDownload').click()
@@ -1778,9 +1787,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertFalse(self.page.evaluate("mockCore.z80Ram.configured"))
         self.assertEqual(self.page.evaluate("mockCore.logic.recoveries"), [])
 
+    @initial_page(circuit_config=True)
     def test_z80_ram_keeps_randomiser_appearance_and_ram_contacts_independent(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         styles="""() => ['randomPsgBtn','randomFmBtn','randomVramBtn'].map(id=>{
           const s=getComputedStyle(document.getElementById(id));
@@ -1835,9 +1843,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.locator("#circuitConfigApply").click()
         self.assertEqual(self.page.evaluate("mockCore.z80Ram.calls"),[])
 
+    @initial_page(circuit_config=True)
     def test_z80_ram_unverified_clear_pauses_and_blocks_cpu_recovery(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.apply_z80_bridge()
         self.page.evaluate("() => {mockCore.rejectZ80Ram=true;mockCore.fm.configured=true;mockCore.fm.bridgeA=0;mockCore.fm.bridgeB=1;}")
@@ -1944,8 +1951,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(page.locator('#pauseBtn')).to_have_text('Resume')
         self.assertFalse(self.export_payload_for(page)['rgbEncoderFault']['configured'])
 
+    @initial_page(circuit_config=True)
     def test_vram_export_marks_unavailable_runtime_metadata_unknown(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         page=self.page
         self.load_rom();page.locator('#pauseBtn').click()
         self.stage_circuit_file(self.circuit_configuration(model_id=2,vram_pair=[2,5]))
@@ -2001,9 +2008,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator('#circuitConfigStatus')).to_contain_text('refused before mutation')
         self.assertTrue(self.page.evaluate('mockCore.z80Ram.configured'))
 
+    @initial_page(circuit_config=True)
     def test_z80_ram_success_status_without_clear_is_unverified(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.apply_z80_bridge()
         self.page.evaluate('mockCore.leaveZ80RamConfigured=true')
@@ -2315,9 +2321,8 @@ class BrowserLogicTests(unittest.TestCase):
             page.locator("#logicExperimentBtn").click()
         return json.loads(Path(info.value.path()).read_text())
 
+    @initial_page(circuit_config=True)
     def test_workbench_combined_configuration_randomisation_pulse_recovery_and_comparison(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         setters_before_preview=self.page.evaluate("[mockCore.vramModel.calls.length,mockCore.psg.calls.length,mockCore.fm.calls.length]")
         config=self.circuit_configuration(vram_pair=[2,5],psg=[1,6],fm=[0,7])
@@ -2457,9 +2462,8 @@ class BrowserLogicTests(unittest.TestCase):
             };
         }""")
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_import_is_inert_then_explicit_apply_roundtrips(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         payload = self.circuit_configuration(vram_pair=[2, 5], psg=[1, 6], fm=[0, 7])
         before = self.page.evaluate("""() => ({
@@ -2511,9 +2515,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("mockCore.psg.inputWrites"), "42")
         self.assertEqual(self.page.evaluate("mockCore.fm.inputWrites"), "27")
 
+    @initial_page(circuit_config=True)
     def test_file_actions_keep_visible_tab_focus_and_picker_activation(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         page = self.page
 
@@ -2562,9 +2565,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(page.evaluate(calls), before, 'file activation and preview must not mutate the core')
         assert_tab_order(before_preview[:2] + ['circuitConfigApply', 'circuitConfigCancel'] + before_preview[2:])
 
+    @initial_page(manual_frames=True)
     def test_work_ram_activity_respects_view_direction_and_pause(self):
-        self.page.close()
-        self.page = self.new_page(manual_frames=True)
         self.page.locator("#romFile").set_input_files({
             "name": "synthetic.bin", "mimeType": "application/octet-stream",
             "buffer": self.synthetic_rom(),
@@ -2615,9 +2617,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("ramActivity.access"), [1, 2, 0, 3, 0])
         expect(self.page.locator('#workRamActivityHelp')).to_be_hidden()
 
+    @initial_page(circuit_config=True)
     def test_first_experiment_guide_is_keyboard_accessible_and_inert(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         page = self.page
         guide = page.locator('#firstExperiment')
@@ -2639,9 +2640,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertFalse(guide.evaluate('el=>el.open'))
         self.assertEqual(page.evaluate(calls), before)
 
+    @initial_page(circuit_config=True)
     def test_chip_workbench_shows_four_compact_chips_at_mac_viewport(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         # The shared logic fixture opens diagnostics below the chip workbench.
         self.page.evaluate('window.scrollTo(0,0)')
@@ -2660,9 +2660,8 @@ class BrowserLogicTests(unittest.TestCase):
         for selector in ('#ramChip [data-chip-line]','#pinGrid .pin','#fmChip .pin','#psgChip .pin'):
             self.assertGreaterEqual(self.page.locator(selector).first.evaluate('el=>el.getBoundingClientRect().height'),24)
 
+    @initial_page(circuit_config=True)
     def test_randomiser_independently_applies_chip_settings_and_preserves_ram(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.assertEqual(self.page.locator('.randomiser-row button').all_text_contents(),
                          ['PSG','FM','VRAM'])
@@ -2709,9 +2708,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(saved['configuration']['psg']['dataMask'],self.page.evaluate('mockCore.psg.dataMask'))
         self.assertEqual(saved['configuration']['fm']['pair'],[6,7])
 
+    @initial_page(circuit_config=True)
     def test_randomiser_refuses_armed_pulse_and_momentary_vram_bridge(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         before=self.page.evaluate('mockCore.vramModel.calls.length')
         self.page.evaluate('mockCore.logic.pulseState=1')
@@ -2737,9 +2735,8 @@ class BrowserLogicTests(unittest.TestCase):
           a:mockCore.vramModel.bridgeA,b:mockCore.vramModel.bridgeB})'''),restore_state,
           'a refused Randomiser press must preserve the held bridge restore action')
 
+    @initial_page(circuit_config=True,legacy_psg_mask=True,legacy_fm_mask=True)
     def test_randomiser_legacy_audio_uses_distinct_bridges_and_unavailable_getter_disables(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True,legacy_psg_mask=True,legacy_fm_mask=True)
         self.load_rom()
         def randomise(selector):
             return self.page.locator(selector).evaluate('''button=>{
@@ -2753,9 +2750,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.locator('#randomPsgBtn').dispatch_event('click')
         self.assertTrue(self.page.locator('#randomPsgBtn').is_disabled())
 
+    @initial_page(circuit_config=True)
     def test_randomiser_partial_setter_changes_refresh_observed_chip_and_pause(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.evaluate('mockCore.rejectPsgMaskAfterMutation=true')
         self.page.locator('#randomPsgBtn').evaluate('''button=>{
@@ -2779,9 +2775,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator('#randomiserStatus')).to_contain_text('partial runtime state observed and emulation paused')
         expect(self.page.locator('#pauseBtn')).to_have_text('Resume')
 
+    @initial_page(circuit_config=True)
     def test_randomiser_refuses_unreadable_pulse_state_before_mutating(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.evaluate('mockCore.logic.pulseState=undefined')
         self.page.locator('#psgLegMode').dispatch_event('change')
@@ -2791,9 +2786,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('[mockCore.vramModel.calls.length,mockCore.logic.setterCalls.length]'),calls)
         expect(self.page.locator('#randomiserStatus')).to_contain_text('pulse state is active or unavailable')
 
+    @initial_page(circuit_config=True)
     def test_audio_chip_inputs_are_independent_and_masks_replace_pairs(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#psgChip .pin').nth(0).click()
         self.page.locator('#fmChip .pin').nth(1).click()
@@ -2836,9 +2830,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('[mockCore.vramModel.calls.length,mockCore.logic.setterCalls.length,mockCore.psg.calls.length,mockCore.fm.calls.length,mockCore.psg.maskCalls.length,mockCore.fm.maskCalls.length]'),calls)
         self.assertEqual(self.page.evaluate('[mockCore.psg.inputWrites,mockCore.fm.inputWrites]'),['91','37'])
 
+    @initial_page(circuit_config=True)
     def test_pair_selections_stay_local_to_each_chip(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramLegAction').select_option('bridge')
         self.page.locator('#ramChip [data-chip-line]').nth(0).click()
@@ -2855,9 +2848,8 @@ class BrowserLogicTests(unittest.TestCase):
                          [0,7,2,6])
         self.assertEqual(self.page.evaluate('[mockCore.logic.config.a,mockCore.logic.config.b]'),[0,2])
 
+    @initial_page(circuit_config=True,legacy_psg_mask=True)
     def test_audio_mask_unavailable_keeps_pair_bridge_mode_available(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True,legacy_psg_mask=True)
         self.load_rom()
         self.assertTrue(self.page.locator('#psgLegMode option[data-audio-mask]').evaluate('e=>e.disabled'))
         expect(self.page.locator('#psgChip .pin').first).to_be_enabled()
@@ -2866,9 +2858,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('[mockCore.psg.bridgeA,mockCore.psg.bridgeB]'),[0,7])
         self.assertEqual(self.page.locator('#psgLegMode').input_value(),'bridge')
 
+    @initial_page(circuit_config=True,legacy_psg_mask=True)
     def test_circuit_config_imports_v1_pairs_and_preflights_mask_capability(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True,legacy_psg_mask=True)
         self.load_rom()
         old={"format":"vrampage-md-circuit-config","schemaVersion":1,"configuration":{
             "vram":{"modelId":1,"mask":0,"pair":None},"ram":None,"psg":[0,7],"fm":None}}
@@ -2883,9 +2874,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('[mockCore.vramModel.calls.length,mockCore.psg.calls.length]'),before,
                          'missing mask capability is rejected before VRAM or PSG mutation')
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_rejects_invalid_unsupported_and_pulse_before_mutation(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         valid = self.circuit_configuration(vram_pair=[0, 1], psg=[0, 3])
         self.stage_circuit_file(valid)
@@ -2917,9 +2907,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator("#circuitConfigStatus")).to_contain_text("active RAM pulse")
         self.assertEqual(self.page.evaluate("[mockCore.vramModel.calls.length,mockCore.psg.calls.length]"), before)
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_ram_handoff_late_audio_failure_pauses_and_keeps_draft(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#logicApplyBtn").click()
         self.page.wait_for_function("mockCore.logic.active")
@@ -2937,9 +2926,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertIn("VRAM AD3↔AD6", self.page.locator("#circuitConfigPreview").inner_text(),
                       "late failure retains the staged configuration for review")
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_setter_trap_pauses_and_reports_observed_state(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         payload = self.circuit_configuration(vram_pair=[2, 7], psg=[0, 5])
         self.stage_circuit_file(payload)
@@ -2961,9 +2949,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(experiment["vramTransaction"]["bridgeB"], 7)
         self.assertFalse(experiment["psgInputFault"]["available"], "a failed optional getter is exported as unavailable")
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_unordered_pairs_do_not_reset_live_counters(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         self.stage_circuit_file(self.circuit_configuration(vram_pair=[2, 5], psg=[1, 6], fm=[0, 7]))
         self.page.locator("#circuitConfigApply").click()
@@ -2976,9 +2963,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("[mockCore.vramModel.calls.length,mockCore.psg.calls.length,mockCore.fm.calls.length]"), calls)
         self.assertEqual(self.page.evaluate("[mockCore.psg.inputWrites,mockCore.fm.inputWrites]"), ["42", "27"])
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_saved_reversed_audio_selection_preserves_live_counters(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#pauseBtn").click()
         for domain, pair in [("psg", [7, 0]), ("fm", [6, 1])]:
@@ -2998,9 +2984,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("[mockCore.psg.calls.length,mockCore.fm.calls.length]"), calls)
         self.assertEqual(self.page.evaluate("[mockCore.psg.inputWrites,mockCore.fm.inputWrites]"), ["42", "27"])
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_reversed_ram_pair_does_not_reset_fault_or_counters(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#pauseBtn").click()
         active = self.circuit_configuration(ram={"type":"line-pair","kind":1,"access":3,"a":1,"b":0})
@@ -3016,9 +3001,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("mockCore.logic.setterCalls.length"), calls)
         self.assertEqual(self.page.evaluate("[mockCore.logic.active,mockCore.logic.reads,mockCore.logic.writes]"), [True,17,9])
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_saves_applied_ram_not_unapplied_selector_draft(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#logicApplyBtn").click()
         self.page.wait_for_function("mockCore.logic.active")
@@ -3042,9 +3026,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(saved_mask["configuration"]["ram"],
                          {"type":"address-mask","mask":5,"access":2})
 
+    @initial_page(circuit_config=True, legacy_psg_data=True, legacy_fm_data=True)
     def test_circuit_config_legacy_core_allows_disabled_optional_domains_only(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True, legacy_psg_data=True, legacy_fm_data=True)
         self.load_rom()
         before = self.page.evaluate("[mockCore.vramModel.calls.length,mockCore.logic.setterCalls.length]")
         self.stage_circuit_file(self.circuit_configuration())
@@ -3058,9 +3041,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("[mockCore.vramModel.calls.length,mockCore.logic.setterCalls.length]"), before,
                          "unsupported optional input API is rejected before memory selectors change")
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_refuses_live_pending_pulse_before_setters(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#pauseBtn").click()
         self.page.locator("#logicAccess").select_option("2")
@@ -3073,9 +3055,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator("#circuitConfigStatus")).to_contain_text("active RAM pulse")
         self.assertEqual(self.page.evaluate("[mockCore.vramModel.calls.length,mockCore.psg.calls.length,mockCore.fm.calls.length]"), before)
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_async_reads_latest_selection_only_and_blocks_apply(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         self.defer_circuit_file_reads(self.page)
         old = self.circuit_configuration(vram_pair=[0, 2])
@@ -3105,9 +3086,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("[mockCore.psg.bridgeA,mockCore.psg.bridgeB]"), [1, 5])
         self.assertEqual(self.page.evaluate("[mockCore.fm.bridgeA,mockCore.fm.bridgeB]"), [2, 6])
 
+    @initial_page(circuit_config=True)
     def test_circuit_config_invalid_replacement_preserves_preview_and_cancel_stales_read(self):
-        self.page.close()
-        self.page = self.new_page(circuit_config=True)
         self.load_rom()
         valid = self.circuit_configuration(vram_pair=[1, 4])
         self.stage_circuit_file(valid)
@@ -3184,9 +3164,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual((pulse["a"], pulse["b"]), (13, 14))
         self.assertEqual(pulse["status"], "completed")
 
+    @initial_page(circuit_config=True)
     def test_address_frame_ram_pairs_are_exact_eight_frame_write_only_bridges(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#ramWriteMode").select_option("pulse")
         pairs=self.page.locator("[data-ram-frame-pair]")
@@ -3247,9 +3226,8 @@ class BrowserLogicTests(unittest.TestCase):
             self.assertFalse(data["faultActive"])
             self.assertEqual(len(data["cpuInterventions"]),0)
 
+    @initial_page(circuit_config=True)
     def test_address_frame_ram_pair_failures_cancel_and_release_without_cpu_recovery(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#ramWriteMode").select_option("pulse")
         pair=self.page.locator("[data-ram-frame-pair]").first
@@ -3289,9 +3267,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator("#randomiserStatus")).to_contain_text("release is unknown",timeout=5000)
         self.assertEqual(self.page.evaluate("window.mockCore.logic.recoveries.length"),0)
 
+    @initial_page(circuit_config=True)
     def test_address_frame_pair_waits_while_paused_and_cancellation_never_clears_later_ram(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator("#pauseBtn").click()
         self.page.evaluate("window.mockCore.logic.writesPerTick=0")
@@ -3440,9 +3417,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.wait_for_timeout(200)
         self.assertEqual(self.page.evaluate("window.mockCore.logic.recoveries.length"), 1)
 
+    @initial_page(circuit_config=True)
     def test_bad_rom_rejection_preserves_paused_address_frame_pulse(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         rom=self.load_rom()
         self.page.locator("#pauseBtn").click()
         self.page.evaluate("window.mockCore.logic.writesPerTick=0")
@@ -3583,9 +3559,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertEqual(self.export_payload()['vramAddressLineChanges'],[])
         self.assertEqual(self.export_payload()['vramFault']['kind'],'none')
 
+    @initial_page(circuit_config=True)
     def test_numeric_target_cycle_is_chip_local_and_marks_target(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         self.page.locator('#screen').click()
@@ -3637,9 +3612,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertTrue(self.page.locator('[data-keyboard-chip="FM"]').evaluate("node=>node.classList.contains('fault-active')"))
         self.assertTrue(self.page.locator('[data-keyboard-chip="PSG"]').evaluate("node=>node.classList.contains('fault-active')"))
 
+    @initial_page(circuit_config=True)
     def test_bridge_selection_stays_distinct_from_an_applied_fault(self):
-        self.page.close()
-        self.page=self.new_page(circuit_config=True)
         self.load_rom()
         chips = (
             ('VRAM', '#vramMode', '#pinGrid .pin', '#connectionLabel', 'AD0'),
@@ -3669,8 +3643,8 @@ class BrowserLogicTests(unittest.TestCase):
                 expect(description).not_to_contain_text('Choose a second pin.')
                 expect(fault).to_be_visible()
 
+    @initial_page(circuit_config=True)
     def test_audio_fault_outline_requires_supported_runtime_state(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.keyboard.press('Digit0')
         self.page.keyboard.press('Digit0')
@@ -3685,8 +3659,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertFalse(self.page.locator('[data-keyboard-chip="FM"]').evaluate("node=>node.classList.contains('fault-active')"),
                          'unknown profile support must not be presented as a confirmed active FM fault')
 
+    @initial_page(circuit_config=True)
     def test_focused_wram_preset_does_not_route_digits_to_vram(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         pair=self.page.locator('[data-ram-frame-pair="10,11"]')
@@ -3753,8 +3727,8 @@ class BrowserLogicTests(unittest.TestCase):
                     self.assertEqual(buttons.evaluate_all(style),idle)
                     page.close()
 
+    @initial_page(circuit_config=True)
     def test_ram_write_hold_persists_past_eight_frames_and_releases_same_owned_pair(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         expect(self.page.locator('#ramWriteMode')).to_have_value('hold')
         button=self.page.locator('[data-ram-frame-pair="10,11"]')
@@ -3771,8 +3745,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertFalse(self.page.evaluate('mockCore.logic.active'))
         self.assertEqual(self.page.evaluate('mockCore.logic.recoveries.length'),0)
 
+    @initial_page(circuit_config=True)
     def test_ram_write_hold_releases_keyboard_cancel_blur_and_replacement(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         button=self.page.locator('[data-ram-frame-pair="10,11"]')
@@ -3807,8 +3781,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate('mockCore.logic.active'))
         self.assertEqual(self.page.evaluate('mockCore.logic.recoveries.length'),0)
 
+    @initial_page(circuit_config=True)
     def test_shift_wram_shortcut_cannot_take_ownership_from_pointer_hold(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         self.page.locator('#screen').click()
@@ -3827,8 +3801,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertFalse(self.page.evaluate('mockCore.logic.active'))
         self.assertEqual(self.page.evaluate('mockCore.logic.recoveries.length'),0)
 
+    @initial_page(circuit_config=True)
     def test_pointer_ram_release_preserves_unrelated_audio_keyboard_hold(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         self.page.locator('#screen').click()
@@ -3844,8 +3818,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.keyboard.up('Shift')
         self.assertFalse(self.page.evaluate('mockCore.fm.configured'))
 
+    @initial_page(circuit_config=True)
     def test_blur_catches_throwing_vram_hold_restore(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#screen').click()
         self.page.keyboard.down('Shift')
@@ -3857,8 +3831,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator('#vramModelStatus')).to_contain_text('release/restoration was not confirmed')
         self.assertEqual(self.errors,[])
 
+    @initial_page(circuit_config=True)
     def test_ram_write_hold_releases_pointercancel_and_window_blur(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         button=self.page.locator('[data-ram-frame-pair="10,11"]')
@@ -3878,8 +3852,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.mouse.up()
         self.assertFalse(self.page.evaluate('mockCore.logic.active'))
 
+    @initial_page(circuit_config=True)
     def test_hidden_without_blur_releases_held_ram_and_keyboard_input(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#psgLegMode').select_option('ground')
         self.page.locator('#psgChip .pin').nth(0).click()
@@ -3915,8 +3889,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.page.mouse.up()
         self.assertFalse(self.page.evaluate('mockCore.logic.active'))
 
+    @initial_page(circuit_config=True)
     def test_ram_write_hold_release_exceptions_are_reported_and_pause(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         self.page.locator('#screen').click()
@@ -3952,8 +3926,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate('mockCore.logic.active'))
         self.assertEqual(self.errors,[])
 
+    @initial_page(circuit_config=True)
     def test_pointer_ram_hold_release_exception_pauses_and_reports(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         pair=self.page.locator('[data-ram-frame-pair="10,11"]')
@@ -3968,8 +3942,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate('mockCore.logic.active'))
         self.assertEqual(self.errors,[])
 
+    @initial_page(circuit_config=True)
     def test_audio_shortcut_release_rejection_pauses_and_reports(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#screen').click()
         self.page.keyboard.press('Digit0');self.page.keyboard.press('Digit0')
@@ -3984,8 +3958,8 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertTrue(self.page.evaluate('mockCore.fm.configured'))
         self.assertEqual(self.errors,[])
 
+    @initial_page(circuit_config=True)
     def test_ram_write_hold_refuses_active_vram_or_unreadable_pulse_state(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#ramWriteMode').select_option('hold')
         pair=self.page.locator('[data-ram-frame-pair="10,11"]')
@@ -3999,8 +3973,8 @@ class BrowserLogicTests(unittest.TestCase):
         expect(self.page.locator('#logicStatus')).to_contain_text('RAM pulse state active or unreadable')
         self.assertEqual(self.page.evaluate('mockCore.logic.setterCalls.length'),0)
 
+    @initial_page(circuit_config=True)
     def test_shift_vram_shortcut_restores_selected_chip_and_prior_mask_across_target_cycle(self):
-        self.page.close();self.page=self.new_page(circuit_config=True)
         self.load_rom()
         self.page.locator('#pinGrid .pin').first.click()
         self.page.locator('#screen').click()
