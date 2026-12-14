@@ -73,3 +73,7 @@ jobs:
         run: |
           test "$CACHE_HIT" = true
           python scripts/probe-webkit-archive-plan.py --verify-restored "$CURRENT_FINGERPRINT"
+      - name: Test cache-only APT installation in disposable runner
+        env:
+          CURRENT_FINGERPRINT: ${{ steps.plan.outputs.fingerprint }}
+        run: bash scripts/prepare-browser-deps.sh python scripts/probe-webkit-archive-plan.py --install-restored "$CURRENT_FINGERPRINT"
