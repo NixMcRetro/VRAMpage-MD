@@ -123,6 +123,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.build-verified-core.outputs.artifact_id }}
+          merge-multiple: true
           path: ${{ runner.temp }}/verified-core-download
       - name: Validate core archive provenance and restore runtime binaries
         shell: bash
@@ -221,6 +222,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.build-verified-core.outputs.artifact_id }}
+          merge-multiple: true
           path: ${{ runner.temp }}/verified-core-download
       - name: Validate core archive provenance and restore core and corresponding source
         shell: bash
@@ -440,7 +442,7 @@ jobs:
           DIAGNOSTICS_RESULT: ${{ needs.wasm-diagnostics.result }}
           DEMO_RESULT: ${{ needs.verify-demo-carts.result }}
         run: |
-          printf 'Assembly: %s\nDiagnostics: %s\n' "$ASSEMBLY_RESULT" "$DIAGNOSTICS_RESULT"
+          printf 'Assembly: %s\nDiagnostics: %s\nDemo Carts: %s\n' "$ASSEMBLY_RESULT" "$DIAGNOSTICS_RESULT" "$DEMO_RESULT"
           test "$ASSEMBLY_RESULT" = success
           test "$DIAGNOSTICS_RESULT" = success
           test "$DEMO_RESULT" = success
