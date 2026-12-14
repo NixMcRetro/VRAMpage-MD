@@ -51,11 +51,7 @@ jobs:
       - name: Install Emscripten
         shell: bash
         run: |
-          git clone https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
-          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.23
-          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
-          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          emcc --version
+          bash scripts/install-verified-emsdk-ci.sh
       - name: Run source checks and build browser core
         shell: bash
         run: |
@@ -575,11 +571,7 @@ jobs:
       - name: Install Emscripten
         shell: bash
         run: |
-          git clone https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
-          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.23
-          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
-          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          emcc --version
+          bash scripts/install-verified-emsdk-ci.sh
       # The profile-switching regression copies the normal build's patched
       # vendor checkout (excluding generated JS/WASM and build directories).
       # Reproduce that prerequisite locally rather than transfer mutable vendor
