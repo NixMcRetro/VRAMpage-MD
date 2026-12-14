@@ -1,6 +1,6 @@
 name: WebKit archive feasibility probe
 
-# Temporary diagnostic PR only. Never a replacement for the existing CI gates.
+# Diagnostic only. Never a replacement for the existing CI gates.
 on:
   pull_request:
     paths:
@@ -11,7 +11,31 @@ permissions:
   contents: read
 
 jobs:
-  authenticated-archive-plan:
+  cold-seed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      fingerprint: ${{ steps.plan.outputs.fingerprint }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned browser test dependency
+        run: python -m pip install -r tests/requirements-browser.txt
+      - name: Resolve signed plan, reject corrupt fixtures, download and verify all archives
+        id: plan
+        run: bash scripts/prepare-browser-deps.sh python scripts/probe-webkit-archive-plan.py --benchmark seed
+      - name: Save only independently verified diagnostic archives
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vrampage-archive-benchmark/archives
+          key: diagnostic-webkit-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.plan.outputs.fingerprint }}
+
+  warm-consumer:
+    needs: cold-seed
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
@@ -23,5 +47,29 @@ jobs:
           python-version: '3.12'
       - name: Install pinned browser test dependency
         run: python -m pip install -r tests/requirements-browser.txt
-      - name: Resolve signed package plan and reject corrupt archives
-        run: bash scripts/prepare-browser-deps.sh python scripts/probe-webkit-archive-plan.py
+      - name: Resolve independent fresh signed plan and reject corrupt fixtures
+        id: plan
+        run: bash scripts/prepare-browser-deps.sh python scripts/probe-webkit-archive-plan.py --benchmark consumer
+      - name: Require exact independent fingerprint equality
+        env:
+          SEED_FINGERPRINT: ${{ needs.cold-seed.outputs.fingerprint }}
+          CURRENT_FINGERPRINT: ${{ steps.plan.outputs.fingerprint }}
+        run: |
+          test -n "$CURRENT_FINGERPRINT"
+          test "$CURRENT_FINGERPRINT" = "$SEED_FINGERPRINT"
+          test ! -e "$RUNNER_TEMP/vrampage-archive-benchmark/archives"
+          test ! -L "$RUNNER_TEMP/vrampage-archive-benchmark/archives"
+      - name: Restore exact diagnostic archive cache only
+        id: restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vrampage-archive-benchmark/archives
+          key: diagnostic-webkit-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.plan.outputs.fingerprint }}
+          fail-on-cache-miss: true
+      - name: Require exact hit and independently verify every restored archive
+        env:
+          CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
+          CURRENT_FINGERPRINT: ${{ steps.plan.outputs.fingerprint }}
+        run: |
+          test "$CACHE_HIT" = true
+          python scripts/probe-webkit-archive-plan.py --verify-restored "$CURRENT_FINGERPRINT"
