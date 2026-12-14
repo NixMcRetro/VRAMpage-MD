@@ -143,7 +143,7 @@ os.execv('/usr/bin/apt-get', ['/usr/bin/apt-get', *args])
                                   size=expected_size, sha256=digest, path=path)
     require(not expected and len(manifest) == len(planned),
             "Incomplete URI plan")
-    return manifest
+    return manifest, names
 
 
 def verify_directory(directory, manifest):
@@ -236,6 +236,75 @@ def verify_restored(expected):
     require(sha(Path("/var/lib/dpkg/status")) == before, "Installed package status changed")
 
 
+def installed_versions():
+    result = {}
+    listing = run(["/usr/bin/dpkg-query", "-W",
+                   "-f=${Package}\t${Architecture}\t${Version}\t${db:Status-Status}\n"])
+    for line in listing.splitlines():
+        package, arch, version, status = line.split("\t")
+        if status == "installed":
+            result[(package, arch)] = version
+    return result
+
+
+def install_restored(expected):
+    # Disposable diagnostic runner only. No reuse of the system APT cache.
+    # The caller reapplies the same signed-source scope without refreshing the
+    # indexes between the independently authenticated plan and installation.
+    verify_restored(expected)
+    state = benchmark_state()
+    identity = json.loads((state / "manifest.json").read_text())
+    require(hashlib.sha256(canonical(identity)).hexdigest() == expected,
+            "Local freshly generated manifest changed")
+    manifest = identity["packages"]
+    with tempfile.TemporaryDirectory(prefix="vrampage-install-plan-") as tmp:
+        resolved, names = package_plan(Path(tmp))
+    require(resolved == manifest and names == identity["requested"],
+            "Package plan changed before installation")
+    before = installed_versions()
+    planned = {(x["package"], x["arch"]): x["version"] for x in manifest.values()}
+    require(all(before.get(key) != version for key, version in planned.items()),
+            "Unexpected already-installed candidate")
+    require(sha(Path("/var/lib/dpkg/status")) ==
+            (state / "dpkg-status.sha256").read_text().strip(),
+            "Installed package status changed before installation")
+    stage = Path(run(["sudo", "/usr/bin/mktemp", "-d",
+                      "/var/tmp/vrampage-verified-archives.XXXXXXXX"]).strip())
+    require(stage.parent == Path("/var/tmp") and
+            re.fullmatch(r"vrampage-verified-archives\.[A-Za-z0-9]{8}", stage.name),
+            "Unexpected privileged staging directory")
+    try:
+        started = time.monotonic()
+        subprocess.run(["sudo", "/usr/bin/chmod", "0755", str(stage)], check=True)
+        subprocess.run(["sudo", "/usr/bin/install", "-o", "root", "-g", "root",
+                        "-m", "0644", "-t", str(stage), "--",
+                        *[str(state / "archives" / name) for name in manifest]], check=True)
+        require(stage.lstat().st_uid == 0 and not stage.is_symlink() and
+                not stage.lstat().st_mode & 0o022, "Unsafe privileged staging directory")
+        verify_directory(stage, manifest)
+        require(all(p.lstat().st_uid == 0 and not p.lstat().st_mode & 0o022
+                    for p in stage.iterdir()), "Unsafe privileged archive ownership")
+        print("ROOT STAGING AND SHA256 PASS", len(manifest),
+              round(time.monotonic() - started, 3), "seconds", flush=True)
+        started = time.monotonic()
+        # No download fallback: every required archive must already be present
+        # and authenticated. Preserve Playwright's requested packages and
+        # --no-install-recommends policy. Explicitly disallow removals.
+        subprocess.run(["sudo", "/usr/bin/env", "LC_ALL=C", APT,
+                        "-o", "Dir::Cache::archives=" + str(stage),
+                        "--no-download", "--no-remove", "-y",
+                        "--no-install-recommends", "install", *names], check=True)
+        after = installed_versions()
+        changes = {key: version for key, version in after.items()
+                   if before.get(key) != version}
+        require(not set(before) - set(after) and changes == planned,
+                "Installed package delta does not equal the authenticated plan")
+        print("CACHE-ONLY INSTALL PASS", len(changes), "exact package changes",
+              round(time.monotonic() - started, 3), "seconds", flush=True)
+    finally:
+        subprocess.run(["sudo", "/usr/bin/rm", "-rf", "--", str(stage)], check=True)
+
+
 def export_benchmark(mode, identity, before):
     state = benchmark_state()
     state.mkdir(mode=0o700)
@@ -266,13 +335,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--benchmark", choices=("seed", "consumer"))
     parser.add_argument("--verify-restored")
+    parser.add_argument("--install-restored")
     options = parser.parse_args()
-    require(not (options.benchmark and options.verify_restored), "Conflicting modes")
+    require(sum(x is not None for x in (options.benchmark, options.verify_restored,
+                                        options.install_restored)) <= 1, "Conflicting modes")
     started = time.monotonic()
     require(os.geteuid() != 0, "Probe must run unprivileged")
     require("VERSION_ID=\"24.04\"" in Path("/etc/os-release").read_text()
             and run(["/usr/bin/dpkg", "--print-architecture"]).strip() == "amd64",
             "Expected Noble amd64 runner")
+    if options.install_restored is not None:
+        install_restored(options.install_restored)
+        return
     if options.verify_restored is not None:
         verify_restored(options.verify_restored)
         return
@@ -282,13 +356,13 @@ def main():
     subprocess.run(["sudo", APT, "update"], env=ENV, check=True)
     with tempfile.TemporaryDirectory(prefix="vrampage-archive-probe-") as tmp:
         work = Path(tmp)
-        manifest = package_plan(work)
+        manifest, names = package_plan(work)
         identity = dict(schema=1, image=os.environ.get("ImageVersion", ""),
                         architecture="amd64", apt=run([APT, "--version"]).splitlines()[0],
                         playwright=run([sys.executable, "-m", "playwright", "--version"]).strip(),
                         requirements=sha(ROOT / "tests/requirements-browser.txt"),
                         wrapper=sha(ROOT / "scripts/prepare-browser-deps.sh"),
-                        verifier=sha(Path(__file__)), packages=manifest)
+                        verifier=sha(Path(__file__)), packages=manifest, requested=names)
         require(identity["image"] and identity["playwright"] == "Version 1.65.3",
                 "Missing runner image identity or changed Playwright")
         print("PLAN", canonical(identity).decode(), flush=True)
