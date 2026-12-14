@@ -674,10 +674,118 @@ jobs:
           test "$(pactl get-default-sink)" = vrampage_ci
           pactl list short sinks
       - name: Verify packaged audio and controls in ${{ matrix.browser }}
+        shell: bash
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: |
-          python3 tests/browser_core.py \
-            --browser ${{ matrix.browser }} \
-            --site-root "$RUNNER_TEMP/extracted-review/VRAMpage-MD/site"
+          cat > "$RUNNER_TEMP/packaged-core-shard.py" <<'PY'
+          import argparse
+          from concurrent.futures import ThreadPoolExecutor
+          import hashlib
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import time
+          import unittest
+
+          sys.path.insert(0, str(Path("tests").resolve()))
+          import browser_core
+
+          browser = os.environ["BROWSER"]
+          if browser not in ("firefox", "webkit"):
+              raise SystemExit("Invalid packaged browser")
+          site_root = Path(os.environ["RUNNER_TEMP"]) / "extracted-review/VRAMpage-MD/site"
+          loader = unittest.TestLoader()
+
+          def flatten(node):
+              if isinstance(node, unittest.TestSuite):
+                  for child in node:
+                      yield from flatten(child)
+              else:
+                  yield node
+
+          tests = sorted(flatten(loader.loadTestsFromModule(browser_core)),
+                         key=lambda test: test.id())
+          ids = [test.id() for test in tests]
+          if loader.errors or not tests or len(ids) != len(set(ids)):
+              raise SystemExit("Invalid or duplicate packaged core test discovery")
+          parts = [tests[i::2] for i in range(2)]
+          assigned = [test.id() for part in parts for test in part]
+          if sorted(assigned) != ids or len(assigned) != len(set(assigned)):
+              raise SystemExit("Packaged core partition lost or duplicated tests")
+          digest = hashlib.sha256("\n".join(ids).encode()).hexdigest()
+          print(f"Packaged core full suite: {len(ids)} tests; SHA-256 {digest}", flush=True)
+
+          def run_selected(selected):
+              # Match the original CLI options and result class exactly.
+              browser_core.OPTIONS = argparse.Namespace(
+                  browser=browser, executable=None, site_root=site_root)
+              result = unittest.TextTestRunner(
+                  verbosity=2, resultclass=browser_core.AnnotatedBrowserResult
+              ).run(unittest.TestSuite(selected))
+              if result.testsRun != len(selected) or not result.wasSuccessful():
+                  raise SystemExit("Packaged core tests failed or did not execute the assigned suite")
+
+          def local_workers():
+              # Same conservative CPU/memory gate as the accepted logic workers.
+              try:
+                  if len(os.sched_getaffinity(0)) < 4:
+                      return 1
+                  available = next(int(line.split()[1]) * 1024
+                                   for line in Path("/proc/meminfo").read_text().splitlines()
+                                   if line.startswith("MemAvailable:"))
+                  limit_path = Path("/sys/fs/cgroup/memory.max")
+                  if limit_path.is_file():
+                      limit = limit_path.read_text().strip()
+                      if limit != "max":
+                          current = int(Path("/sys/fs/cgroup/memory.current").read_text())
+                          available = min(available, int(limit) - current)
+                  quota_path = Path("/sys/fs/cgroup/cpu.max")
+                  if quota_path.is_file():
+                      quota, period = quota_path.read_text().split()
+                      if quota != "max" and int(quota) < 4 * int(period):
+                          return 1
+                  return 2 if available >= 8 * 1024**3 and all(parts) else 1
+              except (AttributeError, OSError, ValueError, StopIteration):
+                  return 1
+
+          if len(sys.argv) != 1:
+              if (len(sys.argv) != 3 or sys.argv[1] != "--local-part"
+                      or sys.argv[2] not in ("0", "1") or not all(parts)):
+                  raise SystemExit("Invalid packaged core local partition")
+              part = int(sys.argv[2])
+              print(f"Packaged core partition {part + 1}/2: {len(parts[part])} tests", flush=True)
+              run_selected(parts[part])
+          elif local_workers() == 2:
+              started = time.monotonic()
+              print(f"Packaged {browser} core processes: 2", flush=True)
+
+              def run_part(part):
+                  begin = time.monotonic()
+                  result = subprocess.run(
+                      [sys.executable, __file__, "--local-part", str(part)],
+                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                      encoding="utf-8", errors="replace", check=False)
+                  return part, result, time.monotonic() - begin
+
+              # Every test owns its browser, ephemeral HTTP server and context.
+              # Package bytes and the Firefox native audio sink are unchanged.
+              with ThreadPoolExecutor(max_workers=2) as executor:
+                  results = list(executor.map(run_part, range(2)))
+              for part, result, elapsed in results:
+                  print(result.stdout, end="", flush=True)
+                  print(f"Packaged core partition {part + 1}/2 elapsed: "
+                        f"{elapsed:.2f}s; exit: {result.returncode}", flush=True)
+              print(f"Concurrent packaged {browser} core elapsed: "
+                    f"{time.monotonic() - started:.2f}s", flush=True)
+              if any(result.returncode for _, result, _ in results):
+                  raise SystemExit("Packaged core partition failed")
+          else:
+              print(f"Packaged {browser} core processes: 1", flush=True)
+              run_selected(tests)
+          PY
+          python3 "$RUNNER_TEMP/packaged-core-shard.py"
 
   # Preserve the protected check name. Always report failure when any
   # prerequisite fails, is cancelled or is skipped; never rely on a skipped
