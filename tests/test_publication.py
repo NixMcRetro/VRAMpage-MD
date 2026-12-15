@@ -20,6 +20,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 SPEC = importlib.util.spec_from_file_location("publication", ROOT / "scripts/prepare-publication.py")
 publication = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(publication)
+REVIEW_SPEC = importlib.util.spec_from_file_location("review", ROOT / "scripts/package-review.py")
+review = importlib.util.module_from_spec(REVIEW_SPEC)
+REVIEW_SPEC.loader.exec_module(review)
 
 
 def make_zip(items):
@@ -90,6 +93,9 @@ class PublicationTests(unittest.TestCase):
                           path="demo/colour.bin", sha256=publication.sha(cart))
             manifest["cartridges"].append(colour)
             manifest_path.write_text(json.dumps(manifest))
+            for relative in review.REQUIRED_FILES:
+                if not (root / relative).exists():
+                    _put(root, relative, review.NATIVE_BLITTER_MARKER if relative.endswith("vdp_render.h") else b"source fixture")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
             subprocess.run(["git", "-C", str(root), "commit", "-qm", "release fixture"], check=True)
             commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
@@ -99,16 +105,17 @@ class PublicationTests(unittest.TestCase):
             build(root, dest, beta_version=beta, published_beta=True)
             source = (dest / "source" / source_name).read_bytes()
             info = json.loads((dest / "build-info.json").read_text())
-            browser_info = json.dumps({"application": "VRAMpage MD", "application_version": "0.5.3",
-                                       "source_commit": commit, "beta_version": beta,
-                                       "package_format": 1}).encode()
-            rom, colour_path = "demo/cart.bin", "demo/colour.bin"
-            members = {n: (dest / n).read_bytes()
-                       for n in (rom, colour_path, "core/genplus.js", "core/genplus.wasm", "index.html", "cartridges.json")}
-            browser_members = {"VRAMpage-MD/BUILD-INFO.json": browser_info,
-                               "VRAMpage-MD/site/build-info.json": browser_info,
-                               **{"VRAMpage-MD/site/" + n: data for n, data in members.items()}}
-            browser = make_zip(browser_members.items())
+            colour_path = "demo/colour.bin"
+            browser_path = Path(temp) / browser_name
+            with patch.object(review, "ROOT", root), patch.object(review, "SITE", root / "site"):
+                review.create_package(browser_path, beta_version=beta, website_bundle=dest)
+            browser = browser_path.read_bytes()
+            with zipfile.ZipFile(io.BytesIO(browser)) as archive:
+                browser_members = {n: archive.read(n) for n in archive.namelist()}
+                for path in dest.rglob("*"):
+                    if path.is_file():
+                        self.assertEqual(archive.read("VRAMpage-MD/site/" + path.relative_to(dest).as_posix()), path.read_bytes())
+                self.assertEqual(archive.read("VRAMpage-MD/BUILD-INFO.json"), (dest / "build-info.json").read_bytes())
             stream = io.BytesIO()
             with tarfile.open(fileobj=stream, mode="w:gz") as archive:
                 archive.add(dest, arcname="vrampage")
@@ -131,6 +138,15 @@ class PublicationTests(unittest.TestCase):
             wrong[publication.SUMS] = "".join(f"{publication.sha(wrong[n])}  {n}\n" for n in (wrong_browser, wrong_source)).encode()
             with self.assertRaisesRegex(ValueError, "Lettered version"):
                 publication.verify_payloads(wrong, commit, "0.6.0a", root)
+            for relative in ("index.html", "source-and-licences.html", "source/" + source_name):
+                key = "VRAMpage-MD/site/" + relative
+                original = browser_members[key]
+                browser_members[key] = original + b"tampered"
+                files[browser_name] = make_zip(browser_members.items())
+                checksum_bundle()
+                with self.assertRaisesRegex(ValueError, "Browser index differs|Browser and static runtime differ"):
+                    publication.verify_payloads(files, commit, beta, root)
+                browser_members[key] = original
             browser_members["VRAMpage-MD/site/" + colour_path] = b"tampered"
             files[browser_name] = make_zip(browser_members.items())
             checksum_bundle()
