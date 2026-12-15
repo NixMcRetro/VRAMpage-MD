@@ -1,11 +1,16 @@
 # Development status
 
-Updated 13 December 2026 (Sydney). **Update these current sections in place; do not
+Updated 15th December 2026 (Sydney). **Update these current sections in place; do not
 prepend historical checkpoint logs.** Priorities, dependencies and approval
 boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
 retains the feature freeze and default Ponytail Full Mode instructions.
 
 ## Latest source and integration checks
+
+Protected main `177cc860188dde435d9d56ea68261fcd0a992b0e` independently verified after [PR #190](https://github.com/NixMcRetro/VRAMpage-MD/pull/190): [push run 49432442272](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49432442272) 231 elapsed seconds / 1,572 summed runner seconds, 16/16 jobs; [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49432441688) passed. Earlier candidate runs 269/1582 and 247/1573 remain recorded; packaged Firefox audio provisioning 8s, 10s, and independent main 10s versus prior main 30s. All eight APT inventories and logged regression arrays match; authenticated SDK, independent source rebuild, unchanged runtime hashes and twelve artifact names verified. Archive bytes have not been independently extracted. Both strict timing targets met in this sample, not a claim of consistent sub-240s.
+
+Sakura header correction: [original PR #157](https://github.com/NixMcRetro/VRAMpage-MD/pull/157) at `3fc66060c40395669f18d777340d51e90da95015` passed its historical CI but conflicts with newer workflows. The reconciled opt-in v0.4.1 candidate preserves v0.4.0 approved manifest and existing regional partitioning. New-head checks and actual framebuffer evidence are pending; no promotion or publication. [Component pilot #158](https://github.com/NixMcRetro/VRAMpage-MD/pull/158) remains separate and nonmergeable; evaluate only useful portions against the current pipeline. Published website metadata in the supplementary handoff identifies v0.5.3d with v0.4.0; this source change does not deploy or publish anything. See the current work queue for the component architecture and approval boundaries.
+
 
 [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156), guided first
 experiment: native collapsed help, recovery navigation and clearer consequences.

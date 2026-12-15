@@ -360,6 +360,12 @@ jobs:
             run_probe historical tests/test_demo_cart_v038_wasm.cjs
             run_probe current tests/test_demo_cart_playback_wasm.cjs
           fi
+      - name: Verify opt-in Demo Cart v0.4.1 header candidate
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/sakura-piano-header-reconciled'
+        shell: bash
+        run: |
+          VRAMPAGE_PLAYBACK_PREVIEW=0.4.1 python3 demo-cart/show-lab/build_stable.py
+          node tests/test_demo_cart_playback_wasm.cjs site/core/genplus.js --0.4.1
       - name: Verify separate experimental music-lab audition
         shell: bash
         run: |

@@ -15,7 +15,7 @@ assert hashlib.sha256(BASE_KIT.read_bytes()).hexdigest() == APPROVED_KIT_SHA256,
 # Optional audition and playback builds share the full-show source.
 HOOK_PREVIEW=os.environ.get('VRAMPAGE_HOOK_PREVIEW')=='1'
 PLAYBACK_MODE=os.environ.get('VRAMPAGE_PLAYBACK_PREVIEW')
-INTERACTIVE=PLAYBACK_MODE=="0.4.0"
+INTERACTIVE=PLAYBACK_MODE in ("0.4.0","0.4.1")
 DECK=INTERACTIVE or PLAYBACK_MODE in ('0.3.9j','0.3.9k','0.3.9l','0.3.9m')
 MORPH=DECK and PLAYBACK_MODE!="0.3.9j"
 SYNC=INTERACTIVE or PLAYBACK_MODE=="0.3.9m"
@@ -2233,9 +2233,10 @@ if INTERACTIVE:
     asm.append('sakura_track_music',fm_lab.indexed(sakura_track,show_pitch))
     asm.append('map_sakura_track_title',full_map(deck_maps[2]))
     asm.append('deck_sakura_track',deck_programs[2].ljust(32768,b'\0'))
-    asm.append('credit',b'SAKURA06.MID - Nix McRetro. Demo Cart v0.4.0.')
+    asm.append('credit',f'SAKURA06.MID - Nix McRetro. Demo Cart v{PLAYBACK_MODE}.'.encode('ascii'))
     for name,data in lab_data.items(): asm.append(name,data)
-garden.assets(asm,FONT,sakura,fm_lab.indexed(sakura_track,show_pitch))
+garden.assets(asm,FONT,sakura,fm_lab.indexed(sakura_track,show_pitch),
+              spaced_header=PLAYBACK_MODE=='0.4.1')
 print('payload',asm.here());rom=asm.final()
 if DECK:
     assert len(rom)<=2**22
@@ -2357,6 +2358,6 @@ if DECK:
 if INTERACTIVE:
     report['show'].update(takeover='A/B/C during a visual, Start exits',service='A+B+C+Start')
     report['music'].update(psgModes=psg_lab.MODES,tempoRangeBPM=[60,180],phraseRows=32)
-    report['restrictions'][0]='32 Mbit Demo Cart v0.4.0'
+    report['restrictions'][0]=f'32 Mbit Demo Cart v{PLAYBACK_MODE}'
 (OUT/'rom_report.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:report[k] for k in ['romSize','checksum','sha256','patternTiles','loopScenes']},indent=2))

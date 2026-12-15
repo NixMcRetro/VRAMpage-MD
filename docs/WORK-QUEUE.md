@@ -1,6 +1,6 @@
 # Development work queue
 
-Updated 13 December 2026 (Sydney). This is the current queue. **Update these sections
+Updated 15th December 2026 (Sydney). This is the current queue. **Update these sections
 in place; do not prepend historical checkpoint logs.** Exact commits, CI,
 downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).
 The root [development instructions](../AGENTS.md) remain authoritative.
@@ -20,6 +20,8 @@ RAM research and soak evidence when the relevant source is unchanged.
 
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
+| Sakura piano roll header spacing | Owner screenshot; [original PR #157](https://github.com/NixMcRetro/VRAMpage-MD/pull/157), reconciled opt-in candidate on current main | Preserve approved v0.4.0 bytes; v0.4.1 candidate full NTSC/PAL playback and actual framebuffer gap/ink/right-margin checks; protected integration and independent main verification; separate explicit promotion, release and deployment approval |
+| Independent component pipelines | [Original pilot #158](https://github.com/NixMcRetro/VRAMpage-MD/pull/158); evaluate after Sakura correction | Port useful manifest artifact validation and negative tests, not obsolete workflows. Measure wall and runner time against current graph; retain independent builds and all gates. Content-addressed cross-build reuse only after complete input equivalence, trusted provenance and cold/reused equivalence. |
 | Guided first experiment / Firefox picker gate | [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156); repeated second-picker timeout; guide regression passed | Verify permanent filechooser interception with both trusted openings, cancellation, unchanged ROM precedence, exact events/start count, full protected checks, CodeQL and independent review before merge |
 | Play / Workbench / Laboratory views | Verified integration of PR #156 | Presentation only; preserve one session, active faults, recovery access, checkpoints, audio and input; default layout unchanged; desktop and mobile browser regressions |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
@@ -33,6 +35,10 @@ their own evidence. The [development status](DEVELOPMENT-STATUS.md) records the
 published artifacts and verification.
 [Issue #73](https://github.com/NixMcRetro/VRAMpage-MD/issues/73) remains optional;
 the accepted PAL reference and implemented controls do not establish that NTSC map.
+
+## Component architecture and approval boundaries
+
+Keep one repository and independently verifiable Demo Cart, Colour Test, emulator normal/runtime JS/WASM and corresponding source, frontend, and integrated assembly. The existing site receives one approved application with the default Demo Cart. Audit repeated builder calls before introducing producer dependencies; prefer measured improvements, fail-closed verification, and existing infrastructure. Never use untrusted PR compiled-output caches as release evidence. Consider reusable publication and website staging workflows only with separate explicit approval, immutable versioned assets, source mirrors, and existing protected checks. No cross-repository write credentials by default. Preserve Phase D feature freeze; other laboratory and presentation ideas remain lower-priority options.
 
 ## Pull request tracking
 
