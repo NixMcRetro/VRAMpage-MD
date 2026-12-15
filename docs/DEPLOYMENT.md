@@ -83,7 +83,7 @@ they must not replace that release's assets or override the current
 
 ## Historical v0.5.0 Website Snapshot
 
-The v0.5.0 website snapshot used **https://mcretro.net/homepages/vrampage-md/**. The separately
+The v0.5.0 website snapshot used **https://mcretro.net/homepages/vrampage-md/** (retired on 16th December 2026). The separately
 approved deployment used the released v0.5.0 site, matching source,
 fallback core and notices. [Deployment verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/40320560810)
 checks that all 487 deployed files survive Jekyll unchanged. The user subsequently
@@ -96,7 +96,7 @@ manifest-approved original Colour Test. They contain no
 commercial game assets and the program is silent.
 
 Future website updates still require separate approval. The staging helper now
-copies to `/homepages/vrampage-md/` and lists that same path for review. The
+copies to `/projects/vrampage-md/` and lists that same path for review. The
 historical procedure below predates this URL; staging never publishes the site.
 
 ## Historical v0.5.0 Browser Release
