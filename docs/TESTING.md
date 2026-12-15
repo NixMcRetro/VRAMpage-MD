@@ -1,3 +1,16 @@
+# Component Identity and Build Evidence
+
+The existing source and verified core jobs run the component identity fixtures as part of their full suites. For focused checks:
+
+```sh
+python3 -m unittest discover -s tests -p 'test_component*.py' -v
+python3 scripts/component_identity.py --ref HEAD --inventory
+```
+
+The tracked-source report reads exact committed bytes, mode, and path; overlapping groups are deliberately conservative. It must always report reuse_eligible=false. The verified core producer also runs `python3 scripts/component_build_evidence.py environment` in its authenticated SDK shell and `python3 scripts/component_build_evidence.py outputs --normal-core "$RUNNER_TEMP/normal-core"` after the existing builds and core checks. These CI-specific observations are not complete transitive dependency keys or attestations. Preserve every independent build, checksum, region check, source rebuild and protected gate. See [component pipeline evidence](COMPONENT-PIPELINES.md) and [current status](DEVELOPMENT-STATUS.md).
+
+For the opt-in Sakura v0.4.1 candidate only, use the isolated candidate source build and playback command recorded in #191 (VRAMPAGE_PLAYBACK_PREVIEW=0.4.1 and --0.4.1). Do not promote or replace the manifest-approved ROM. The ordinary approved playback path remains unchanged.
+
 # Demo Cart Playback and Historical Full Show
 
 Build the current cartridges with `python3 scripts/build-demo-cart.py` and run
