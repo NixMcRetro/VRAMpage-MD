@@ -41,7 +41,7 @@
             </div>
           </div>
         </div>
-        <div class="screen-info"><span id="romName">NO CARTRIDGE INSERTED</span><span id="fpsIndicator">— FPS</span></div>
+        <div class="screen-info"><span id="romName">NO CARTRIDGE INSERTED</span><span id="soundStatus" role="status">Sound Off</span><span id="fpsIndicator">— FPS</span></div>
         <div class="toolbar">
           <details id="cartridgeChooser" class="cartridge-chooser">
             <summary>Choose Cartridge</summary>
@@ -50,8 +50,8 @@
             </div>
           </details>
           <input id="romFile" type="file" accept=".bin,.md,.gen,application/octet-stream" aria-label="Load Mega Drive ROM" tabindex="-1">
+          <button id="soundBtn" type="button" disabled aria-pressed="false" aria-describedby="soundStatus">Enable Sound</button>
           <button id="pauseBtn" type="button" disabled>Pause</button>
-          <button id="soundBtn" type="button" disabled aria-pressed="false">Enable Sound</button>
           <button id="fullscreenBtn" type="button" aria-pressed="false">Fullscreen</button>
           <a class="fault-jump" href="#patchbay">Faults</a>
         </div>

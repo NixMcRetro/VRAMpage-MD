@@ -3467,6 +3467,7 @@
     audioOn=enabling;
     $('soundBtn').textContent=audioOn?'Mute Sound':'Enable Sound';
     $('soundBtn').setAttribute('aria-pressed',String(audioOn));
+    $('soundStatus').textContent=audioOn?'Sound On':'Sound Off';
     refreshPsgDataControls();
     refreshFmDataControls();
     stamp(audioOn?'Audio enabled (FM + PSG output)':'Audio muted');
@@ -3942,7 +3943,10 @@
     $('romFile').addEventListener('change',event=>{loadLocalRom(event.target.files?.[0]);event.target.value='';});
     $('resetBtn').addEventListener('click',cleanRestart);
     $('pauseBtn').addEventListener('click',pauseToggle);
-    $('soundBtn').addEventListener('click',()=>soundToggle().catch(e=>stamp(`Audio error: ${e.message}`)));
+    $('soundBtn').addEventListener('click',()=>soundToggle().catch(e=>{
+      $('soundStatus').textContent='Sound Blocked — Retry';
+      stamp(`Audio error: ${e.message}`);
+    }));
     $('fullscreenBtn').addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', scheduleDisplayRefresh);
     window.addEventListener('resize', scheduleDisplayRefresh);

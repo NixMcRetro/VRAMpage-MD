@@ -589,6 +589,9 @@ class BrowserLogicTests(unittest.TestCase):
           };
         }""")
         sound=page.locator('#soundBtn')
+        status=page.locator('#soundStatus')
+        expect(status).to_have_text('Sound Off')
+        expect(sound).to_have_attribute('aria-describedby','soundStatus')
         latest_log=page.locator('#experimentLog li').first
         for state in ('interrupted','suspended','running'):
             with self.subTest(state=state):
@@ -598,12 +601,14 @@ class BrowserLogicTests(unittest.TestCase):
                 sound.click()
                 expect(sound).to_have_text('Mute Sound')
                 expect(sound).to_have_attribute('aria-pressed','true')
+                expect(status).to_have_text('Sound On')
                 expect(latest_log).to_contain_text('Audio enabled (FM + PSG output)')
                 self.assertEqual(page.evaluate('audioProbe.context.state'),'running')
                 self.assertEqual(page.evaluate('audioProbe.resumes.length'),before+(state!='running'))
                 sound.click()
                 expect(sound).to_have_text('Enable Sound')
                 expect(sound).to_have_attribute('aria-pressed','false')
+                expect(status).to_have_text('Sound Off')
                 self.assertEqual(page.evaluate('audioProbe.resumes.length'),before+(state!='running'))
 
         for rejected in (True,False):
@@ -618,16 +623,19 @@ class BrowserLogicTests(unittest.TestCase):
                     else 'Browser audio is not running. Check browser audio permissions.'))
                 expect(sound).to_have_text('Enable Sound')
                 expect(sound).to_have_attribute('aria-pressed','false')
+                expect(status).to_have_text('Sound Blocked — Retry')
                 self.assertEqual(page.evaluate('audioProbe.resumes.length'),before+1)
                 self.assertEqual(page.evaluate('audioProbe.context.state'),'interrupted' if rejected else 'suspended')
                 page.evaluate("audioProbe.reject=false;audioProbe.resumeState='running'")
                 sound.click()
                 expect(sound).to_have_text('Mute Sound')
                 expect(sound).to_have_attribute('aria-pressed','true')
+                expect(status).to_have_text('Sound On')
                 self.assertEqual(page.evaluate('audioProbe.resumes.length'),before+2)
                 sound.click()
                 expect(sound).to_have_text('Enable Sound')
                 expect(sound).to_have_attribute('aria-pressed','false')
+                expect(status).to_have_text('Sound Off')
 
         self.assertEqual(page.evaluate('audioProbe.contexts'),1,'Retries reuse the existing context')
         self.assertTrue(page.evaluate('audioProbe.clicks.length>0 && audioProbe.clicks.every(Boolean)'),
