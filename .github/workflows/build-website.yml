@@ -62,7 +62,8 @@ jobs:
           # large runners while the primary checkout builds the original cores.
           task_build_core() {
             python3 scripts/component_build_evidence.py environment
-            bash scripts/build-core.sh
+            python3 scripts/component_compile_inputs.py shared compiler-payload
+            VRAMPAGE_COMPONENT_INPUT_EVIDENCE=1 bash scripts/build-core.sh
             mkdir -p "$RUNNER_TEMP/normal-core"
             cp site/core/genplus.js site/core/genplus.wasm "$RUNNER_TEMP/normal-core/"
             test "$(sha256sum site/core/genplus.js | cut -d ' ' -f1)" = "3b984104bf92fd9e7a47fa5f081ed18d020e61dee6cd87df7580c147a3edc3bd"
@@ -73,7 +74,7 @@ jobs:
             node tests/test_musashi_notice_wasm.cjs site/core/genplus.wasm \
               site/source/src/main/c/core/m68k/m68k.h \
               0bb55f946e5bb20ba0efc24e81776305ba8e1d9a82e0a3dcdca9e6218fbbe6d9
-            bash scripts/build-core.sh site-runtime
+            VRAMPAGE_COMPONENT_INPUT_EVIDENCE=1 bash scripts/build-core.sh site-runtime
             test -s site/core/genplus.js
             test -s site/core/genplus.wasm
             test -f site/source/runtime-profile/BUILDING.txt
