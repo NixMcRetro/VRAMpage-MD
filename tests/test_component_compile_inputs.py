@@ -62,3 +62,27 @@ class ComponentCompileInputsTests(unittest.TestCase):
             link.unlink()
             with self.assertRaisesRegex(ValueError, "Missing generated"):
                 configured_inputs(root)
+
+    def test_generated_compiler_record_when_not_cached(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "CMakeFiles" / "core.dir"
+            target.mkdir(parents=True)
+            version = root / "CMakeFiles" / "3.31.6"
+            version.mkdir()
+            (root / "CMakeCache.txt").write_text(
+                "CMAKE_GENERATOR:INTERNAL=Unix Makefiles\n")
+            (target / "flags.make").write_text("C_FLAGS = -Oz\n")
+            (target / "link.txt").write_text("emcc core.o\n")
+            record = version / "CMakeCCompiler.cmake"
+            record.write_text('set(CMAKE_C_COMPILER "/sdk/emcc")\n')
+            first = configured_inputs(root)
+            self.assertIn("CMakeFiles/3.31.6/CMakeCCompiler.cmake", first["generated"])
+            record.write_text('set(CMAKE_C_COMPILER "/other/emcc")\n')
+            self.assertNotEqual(first, configured_inputs(root))
+            record.write_text('set(CMAKE_C_COMPILER "")\n')
+            with self.assertRaisesRegex(ValueError, "Missing CMake compiler"):
+                configured_inputs(root)
+            record.unlink()
+            with self.assertRaisesRegex(ValueError, "Missing CMake compiler"):
+                configured_inputs(root)

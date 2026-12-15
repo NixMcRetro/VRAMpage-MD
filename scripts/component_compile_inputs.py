@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import stat
 
@@ -93,12 +94,23 @@ def configured_inputs(build):
         key = line.split(":", 1)[0]
         if key in exact or key.startswith(prefixes):
             selected[key] = hashlib.sha256(line.encode("utf-8")).hexdigest()
-    if "CMAKE_C_COMPILER" not in selected or "CMAKE_GENERATOR" not in selected:
-        raise ValueError("Missing CMake compiler configuration")
+    # Emscripten's toolchain can set CMAKE_C_COMPILER as a normal
+    # variable rather than a cache entry. CMake records that compiler in
+    # its generated per-language configuration. Require actual evidence
+    # in either location, and fingerprint both whenever available.
     generated = {}
+    compiler_recorded = False
     for path in sorted((build / "CMakeFiles").rglob("*")):
-        if path.name in ("flags.make", "link.txt"):
+        if path.name in ("flags.make", "link.txt", "CMakeCCompiler.cmake",
+                         "CMakeCXXCompiler.cmake"):
             generated[path.relative_to(build).as_posix()] = file_identity(path)
+            if path.name == "CMakeCCompiler.cmake":
+                text = path.read_text(encoding="utf-8")
+                compiler_recorded |= bool(re.search(
+                    r'(?m)^\s*set\(CMAKE_C_COMPILER\s+"[^"\n]+"\s*\)', text))
+    if ("CMAKE_C_COMPILER" not in selected and not compiler_recorded
+            or "CMAKE_GENERATOR" not in selected):
+        raise ValueError("Missing CMake compiler configuration")
     if not any(name.endswith("/flags.make") for name in generated) or not any(
             name.endswith("/link.txt") for name in generated):
         raise ValueError("Missing generated compile/link configuration")
