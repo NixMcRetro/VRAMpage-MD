@@ -2,7 +2,7 @@
 
 - Distinguish read-only Work RAM activity from actual fault state in the native checkpoint guard, preserving refusal for active faults, pulses, and inputs.
 
-- Select Subtle scanlines and the Work RAM, FM/PSG, and VRAM activity preferences by default on all viewport sizes. VRAM monitoring still requires supported Transaction mode; Frame remains the default. Retain manual Off controls, raw-output bypass, and undersampling protection.
+- Select Subtle scanlines and the Work RAM, FM/PSG, and VRAM activity preferences by default on all viewport sizes. VRAM monitoring requires supported Transaction mode, now preferred during clean browser startup. Frame remains the manual and compatibility fallback. Retain manual Off controls, raw-output bypass, and undersampling protection.
 
 - Move the single Session Checkpoint controls from Work RAM Lab into Recovery; existing checkpoint and recovery behaviour is unchanged.
 
