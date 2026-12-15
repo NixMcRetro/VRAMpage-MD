@@ -132,7 +132,10 @@ class BrowserDisplayTests(unittest.TestCase):
         self.assertGreaterEqual(control['height'], 28)
 
     def test_mobile_disclosures_and_fault_jump_are_keyboard_accessible(self):
+        return_link = self.page.get_by_role('link', name='Return to Emulator', exact=True)
+        expect(return_link).to_be_hidden()
         self.page.set_viewport_size({'width': 390, 'height': 844})
+        expect(return_link).to_be_visible()
         for panel, control in [('displaySystem', 'rawVideoToggle'), ('advancedContacts', 'z80RamBridgeA'),
                                ('advancedAudio', 'psgBridgeA')]:
             with self.subTest(panel=panel):
@@ -148,6 +151,41 @@ class BrowserDisplayTests(unittest.TestCase):
         expect(self.page.locator('#patchbay')).to_be_focused()
         expect(self.page.get_by_role('button', name='Clean Restart', exact=True)).to_have_count(1)
         expect(self.page.locator('#recovery #resetBtn')).to_be_visible()
+
+        # Navigation preserves a live fault and returns native keyboard focus.
+        self.page.locator('#vramMode').select_option('bridge')
+        self.page.locator('#patchbay').focus()
+        self.page.keyboard.press('Digit1')
+        expect(self.page.locator('#connectionLabel')).to_have_text('AD0 ↔ AD1')
+        screen = self.page.locator('#screen')
+        snapshot = '''() => ({starts:mockCore.starts, short:mockCore.short,
+            rom:document.getElementById('romName').textContent,
+            sound:document.getElementById('soundStatus').textContent})'''
+        before = self.page.evaluate(snapshot)
+        return_link.focus()
+        self.page.keyboard.down('Enter')
+        expect(screen).to_be_focused()
+        self.page.keyboard.down('Enter')  # Held Enter must not become Start.
+        self.settle()
+        self.assertEqual(self.page.evaluate('mockCore.inputs[15]'), 0)
+        self.page.keyboard.up('Enter')
+        self.page.keyboard.down('Enter')
+        self.page.wait_for_function('mockCore.inputs[15] === 1')
+        self.page.keyboard.up('Enter')
+        self.page.wait_for_function('mockCore.inputs[15] === 0')
+        expect(self.page.locator('#pauseBtn')).to_have_text('Pause')
+        self.assertEqual(self.page.evaluate(snapshot), before)
+
+        self.page.locator('#pauseBtn').click()
+        expect(self.page.locator('#pauseBtn')).to_have_text('Resume')
+        self.page.get_by_role('link', name='Faults', exact=True).click()
+        return_link.click()
+        expect(screen).to_be_focused()
+        expect(self.page.locator('#pauseBtn')).to_have_text('Resume')
+        self.assertEqual(self.page.evaluate(snapshot), before)
+        self.assert_native(self.geometry())
+        self.page.set_viewport_size({'width': 1366, 'height': 768})
+        expect(return_link).to_be_hidden()
 
     def test_raw_recovery_resize_and_scroll(self):
         self.page.locator('#pauseBtn').click()
