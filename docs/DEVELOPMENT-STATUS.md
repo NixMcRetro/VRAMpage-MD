@@ -1,15 +1,22 @@
 # Development status
 
-## v0.5.4 final release preparation
+## v0.5.4 Final Release and Live Acceptance
 
-Owner approved promoting v0.5.3f to v0.5.4 final on 16th December 2026. Keep the published candidate immutable and the beta website PR #606 unmerged. Prepare exact final-version packages and verify protected PR/main CI, CodeQL, source rebuild and independent package identity. Publication and production deployment are separate approvals. Demo Cart v0.4.1 and Colour Test v1 remain unchanged. No new feature or CI optimisation is in scope.
+Updated 16th December 2026 (Sydney). v0.5.4 is stable Latest and deployed at https://mcretro.net/homepages/vrampage-md/. The owner separately approved publication and production and confirmed five live checks: Return after Sound/Pause/Fullscreen, reset focus, scanlines, fullscreen/cartridge selection, and both cartridges. Automated deployment verified all 17 live files. Owner interaction checks are not independent assistant browser tests or physical-console validation.
 
-Updated 15th December 2026 (Sydney). **Update these current sections in place; do not
-prepend historical checkpoint logs.** Priorities, dependencies and approval
-boundaries are in the [work queue](WORK-QUEUE.md); root [AGENTS.md](../AGENTS.md)
-retains the feature freeze and default Ponytail Full Mode instructions.
+| Evidence | Result |
+| --- | --- |
+| [Source #205](https://github.com/NixMcRetro/VRAMpage-MD/pull/205) | `0da0c98419cc4b0ee7f0be0dfbe0c715f6e5b4ac`, [main CI](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49568291864) all 20 checks passed |
+| [Package](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49571242482), [check-only](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49572905625), [publish](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49573813880) | First attempts passed; immutable v0.5.4 exact source and four assets |
+| [Stage](https://github.com/NixMcRetro/mcretro.net/actions/runs/49575454846), [website #611](https://github.com/NixMcRetro/mcretro.net/pull/611) | Package-only diff and protected checks passed, main `82abe608c53bfa42dd8f1214ab0e26c2f1d3c85a` |
+| [Production](https://github.com/NixMcRetro/mcretro.net/actions/runs/49582146965) | Build, release-source, deploy and all 17 live files passed attempt 1 |
+| [README #206](https://github.com/NixMcRetro/VRAMpage-MD/pull/206) | Main `f518be5d2110828d980167dd87d3971cb73ab860`, [main CI](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49582277380) passed; WebKit timeout retried without weakening checks |
 
-## Latest source and integration checks
+Asset SHA-256: browser ZIP `f7dbb491ca9bd4535643ce3b5775757547b13d6088729b686bc968e12a241ec5`, source ZIP `dc7aa3297c929363d0daab4415c46643613a5418a1921fd71e2838d7ca0b426a`, static archive `7adea4604f979e0160af65b2343b05d4e0fe06bdc143768a81e32012d30c95be`, release checksums `ceb7dd761504ce30e24a6c56cc9e5997934fcbe4fcb737c8a193b4df61f9aec7`. Publisher and deployment verified assets; no additional local extraction claimed. Approved Demo Cart v0.4.1 and Colour Test v1 unchanged. Human author Nix McRetro; GitHub squash committer and Actions release creator are platform attribution.
+
+Old PRs #150, #151, #152, #153, #154, #158, #181, #182 and website #606 closed unmerged with reasons; branches and published v0.5.3f retained. Reusable publication and staging proven. Defer CI optimisation and compiled reuse; resume application improvements in [work queue](WORK-QUEUE.md). Historical comment review incomplete. Prior evidence below is historical, not current operational status.
+
+## Historical CI and Integration Evidence (15th December 2026)
 
 Protected main `e94f9c7c233ad1771da78327207b5ff1c9062d3c` contains [PR #193](https://github.com/NixMcRetro/VRAMpage-MD/pull/193), exact tested tree `75bec69b34fd0c3e4f75cc83179f344f328667bb`. The [candidate run](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49438897972) passed 16/16 jobs and 21/21 check records including CodeQL, 252 elapsed seconds / 1,667 summed runner seconds. [Independent main run](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49439792069) passed all 16 jobs and 20 check records, including four CodeQL analyses, in 226 elapsed / 1,564 summed runner seconds. All candidate regression outcomes, eight APT inventories, twelve artifact names, authenticated SDK and independent source rebuild were preserved. Human author Nix McRetro; GitHub platform squash committer. No bypass.
 
@@ -28,7 +35,7 @@ Strict targets are below 240 elapsed and 1800 summed runner seconds. These are i
 
 #192 reports tracked-source identities; group and complete snapshot digests match candidate and main. #193 adds observed toolchain/environment and upstream/output evidence, with explicit reuse_eligible=false. Candidate and independent main tracked-source and output identities match exactly; only the observed platform kernel differs (7.0.0-1018-aws vs 7.0.0-1020-azure). Do not infer general kernel independence from two builds. [Component pipeline evidence](COMPONENT-PIPELINES.md) records limitations and next acceptance gates. #158 remains a reference: current five direct cartridge builds cost 9s versus projected shared producer/transfer cost 17s. Do not restore the obsolete job graph. No compiled-output cache enabled.
 
-The latest recorded hosted package is v0.5.3d with Demo Cart v0.4.0, from the supplementary handover; not independently rechecked in this checkpoint. The v0.4.1 promotion change updates the development manifest only; it does not publish a release or deploy the website. Complete historical handover prose review and separate human review remain outstanding.
+At that historical checkpoint, the latest recorded hosted package was v0.5.3d with Demo Cart v0.4.0, from the supplementary handover; not independently rechecked in this checkpoint. The v0.4.1 promotion change updates the development manifest only; it does not publish a release or deploy the website. Complete historical handover prose review and separate human review remain outstanding.
 
 [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156), guided first
 experiment: native collapsed help, recovery navigation and clearer consequences.

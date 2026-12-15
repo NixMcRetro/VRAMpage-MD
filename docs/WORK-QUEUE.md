@@ -1,13 +1,6 @@
 # Development work queue
 
-## Current release priority
-
-Owner approved promoting v0.5.3f to v0.5.4 final on 16th December 2026. Keep the published candidate immutable and the beta website PR #606 unmerged. Prepare exact final-version packages and verify protected PR/main CI, CodeQL, source rebuild and independent package identity. Publication and production deployment are separate approvals. Demo Cart v0.4.1 and Colour Test v1 remain unchanged. No new feature or CI optimisation is in scope.
-
-Updated 15th December 2026 (Sydney). This is the current queue. **Update these sections
-in place; do not prepend historical checkpoint logs.** Exact commits, CI,
-downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).
-The root [development instructions](../AGENTS.md) remain authoritative.
+Updated 16th December 2026 (Sydney). v0.5.4 stable publication, production deployment and owner live acceptance are complete. Keep every published release immutable. Update these sections in place; exact evidence belongs in [development status](DEVELOPMENT-STATUS.md). Root [development instructions](../AGENTS.md) remain authoritative.
 
 ## Current scope
 
@@ -24,11 +17,7 @@ RAM research and soak evidence when the relevant source is unchanged.
 
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
-| Sakura piano roll header spacing | [#191](https://github.com/NixMcRetro/VRAMpage-MD/pull/191) merged and independently verified; #157 closed as superseded | v0.4.1 promotion requires full protected candidate and independent main checks, including both regions; release and deployment remain separate approvals. |
-| Independent component pipelines | #192 tracked-source identity verified on main; #193 build evidence independently verified on main | Complete transitive input identity, trusted producer provenance, and cold/reused equivalence before enabling any reuse. Keep all checks and independent rebuilds. #158 remains a reference, not the current job graph. |
-| Guided first experiment / Firefox picker gate | [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156); repeated second-picker timeout; guide regression passed | Verify permanent filechooser interception with both trusted openings, cancellation, unchanged ROM precedence, exact events/start count, full protected checks, CodeQL and independent review before merge |
 | Play / Workbench / Laboratory views | Verified integration of PR #156 | Presentation only; preserve one session, active faults, recovery access, checkpoints, audio and input; default layout unchanged; desktop and mobile browser regressions |
-| Sound activation discoverability | [#197](https://github.com/NixMcRetro/VRAMpage-MD/pull/197) merged and independently verified | Prominent existing Enable Sound action, visible muted/enabled/retry state, keyboard/touch access, unchanged gesture and audio lifecycle, protected CI before integration. Include in next approved public release. |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
 | Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
 
@@ -41,11 +30,15 @@ published artifacts and verification.
 [Issue #73](https://github.com/NixMcRetro/VRAMpage-MD/issues/73) remains optional;
 the accepted PAL reference and implemented controls do not establish that NTSC map.
 
+## Completed and Deferred Work
+
+Sakura spacing (#191, #199), guided first experiment (#156), sound activation (#197), focus and scanlines (#201), canonical package (#204), and final release (#205 and website #611) are integrated. Do not reopen them without a concrete regression. Reusable publication and staging are proven. Independent component pipelines and CI optimisation are deferred unless practical evidence justifies them; #158 is closed as historical reference. Begin the next application increment by reviewing current browser usability and choosing one bounded improvement, not infrastructure work.
+
 ## Component architecture and approval boundaries
 
 See [component pipeline evidence](COMPONENT-PIPELINES.md) for the measured decision not to restore the original shared cartridge job, tracked-source identities, and observational build evidence. No compiled-output reuse is authorised. The latest main/CI evidence is in [development status](DEVELOPMENT-STATUS.md).
 
-Keep one repository and independently verifiable Demo Cart, Colour Test, emulator normal/runtime JS/WASM and corresponding source, frontend, and integrated assembly. The existing site receives one approved application with the default Demo Cart. Audit repeated builder calls before introducing producer dependencies; prefer measured improvements, fail-closed verification, and existing infrastructure. Never use untrusted PR compiled-output caches as release evidence. Consider reusable publication and website staging workflows only with separate explicit approval, immutable versioned assets, source mirrors, and existing protected checks. No cross-repository write credentials by default. Preserve Phase D feature freeze; other laboratory and presentation ideas remain lower-priority options.
+Keep one repository and independently verifiable Demo Cart, Colour Test, emulator normal/runtime JS/WASM and corresponding source, frontend, and integrated assembly. The existing site receives one approved application with the default Demo Cart. Audit repeated builder calls before introducing producer dependencies; prefer measured improvements, fail-closed verification, and existing infrastructure. Never use untrusted PR compiled-output caches as release evidence. Use the proven reusable publication and website staging workflows with separate explicit approvals, immutable versioned assets, source mirrors, and existing protected checks. No cross-repository write credentials by default. Preserve Phase D feature freeze; other laboratory and presentation ideas remain lower-priority options.
 
 ## Pull request tracking
 

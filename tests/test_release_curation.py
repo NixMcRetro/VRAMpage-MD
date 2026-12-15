@@ -164,7 +164,7 @@ class ReleaseCurationTests(unittest.TestCase):
             entry = {"tag": tag, "title": f"VRAMpage MD {tag}",
                      "source_commit": "b" * 40,
                      "assets": [f"VRAMpage-MD-{tag}-browser.zip", "SHA256SUMS.txt",
-                                f"VRAMpage-MD-{tag}-corresponding-source.zip"]}
+                                f"VRAMpage-MD-{tag}-corresponding-source.zip", "VRAMpage-MD-static-site.tar.gz"]}
             data["releases"].insert(0, entry)
             (root / "VERSION").write_text(tag[1:])
             (root / f"release-notes/{tag}.md").write_text(
@@ -190,6 +190,27 @@ class ReleaseCurationTests(unittest.TestCase):
             with self.subTest(mutation=mutate), self.assertRaises(curator.CurationError):
                 self.validate_fixture(mutate)
 
+    def test_read_only_remote_verification_checks_latest_without_mutating(self):
+        with patch.object(curator, "preflight", return_value={}) as preflight, \
+                patch.object(curator, "gh_get", return_value={"tag_name": DATA["current"]}), \
+                patch.object(curator.subprocess, "run") as run:
+            curator.verify_remote(DATA)
+            preflight.assert_called_once_with(DATA)
+            run.assert_not_called()
+        with patch.object(curator, "preflight", return_value={}), \
+                patch.object(curator, "gh_get", return_value={"tag_name": "v0.5.2"}), \
+                patch.object(curator.subprocess, "run") as run:
+            with self.assertRaises(curator.CurationError):
+                curator.verify_remote(DATA)
+            run.assert_not_called()
+
+    def test_catalog_requires_static_assets_for_modern_releases(self):
+        for section, tag in (("releases", "v0.5.4"), ("prereleases", "v0.5.3f")):
+            def omit_static(data, root):
+                next(e for e in data[section] if e["tag"] == tag)["assets"].remove("VRAMpage-MD-static-site.tar.gz")
+            with self.subTest(tag=tag), self.assertRaises(curator.CurationError):
+                self.validate_fixture(omit_static)
+
     def test_remote_preflight_rejects_changed_tag_assets_and_unknown_release(self):
         entries = DATA["releases"] + DATA.get("prereleases", [])
         def remote(path, changed=None):
@@ -214,9 +235,9 @@ class ReleaseCurationTests(unittest.TestCase):
 
     def test_protected_milestones_are_catalogued_without_note_rewrites(self):
         protected = {entry["tag"] for entry in DATA["releases"] if not entry.get("update_notes", True)}
-        self.assertEqual(protected, {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2"})
-        self.assertEqual(len(DATA["releases"]), 20)
-        self.assertEqual([e["tag"] for e in DATA["prereleases"]], ["v0.5.3a"])
+        self.assertEqual(protected, {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2", "v0.5.3", "v0.5.4"})
+        self.assertEqual(len(DATA["releases"]), 22)
+        self.assertEqual([e["tag"] for e in DATA["prereleases"]], [f"v0.5.3{letter}" for letter in "abcdef"])
         self.assertTrue(all(e["prerelease"] and not e["update_notes"] for e in DATA["prereleases"]))
         self.assertEqual(len(CURATED), 14)
         self.validate_fixture(lambda data, root: None)
@@ -278,7 +299,9 @@ class ReleaseCurationTests(unittest.TestCase):
         self.assertNotIn("gh release upload", source)
         self.assertNotIn("release delete", source)
         self.assertIn("release-notes/**", workflow)
-        self.assertIn("contents: write", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertIn("--verify-remote", workflow)
+        self.assertNotIn("--apply", workflow)
 
 
 if __name__ == "__main__":
