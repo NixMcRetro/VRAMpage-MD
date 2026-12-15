@@ -54,7 +54,10 @@ sounds, freezes, or corruption that persists after disconnection. Keep volume
 low; use Colour Test for a silent starting point.
 
 In development builds with the reorganised workbench, open **Display & System**
-for raw output, region, and FM output model. The heading shows when a change
+for raw output, region, FM output model, and scanlines. Subtle scanlines are
+selected by default in development builds; Off and Classic remain available.
+Raw output and undersampled pictures bypass the presentation effect.
+The heading shows when a change
 needs **Clean Restart**. On a narrow screen, **Faults** jumps to the chip panels.
 In development builds, **Return to Emulator** in the Patchbay takes you back to
 the screen and restores keyboard focus without changing the running session.
@@ -76,6 +79,11 @@ start with the free original test program:
 > repository or the browser package.
 
 ## ⚡ What Can You Bend?
+
+In development builds, Work RAM and FM/PSG activity are selected by default.
+VRAM activity is also selected, but only works in supported Transaction mode.
+Frame remains the default model; use **Switch to Transaction & Enable** to
+monitor VRAM. You can turn each activity monitor off independently of faults.
 
 | Chip | Experiments |
 | --- | --- |

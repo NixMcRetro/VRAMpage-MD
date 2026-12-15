@@ -59,7 +59,7 @@
         <details id="displaySystem" class="display-system">
           <summary>Display &amp; System <span id="systemPending" hidden>Changes Pending - Use Clean Restart</span></summary>
           <div class="video-options"><label><input id="rawVideoToggle" type="checkbox"> Raw Emulator Output</label><span id="videoStatus" role="status" aria-live="polite">Video: native pixels</span></div>
-          <div class="video-options"><label for="scanlineSelect">Scanlines</label><select id="scanlineSelect" aria-describedby="scanlineStatus"><option value="off" selected>Off</option><option value="subtle">Subtle</option><option value="classic">Classic</option></select><span id="scanlineStatus" role="status" aria-live="polite">Display only: Off</span></div>
+          <div class="video-options"><label for="scanlineSelect">Scanlines</label><select id="scanlineSelect" aria-describedby="scanlineStatus"><option value="off">Off</option><option value="subtle" selected>Subtle</option><option value="classic">Classic</option></select><span id="scanlineStatus" role="status" aria-live="polite">Display only: Subtle</span></div>
           <div class="machine-options">
             <div class="machine-option-group">
               <label for="regionSelect">Region</label>
@@ -129,7 +129,7 @@
             <p id="connectionLabel" class="chip-state" aria-live="polite">NONE — NORMAL ADDRESSING</p>
             <p id="vramModelStatus" class="chip-state" role="status" aria-live="polite">Frame projection is the default model.</p>
             <div class="line-activity-controls">
-              <label><input id="vramAddressActivity" type="checkbox" aria-describedby="vramActivityReason vramAddressActivityHelp" disabled> Show VRAM Activity</label>
+              <label><input id="vramAddressActivity" type="checkbox" aria-describedby="vramActivityReason vramAddressActivityHelp" checked disabled> Show VRAM Activity</label>
               <span id="vramActivityReason">Load a cartridge to monitor VRAM.</span>
               <button id="enableVramActivity" type="button" aria-describedby="vramActivityReason" hidden>Switch to Transaction &amp; Enable</button>
               <div id="vramAddressActivityHelp" class="line-activity-legend" hidden>
@@ -158,7 +158,7 @@
               <div class="ram-chip-body"><strong>SRAM</strong><span>64 KiB</span><small>A1–A15</small></div>
             </div>
             <button id="chipRestoreBtn" type="button" disabled>Reconnect All A Lines</button>
-            <label class="ram-activity-toggle"><input id="workRamActivity" type="checkbox" aria-label="Show Work RAM Activity" aria-describedby="workRamActivityHelp" disabled> Activity</label>
+            <label class="ram-activity-toggle"><input id="workRamActivity" type="checkbox" aria-label="Show Work RAM Activity" aria-describedby="workRamActivityHelp" checked disabled> Activity</label>
             <p id="ramChipState" class="chip-state" aria-live="polite">Address lines are connected.</p>
             <div id="workRamActivityHelp" class="line-activity-legend" hidden>
               <span><i aria-hidden="true"></i> Recent Access</span>
@@ -196,7 +196,7 @@
         </div>
         <div class="logic-actions chip-workbench-actions">
           <div class="line-activity-controls">
-            <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" disabled> Show Audio Input Activity</label>
+            <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" checked disabled> Show Audio Input Activity</label>
             <div id="audioInputActivityHelp" class="line-activity-legend" hidden>
               <span><i aria-hidden="true"></i> Recent Write</span>
               <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>

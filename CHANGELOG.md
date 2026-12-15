@@ -1,5 +1,7 @@
 ## Development Update - Interface and Release Procedure
 
+- Select Subtle scanlines and the Work RAM, FM/PSG, and VRAM activity preferences by default on all viewport sizes. VRAM monitoring still requires supported Transaction mode; Frame remains the default. Retain manual Off controls, raw-output bypass, and undersampling protection.
+
 - Move the single Session Checkpoint controls from Work RAM Lab into Recovery; existing checkpoint and recovery behaviour is unchanged.
 
 - Add a narrow-screen Return to Emulator link to the Patchbay, keeping the current cartridge, faults, and pause state intact.
