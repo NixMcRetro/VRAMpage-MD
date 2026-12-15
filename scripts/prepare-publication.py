@@ -65,7 +65,7 @@ def exact_zip(data, expected):
         return {m.filename: archive.read(m) for m in members}
 
 
-def verify_payloads(files, commit, beta, root=ROOT):
+def verify_payloads(files, commit, beta, root=ROOT, independent_core=None):
     browser, source = asset_names(beta)
     require(set(files) == {browser, source, STATIC, SUMS}, "Wrong distribution inventory")
     require(files[SUMS].decode().splitlines() == [f"{sha(files[n])}  {n}" for n in (browser, source)], "Package checksums disagree")
@@ -76,6 +76,8 @@ def verify_payloads(files, commit, beta, root=ROOT):
     source_info = verify_source_archive(files[source])
     require(source_info["source_commit"] == commit and source_info["version"] == version and source_info.get("beta_version") == beta and source_info.get("published_beta") is True, "Corresponding-source identity mismatch")
     core = source_info["core_sha256"]
+    if independent_core is not None:
+        require(core == independent_core, "Core differs from independently accepted main build")
     expected_payloads = {c["path"]: c["sha256"] for c in manifest["cartridges"]}
     expected_payloads.update({f"core/{n}": h for n, h in core.items()})
     with zipfile.ZipFile(io.BytesIO(files[source])) as archive:
@@ -131,7 +133,8 @@ def main():
     require(commit == os.environ["GITHUB_SHA"] == obj("git/ref/heads/main")["object"]["sha"], "Source must be exact current main")
     require(obj("git/commits/" + commit)["author"]["name"] == "Nix McRetro", "Unexpected human author")
     main_runs = obj(f"actions/workflows/392072725/runs?head_sha={commit}&event=push&status=success")
-    require(any(r["head_sha"] == commit and r["head_branch"] == "main" and r["conclusion"] == "success" for r in main_runs["workflow_runs"]), "Independent main CI not successful")
+    accepted = [r for r in main_runs["workflow_runs"] if r["head_sha"] == commit and r["head_branch"] == "main" and r["conclusion"] == "success"]
+    require(bool(accepted), "Independent main CI not successful")
     checks = obj(f"commits/{commit}/check-runs?per_page=100")
     required = {"source-tests", "browser-tests (chromium)", "browser-tests (firefox)", "browser-tests (webkit)", "review-bundle / build-site", "review-bundle / packaged-transaction-browsers (firefox)", "review-bundle / packaged-transaction-browsers (webkit)", "Analyze (actions)", "Analyze (c-cpp)", "Analyze (javascript-typescript)", "Analyze (python)"}
     require(required <= {c["name"] for c in checks["check_runs"] if c["status"] == "completed" and c["conclusion"] == "success"}, "Protected check or CodeQL missing")
@@ -139,8 +142,8 @@ def main():
     jobs = obj(f"actions/runs/{run}/attempts/{candidate['run_attempt']}/jobs?per_page=100")
     required_jobs = {"build-verified-core", "assemble-site", "wasm-diagnostics", "verify-demo-carts", "packaged-transaction-browsers (firefox)", "packaged-transaction-browsers (webkit)", "build-site"}
     require(required_jobs <= {j["name"] for j in jobs["jobs"] if j["conclusion"] == "success"} and all(j["conclusion"] == "success" for j in jobs["jobs"]), "Incomplete package verification")
-    artifacts = obj(f"actions/runs/{run}/artifacts?per_page=100")["artifacts"]
-    def download(name):
+    def download(name, run_id=run):
+        artifacts = obj(f"actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
         matches = [a for a in artifacts if a["name"] == name]
         require(len(matches) == 1 and not matches[0]["expired"], "Missing/ambiguous artifact " + name)
         a = matches[0]
@@ -153,7 +156,12 @@ def main():
     files = exact_zip(browser_data, [browser, SUMS])
     files.update(exact_zip(download("distribution-corresponding-source"), [source]))
     files.update(exact_zip(download("distribution-static-website"), [STATIC]))
-    identity = verify_payloads(files, commit, beta)
+    # Compare independently built main core, not just the self-consistency of the lettered package.
+    version = (ROOT / "VERSION").read_text().strip()
+    main_source = f"VRAMpage-MD-v{version}-corresponding-source.zip"
+    main_bytes = exact_zip(download("distribution-corresponding-source", accepted[0]["id"]), [main_source])[main_source]
+    main_info = verify_source_archive(main_bytes, {"source_commit": commit, "version": version})
+    identity = verify_payloads(files, commit, beta, independent_core=main_info["core_sha256"])
 
     out = Path(os.environ["RUNNER_TEMP"]) / "verified-publication"
     out.mkdir(exist_ok=False)

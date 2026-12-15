@@ -121,7 +121,9 @@ class PublicationTests(unittest.TestCase):
                     for n in (browser_name, source_name)).encode()
 
             checksum_bundle()
-            publication.verify_payloads(files, commit, beta, root)
+            publication.verify_payloads(files, commit, beta, root, independent_core=info['core_sha256'])
+            with self.assertRaisesRegex(ValueError, "Core differs"):
+                publication.verify_payloads(files, commit, beta, root, independent_core={"genplus.js": "0" * 64, "genplus.wasm": "0" * 64})
             with self.assertRaisesRegex(ValueError, "Corresponding-source identity"):
                 publication.verify_payloads(files, "b" * 40, beta, root)
             wrong_browser, wrong_source = publication.asset_names("0.6.0a")
