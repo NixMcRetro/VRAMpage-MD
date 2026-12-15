@@ -4,7 +4,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   // The native viewport is stored inside a 640x480 framebuffer.
-  // Use native pixels with no scanline or smoothing effects.
+  // Native canvas pixels stay untouched by optional presentation scanlines.
   const SCREEN_WIDTH = 640, SCREEN_HEIGHT = 480;
   const GAME_WIDTH = 320, GAME_HEIGHT = 224;
   const NTSC_FPS = 59.92274;
@@ -3694,6 +3694,13 @@
     } catch (error) { stamp(`Restart failed: ${error.message}`); }
   }
 
+  // Pointer-operated transport controls return to gameplay. Keyboard and
+  // assistive-technology activation keep native control focus (detail=0).
+  function returnPointerFocusToGame(event) {
+    if (started && event.isTrusted && event.detail > 0)
+      canvas.focus({preventScroll:true});
+  }
+
   function installKeyboard() {
     setKeyboardTarget(keyboardTarget);
     document.addEventListener('keydown', event => {
@@ -3799,6 +3806,29 @@
     }
   }
 
+  // Presentation only: no framebuffer reads, canvas drawing, core calls or
+  // per-frame work. Suppress the pattern if a source line has fewer than two
+  // physical pixels, where alternating bands would obscure native detail.
+  function updateScanlines() {
+    const overlay = $('scanlineOverlay');
+    const choice = $('scanlineSelect').value;
+    const strength = choice === 'subtle' ? 0.25 : choice === 'classic' ? 0.5 : 0;
+    const bounds = canvas.getBoundingClientRect();
+    const period = bounds.height / canvas.height;
+    const raw = $('rawVideoToggle').checked;
+    const sufficient = Number.isFinite(period) && period * (window.devicePixelRatio || 1) >= 2;
+    overlay.hidden = !strength || raw || !sufficient;
+    if (!overlay.hidden) {
+      overlay.style.width = `${bounds.width}px`;
+      overlay.style.height = `${bounds.height}px`;
+      overlay.style.setProperty('--scanline-period', `${period}px`);
+      overlay.style.setProperty('--scanline-strength', String(strength));
+    }
+    const text = !strength ? 'Display only · Off' : raw ? 'Display only · Bypassed by Raw Output' :
+      !sufficient ? 'Display only · Needs larger picture' : 'Display only · Active';
+    if ($('scanlineStatus').textContent !== text) $('scanlineStatus').textContent = text;
+  }
+
   function updateFullscreenDisplay() {
     const active = document.fullscreenElement === displayViewport;
     if (!active) {
@@ -3824,6 +3854,7 @@
       ensureWasmViews();
       drawActiveVideo();
     }
+    updateScanlines();
   }
 
   function scheduleDisplayRefresh() {
@@ -3930,7 +3961,9 @@
       previousVideoStatus = "";
       drawActiveVideo();
       refreshRgbEncoderControls();
+      updateScanlines();
     });
+    $('scanlineSelect').addEventListener('change', updateScanlines);
     $('cartridgeChooser').querySelector('.cartridge-choices').addEventListener('click',chooseCartridge);
     $('cartridgeChooser').addEventListener('keydown',event=>{
       if (event.key==='Escape' && $('cartridgeChooser').open) {
@@ -3942,21 +3975,37 @@
     });
     $('romFile').addEventListener('change',event=>{loadLocalRom(event.target.files?.[0]);event.target.value='';});
     $('resetBtn').addEventListener('click',cleanRestart);
-    $('pauseBtn').addEventListener('click',pauseToggle);
-    $('soundBtn').addEventListener('click',()=>soundToggle().catch(e=>{
-      $('soundStatus').textContent='Sound Blocked — Retry';
-      stamp(`Audio error: ${e.message}`);
-    }));
-    $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    canvas.addEventListener('pointerdown',event=>{
+      if (event.isPrimary && event.button===0) canvas.focus({preventScroll:true});
+    });
+    $('pauseBtn').addEventListener('click',event=>{
+      pauseToggle();
+      returnPointerFocusToGame(event);
+    });
+    $('soundBtn').addEventListener('click',event=>{
+      // Resume audio inside the trusted activation; never steal focus later
+      // when an asynchronous resume finishes after the user has tabbed away.
+      soundToggle().catch(e=>{
+        $('soundStatus').textContent='Sound Blocked — Retry';
+        stamp(`Audio error: ${e.message}`);
+      });
+      returnPointerFocusToGame(event);
+    });
+    $('fullscreenBtn').addEventListener('click',event=>{
+      toggleFullscreen();
+      returnPointerFocusToGame(event);
+    });
     document.addEventListener('fullscreenchange', scheduleDisplayRefresh);
     window.addEventListener('resize', scheduleDisplayRefresh);
     if (typeof ResizeObserver !== 'undefined') {
       const displayObserver = new ResizeObserver(scheduleDisplayRefresh);
       displayObserver.observe(displayViewport);
+      displayObserver.observe(canvas);
       displayObserver.observe(displayViewport.closest('.screen-section'));
       displayObserver.observe(document.querySelector('.masthead'));
     }
     setRunning(false);
+    updateScanlines();
     updateLogicControls();
     resetStats();
     requestAnimationFrame(animationFrame);
