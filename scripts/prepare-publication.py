@@ -1,4 +1,4 @@
-"""Validate exact, independently accepted lettered package bytes; never publish."""
+"""Validate exact, independently accepted release package bytes; never publish."""
 import hashlib
 import io
 import json
@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def asset_names(beta):
-    require(isinstance(beta, str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+[a-z]", beta), "Invalid lettered version")
+    require(isinstance(beta, str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+[a-z]?", beta), "Invalid release version")
     return f"VRAMpage-MD-v{beta}-browser.zip", f"VRAMpage-MD-v{beta}-corresponding-source.zip"
 
 
@@ -30,13 +30,13 @@ def safe_path(name):
                 and ".." not in path.parts and "\\" not in name and ":" not in name)
 
 
-def artifact_beta(data):
+def artifact_version(data):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         names = archive.namelist()
         require(len(names) == 2 and SUMS in names, "Unexpected browser artifact inventory")
         browser = next(n for n in names if n != SUMS)
-        match = re.fullmatch(r"VRAMpage-MD-v([0-9]+\.[0-9]+\.[0-9]+[a-z])-browser\.zip", browser)
-        require(match is not None, "Expected lettered browser artifact")
+        match = re.fullmatch(r"VRAMpage-MD-v([0-9]+\.[0-9]+\.[0-9]+[a-z]?)-browser\.zip", browser)
+        require(match is not None, "Expected versioned browser artifact")
         return match.group(1)
 
 
@@ -65,16 +65,17 @@ def exact_zip(data, expected):
         return {m.filename: archive.read(m) for m in members}
 
 
-def verify_payloads(files, commit, beta, root=ROOT, independent_core=None):
-    browser, source = asset_names(beta)
+def verify_payloads(files, commit, release_version, root=ROOT, independent_core=None):
+    browser, source = asset_names(release_version)
+    beta = release_version if release_version[-1].isalpha() else None
     require(set(files) == {browser, source, STATIC, SUMS}, "Wrong distribution inventory")
     require(files[SUMS].decode().splitlines() == [f"{sha(files[n])}  {n}" for n in (browser, source)], "Package checksums disagree")
     version = (root / "VERSION").read_text().strip()
-    require(beta[:-1] == version, "Lettered version does not match checkout VERSION")
+    require((beta[:-1] if beta else release_version) == version, "Release version does not match checkout VERSION")
     manifest = load_manifest(root)
     manifest_bytes = (root / "site/cartridges.json").read_bytes()
     source_info = verify_source_archive(files[source])
-    require(source_info["source_commit"] == commit and source_info["version"] == version and source_info.get("beta_version") == beta and source_info.get("published_beta") is True, "Corresponding-source identity mismatch")
+    require(source_info["source_commit"] == commit and source_info["version"] == version and source_info.get("beta_version") == beta and source_info.get("published_beta", False) is (beta is not None), "Corresponding-source identity mismatch")
     core = source_info["core_sha256"]
     if independent_core is not None:
         require(core == independent_core, "Core differs from independently accepted main build")
@@ -105,7 +106,7 @@ def verify_payloads(files, commit, beta, root=ROOT, independent_core=None):
         payload = {m.name.removeprefix("vrampage/"): archive.extractfile(m).read() for m in members if m.isfile()}
         require(set(payload) == _expected_runtime_paths(manifest, source), "Static inventory differs from approved runtime")
         info = json.loads(payload["build-info.json"])
-        require(info["source_commit"] == commit and info["version"] == version and info["application_version"] == version and info.get("beta_version") == beta and info.get("published_beta") is True and info["core_sha256"] == core, "Static build identity mismatch")
+        require(info["source_commit"] == commit and info["version"] == version and info["application_version"] == version and info.get("beta_version") == beta and info.get("published_beta", False) is (beta is not None) and info["core_sha256"] == core, "Static build identity mismatch")
         require(info["source_archive"] == {"path": "source/" + source, "sha256": sha(files[source]), "size": len(files[source])}, "Static source metadata mismatch")
         require(payload["source/" + source] == files[source], "Static source differs from distributed source")
         require(payload["cartridges.json"] == manifest_bytes and payload["index.html"] == source_index, "Static source identity mismatch")
@@ -125,7 +126,7 @@ def verify_payloads(files, commit, beta, root=ROOT, independent_core=None):
             require(name not in verified and name != SUMS and name in payload and sha(payload[name]) == digest, "Static checksum mismatch")
             verified[name] = digest
         require(set(verified) == set(payload) - {SUMS}, "Static checksum coverage incomplete")
-    return {"beta": beta, "commit": commit, "core_sha256": core}
+    return {"version": release_version, "beta": beta, "commit": commit, "core_sha256": core}
 
 
 def main():
@@ -142,7 +143,7 @@ def main():
     checks = obj(f"commits/{commit}/check-runs?per_page=100")
     required = {"source-tests", "browser-tests (chromium)", "browser-tests (firefox)", "browser-tests (webkit)", "review-bundle / build-site", "review-bundle / packaged-transaction-browsers (firefox)", "review-bundle / packaged-transaction-browsers (webkit)", "Analyze (actions)", "Analyze (c-cpp)", "Analyze (javascript-typescript)", "Analyze (python)"}
     require(required <= {c["name"] for c in checks["check_runs"] if c["status"] == "completed" and c["conclusion"] == "success"}, "Protected check or CodeQL missing")
-    require(candidate["actor"]["login"] == "NixMcRetro" and candidate["workflow_id"] == 392665433 and candidate["event"] == "workflow_dispatch" and candidate["head_sha"] == commit and candidate["head_branch"] == "main" and candidate["conclusion"] == "success" and candidate["status"] == "completed" and candidate["head_repository"]["full_name"] == REPO and candidate["run_attempt"] == 1, "Wrong lettered package run (fresh first attempt required)")
+    require(candidate["actor"]["login"] == "NixMcRetro" and candidate["workflow_id"] == 392665433 and candidate["event"] == "workflow_dispatch" and candidate["head_sha"] == commit and candidate["head_branch"] == "main" and candidate["conclusion"] == "success" and candidate["status"] == "completed" and candidate["head_repository"]["full_name"] == REPO and candidate["run_attempt"] == 1, "Wrong release package run (fresh first attempt required)")
     jobs = obj(f"actions/runs/{run}/attempts/{candidate['run_attempt']}/jobs?per_page=100")
     required_jobs = {"build-verified-core", "assemble-site", "wasm-diagnostics", "verify-demo-carts", "packaged-transaction-browsers (firefox)", "packaged-transaction-browsers (webkit)", "build-site"}
     require(required_jobs <= {j["name"] for j in jobs["jobs"] if j["conclusion"] == "success"} and all(j["conclusion"] == "success" for j in jobs["jobs"]), "Incomplete package verification")
@@ -155,17 +156,25 @@ def main():
         require(a["digest"] == "sha256:" + sha(data), "Provider artifact digest mismatch")
         return data
     browser_data = download("distribution-browser-app")
-    beta = artifact_beta(browser_data)
-    browser, source = asset_names(beta)
+    release_version = artifact_version(browser_data)
+    beta = release_version[-1].isalpha()
+    approval = os.environ.get("APPROVAL", "check-only")
+    require(approval == "check-only" or approval == ("publish-prerelease" if beta else "publish-stable"), "Approval does not match package type")
+    if not beta:
+        latest = obj("releases/latest")["tag_name"]
+        require(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", latest) and
+                tuple(map(int, release_version.split("."))) > tuple(map(int, latest[1:].split("."))),
+                "Stable release must advance Latest")
+    browser, source = asset_names(release_version)
     files = exact_zip(browser_data, [browser, SUMS])
     files.update(exact_zip(download("distribution-corresponding-source"), [source]))
     files.update(exact_zip(download("distribution-static-website"), [STATIC]))
-    # Compare independently built main core, not just the self-consistency of the lettered package.
+    # Compare independently built main core, not just the self-consistency of the release package.
     version = (ROOT / "VERSION").read_text().strip()
     main_source = f"VRAMpage-MD-v{version}-corresponding-source.zip"
     main_bytes = exact_zip(download("distribution-corresponding-source", accepted[0]["id"]), [main_source])[main_source]
     main_info = verify_source_archive(main_bytes, {"source_commit": commit, "version": version})
-    identity = verify_payloads(files, commit, beta, independent_core=main_info["core_sha256"])
+    identity = verify_payloads(files, commit, release_version, independent_core=main_info["core_sha256"])
 
     out = Path(os.environ["RUNNER_TEMP"]) / "verified-publication"
     out.mkdir(exist_ok=False)
@@ -173,7 +182,7 @@ def main():
         (out / name).write_bytes(data)
     (out / "PUBLICATION-SHA256SUMS.txt").write_text("".join(f"{sha(files[n])}  {n}\n" for n in sorted(files)))
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-        output.write(f"tag=v{beta}\ncommit={commit}\n")
+        output.write(f"tag=v{release_version}\ncommit={commit}\n")
     print(json.dumps(identity, sort_keys=True))
     print("Exact verified release payloads ready; no publication performed.")
 
