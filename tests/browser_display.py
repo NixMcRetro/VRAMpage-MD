@@ -362,6 +362,68 @@ class BrowserDisplayTests(unittest.TestCase):
         self.page.locator('#pauseBtn').click()
         self.page.wait_for_function('(n) => window.mockCore.ticks > n', arg=ticks)
 
+    def test_transport_pointer_focus_and_keyboard_accessibility(self):
+        screen = self.page.locator('#screen')
+        sound = self.page.locator('#soundBtn')
+        pause = self.page.locator('#pauseBtn')
+        # Real trusted clicks and native key activation, with audio lifecycle
+        # isolated from host audio-device availability.
+        self.page.evaluate("""() => {
+          window.AudioContext = class {
+            constructor() { this.state = 'running'; }
+          };
+        }""")
+
+        def assert_controller(key, index):
+            self.page.keyboard.down(key)
+            self.page.wait_for_function('(i) => mockCore.inputs[i] === 1', arg=index)
+            self.page.keyboard.up(key)
+            self.page.wait_for_function('(i) => mockCore.inputs[i] === 0', arg=index)
+
+        sound.click()
+        expect(sound).to_have_text('Mute Sound')
+        expect(screen).to_be_focused()
+        for key, index in [('ArrowDown', 7), ('Enter', 15), ('Space', 9)]:
+            assert_controller(key, index)
+        expect(sound).to_have_text('Mute Sound')
+        pause.click()
+        expect(pause).to_have_text('Resume')
+        expect(screen).to_be_focused()
+        pause.click()
+        expect(pause).to_have_text('Pause')
+        expect(screen).to_be_focused()
+        assert_controller('Enter', 15)
+
+        # Keyboard activation is native, stays on the focused control and
+        # does not leak Start or C to the ROM.
+        sound.focus()
+        self.page.keyboard.press('Enter')
+        expect(sound).to_have_text('Enable Sound')
+        expect(sound).to_be_focused()
+        self.assertEqual(self.page.evaluate('mockCore.inputs[15]'), 0)
+        self.page.keyboard.press('Space')
+        expect(sound).to_have_text('Mute Sound')
+        expect(sound).to_be_focused()
+        self.assertEqual(self.page.evaluate('mockCore.inputs[9]'), 0)
+        pause.focus()
+        self.page.keyboard.press('Enter')
+        expect(pause).to_have_text('Resume')
+        expect(pause).to_be_focused()
+        self.page.keyboard.press('Space')
+        expect(pause).to_have_text('Pause')
+        expect(pause).to_be_focused()
+
+        # A direct screen click reclaims input; the canvas is in the tab
+        # order, with a visible keyboard focus indicator and no Tab trap.
+        screen.click()
+        expect(screen).to_be_focused()
+        expect(screen).to_have_attribute('tabindex', '0')
+        assert_controller('Enter', 15)
+        self.page.keyboard.press('Tab')
+        expect(screen).not_to_be_focused()
+        expect(sound).to_have_text('Mute Sound')
+        self.assertEqual(self.page.evaluate('mockCore.starts'), 1)
+
     def test_modified_shortcuts_do_not_control_game(self):
         self.page.locator('h1').click()
         for code, key, modifier in [

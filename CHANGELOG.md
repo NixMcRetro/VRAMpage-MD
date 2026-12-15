@@ -1,4 +1,6 @@
-## Development Update - Optional Scanlines
+## Development Update - Optional Scanlines and Game Focus
+
+- Return keyboard focus to the emulator after pointer-operated Sound, Pause, and Fullscreen controls; direct screen clicks and Tab can reach game input. Preserve native keyboard activation of focused controls and avoid asynchronous audio focus theft.
 
 - Restore optional Off, Subtle, and Classic display scanlines, aligned to active source rows without modifying native canvas pixels, emulator state, or fault diagnostics. Raw Emulator Output bypasses the effect; undersampled displays suppress it automatically. No new dependency or release change.
 

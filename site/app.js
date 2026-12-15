@@ -3694,6 +3694,13 @@
     } catch (error) { stamp(`Restart failed: ${error.message}`); }
   }
 
+  // Pointer-operated transport controls return to gameplay. Keyboard and
+  // assistive-technology activation keep native control focus (detail=0).
+  function returnPointerFocusToGame(event) {
+    if (started && event.isTrusted && event.detail > 0)
+      canvas.focus({preventScroll:true});
+  }
+
   function installKeyboard() {
     setKeyboardTarget(keyboardTarget);
     document.addEventListener('keydown', event => {
@@ -3968,12 +3975,26 @@
     });
     $('romFile').addEventListener('change',event=>{loadLocalRom(event.target.files?.[0]);event.target.value='';});
     $('resetBtn').addEventListener('click',cleanRestart);
-    $('pauseBtn').addEventListener('click',pauseToggle);
-    $('soundBtn').addEventListener('click',()=>soundToggle().catch(e=>{
-      $('soundStatus').textContent='Sound Blocked — Retry';
-      stamp(`Audio error: ${e.message}`);
-    }));
-    $('fullscreenBtn').addEventListener('click', toggleFullscreen);
+    canvas.addEventListener('pointerdown',event=>{
+      if (event.isPrimary && event.button===0) canvas.focus({preventScroll:true});
+    });
+    $('pauseBtn').addEventListener('click',event=>{
+      pauseToggle();
+      returnPointerFocusToGame(event);
+    });
+    $('soundBtn').addEventListener('click',event=>{
+      // Resume audio inside the trusted activation; never steal focus later
+      // when an asynchronous resume finishes after the user has tabbed away.
+      soundToggle().catch(e=>{
+        $('soundStatus').textContent='Sound Blocked — Retry';
+        stamp(`Audio error: ${e.message}`);
+      });
+      returnPointerFocusToGame(event);
+    });
+    $('fullscreenBtn').addEventListener('click',event=>{
+      toggleFullscreen();
+      returnPointerFocusToGame(event);
+    });
     document.addEventListener('fullscreenchange', scheduleDisplayRefresh);
     window.addEventListener('resize', scheduleDisplayRefresh);
     if (typeof ResizeObserver !== 'undefined') {

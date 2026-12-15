@@ -89,8 +89,11 @@ simulations. A fault can stop a game or leave corrupted memory/sound state after
 it is removed. **CPU Reset** preserves RAM and sound-chip state, although
 restarted game code can overwrite RAM. **Clean Restart** fully reboots.
 
-If Enter restarts the cartridge instead of opening a menu, click the game
-screen, release Enter and press it again. The C key also sends Mega Drive A.
+Click the game screen or Tab to it to direct Return/Enter to Mega Drive Start.
+Pointer clicks on Enable Sound, Pause, and Fullscreen return focus to the game;
+keyboard activation of those controls retains their normal accessibility behaviour.
+If Enter activates a focused website control, release it, focus the screen, and
+press it again. The C key also sends Mega Drive A.
 After a successful manual CPU Reset or Clean Restart the development build
 returns keyboard focus to the game unless you moved to another control.
 See the [controls and recovery guide](docs/RUNNING-LOCALLY.md).
