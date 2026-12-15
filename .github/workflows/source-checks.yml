@@ -55,11 +55,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {browser: chromium, shard: 0, shards: 1, suffix: ''}
-          - {browser: firefox, shard: 0, shards: 2, suffix: ''}
-          - {browser: firefox, shard: 1, shards: 2, suffix: '-shard-2'}
-          - {browser: webkit, shard: 0, shards: 2, suffix: ''}
-          - {browser: webkit, shard: 1, shards: 2, suffix: '-shard-2'}
+          - {browser: chromium, shard: 0, shards: 1, artifact_name: evidence-browser-chromium-1-of-1}
+          - {browser: firefox, shard: 0, shards: 2, artifact_name: evidence-browser-firefox-1-of-2}
+          - {browser: firefox, shard: 1, shards: 2, artifact_name: evidence-browser-firefox-2-of-2}
+          - {browser: webkit, shard: 0, shards: 2, artifact_name: evidence-browser-webkit-1-of-2}
+          - {browser: webkit, shard: 1, shards: 2, artifact_name: evidence-browser-webkit-2-of-2}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -293,7 +293,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-display-${{ matrix.browser }}${{ matrix.suffix }}-screenshots
+          name: ${{ matrix.artifact_name }}
           path: |
             artifacts/browser/
             artifacts/browser-logic/
