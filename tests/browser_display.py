@@ -264,6 +264,21 @@ class BrowserDisplayTests(unittest.TestCase):
         assert_aligned()
         self.assertEqual(pixels(), pal)
 
+        # A high-resolution interlaced source must not reuse a 240-line
+        # period or darken source detail at undersampled sizes.
+        self.page.evaluate("mockCore.region.height=480;mockCore.region.interlaced=true")
+        self.page.locator('#pauseBtn').click()
+        self.page.wait_for_function("document.querySelector('#screen').height === 480")
+        self.page.locator('#pauseBtn').click()
+        self.settle()
+        expect(overlay).to_be_hidden()
+        expect(self.page.locator('#scanlineStatus')).to_contain_text('Needs larger picture')
+        self.page.evaluate("mockCore.region.height=240;mockCore.region.interlaced=false")
+        self.page.locator('#pauseBtn').click()
+        self.page.wait_for_function("document.querySelector('#screen').height === 240")
+        self.page.locator('#pauseBtn').click()
+        assert_aligned()
+
     def test_live_system_appearance(self):
         def background():
             return self.page.evaluate('getComputedStyle(document.body).backgroundColor')
