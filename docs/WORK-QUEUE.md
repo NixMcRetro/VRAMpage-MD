@@ -38,6 +38,8 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 
 ## Component architecture and approval boundaries
 
+See [component pipeline evidence](COMPONENT-PIPELINES.md) for the measured decision not to restore the original shared cartridge job and the tracked-source identity diagnostic. No compiled-output reuse is authorised by that diagnostic.
+
 Keep one repository and independently verifiable Demo Cart, Colour Test, emulator normal/runtime JS/WASM and corresponding source, frontend, and integrated assembly. The existing site receives one approved application with the default Demo Cart. Audit repeated builder calls before introducing producer dependencies; prefer measured improvements, fail-closed verification, and existing infrastructure. Never use untrusted PR compiled-output caches as release evidence. Consider reusable publication and website staging workflows only with separate explicit approval, immutable versioned assets, source mirrors, and existing protected checks. No cross-repository write credentials by default. Preserve Phase D feature freeze; other laboratory and presentation ideas remain lower-priority options.
 
 ## Pull request tracking
