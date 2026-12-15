@@ -17,7 +17,7 @@ from website_bundle import build
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-SPEC = importlib.util.spec_from_file_location("publication", ROOT / "scripts/prepare-v053e-publication.py")
+SPEC = importlib.util.spec_from_file_location("publication", ROOT / "scripts/prepare-publication.py")
 publication = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(publication)
 
@@ -31,6 +31,12 @@ def make_zip(items):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_derives_only_lettered_version(self):
+        self.assertEqual(publication.artifact_beta(make_zip([("VRAMpage-MD-v0.5.3f-browser.zip", b"x"), (publication.SUMS, b"x")])), "0.5.3f")
+        for name in ("VRAMpage-MD-v0.5.3-browser.zip", "../VRAMpage-MD-v0.5.3f-browser.zip"):
+            with self.assertRaises(ValueError):
+                publication.artifact_beta(make_zip([(name, b"x"), (publication.SUMS, b"x")]))
+
     def test_exact_artifact_members(self):
         self.assertEqual(publication.exact_zip(make_zip([("one", b"1")]), ["one"]), {"one": b"1"})
 
@@ -51,17 +57,17 @@ class PublicationTests(unittest.TestCase):
 
     def test_wrong_distribution_inventory_rejected(self):
         with self.assertRaisesRegex(ValueError, "inventory"):
-            publication.verify_payloads({}, "a" * 40)
+            publication.verify_payloads({}, "a" * 40, "0.5.3f")
 
     def test_wrong_package_checksum_rejected_before_reading_source(self):
-        files = {n: b"bad" for n in (publication.BROWSER, publication.SOURCE, publication.STATIC, publication.SUMS)}
+        files = {n: b"bad" for n in (*publication.asset_names("0.5.3f"), publication.STATIC, publication.SUMS)}
         with patch.object(publication, "verify_source_archive") as verify:
             with self.assertRaisesRegex(ValueError, "checksums"):
-                publication.verify_payloads(files, "a" * 40)
+                publication.verify_payloads(files, "a" * 40, "0.5.3f")
             verify.assert_not_called()
 
     def test_untrusted_input_rejected_before_network(self):
-        with patch.dict("os.environ", {"SOURCE_COMMIT": "not-a-commit", "PACKAGE_RUN": "1"}):
+        with patch.dict("os.environ", {"PACKAGE_RUN": "not-a-run"}):
             with patch.object(publication, "obj") as obj:
                 with self.assertRaisesRegex(ValueError, "Invalid inputs"):
                     publication.main()
@@ -88,15 +94,17 @@ class PublicationTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(root), "commit", "-qm", "release fixture"], check=True)
             commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
             dest = Path(temp) / "vrampage"
-            build(root, dest, beta_version=publication.BETA, published_beta=True)
-            source = (dest / "source" / publication.SOURCE).read_bytes()
+            beta = "0.5.3f"
+            browser_name, source_name = publication.asset_names(beta)
+            build(root, dest, beta_version=beta, published_beta=True)
+            source = (dest / "source" / source_name).read_bytes()
             info = json.loads((dest / "build-info.json").read_text())
             browser_info = json.dumps({"application": "VRAMpage MD", "application_version": "0.5.3",
-                                       "source_commit": commit, "beta_version": publication.BETA,
+                                       "source_commit": commit, "beta_version": beta,
                                        "package_format": 1}).encode()
             rom, colour_path = "demo/cart.bin", "demo/colour.bin"
             members = {n: (dest / n).read_bytes()
-                       for n in (rom, colour_path, "core/genplus.js", "core/genplus.wasm")}
+                       for n in (rom, colour_path, "core/genplus.js", "core/genplus.wasm", "index.html", "cartridges.json")}
             browser_members = {"VRAMpage-MD/BUILD-INFO.json": browser_info,
                                "VRAMpage-MD/site/build-info.json": browser_info,
                                **{"VRAMpage-MD/site/" + n: data for n, data in members.items()}}
@@ -104,30 +112,29 @@ class PublicationTests(unittest.TestCase):
             stream = io.BytesIO()
             with tarfile.open(fileobj=stream, mode="w:gz") as archive:
                 archive.add(dest, arcname="vrampage")
-            files = {publication.BROWSER: browser, publication.SOURCE: source,
+            files = {browser_name: browser, source_name: source,
                      publication.STATIC: stream.getvalue()}
 
             def checksum_bundle():
                 files[publication.SUMS] = "".join(
                     f"{publication.sha(files[n])}  {n}\n"
-                    for n in (publication.BROWSER, publication.SOURCE)).encode()
+                    for n in (browser_name, source_name)).encode()
 
             checksum_bundle()
-            with patch.multiple(publication, ROM=rom, COLOUR=colour_path,
-                                ROM_SHA=publication.sha(members[rom]),
-                                COLOUR_SHA=publication.sha(members[colour_path]),
-                                CORE=info["core_sha256"]):
-                # The full real SOURCE-INFO verifier and tar/ZIP checks run.
-                publication.verify_payloads(files, commit)
-                with self.assertRaisesRegex(ValueError, "Corresponding-source identity"):
-                    publication.verify_payloads(files, "b" * 40)
-                # Recalculate outer checksums to prove tampering cannot pass
-                # merely by updating the transport checksum.
-                browser_members["VRAMpage-MD/site/" + colour_path] = b"tampered"
-                files[publication.BROWSER] = make_zip(browser_members.items())
-                checksum_bundle()
-                with self.assertRaisesRegex(ValueError, "Browser payload identity"):
-                    publication.verify_payloads(files, commit)
+            publication.verify_payloads(files, commit, beta, root)
+            with self.assertRaisesRegex(ValueError, "Corresponding-source identity"):
+                publication.verify_payloads(files, "b" * 40, beta, root)
+            wrong_browser, wrong_source = publication.asset_names("0.6.0a")
+            wrong = {wrong_browser: files[browser_name], wrong_source: files[source_name], publication.STATIC: files[publication.STATIC]}
+            wrong[publication.SUMS] = "".join(f"{publication.sha(wrong[n])}  {n}\n" for n in (wrong_browser, wrong_source)).encode()
+            with self.assertRaisesRegex(ValueError, "Lettered version"):
+                publication.verify_payloads(wrong, commit, "0.6.0a", root)
+            browser_members["VRAMpage-MD/site/" + colour_path] = b"tampered"
+            files[browser_name] = make_zip(browser_members.items())
+            checksum_bundle()
+            with self.assertRaisesRegex(ValueError, "Browser payload identity"):
+                publication.verify_payloads(files, commit, beta, root)
+
 
 
 if __name__ == "__main__":

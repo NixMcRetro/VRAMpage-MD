@@ -1,4 +1,4 @@
-name: Publish verified VRAMpage MD v0.5.3e
+name: Publish verified VRAMpage MD prerelease
 
 # Owner-triggered only. No production deployment or compilation here.
 on:
@@ -8,10 +8,6 @@ on:
         description: Successful lettered Build VRAMpage MD website bundle run ID
         required: true
         type: string
-      source_commit:
-        description: Exact independently accepted main commit (40 hex characters)
-        required: true
-        type: string
       approval:
         description: Check only, or explicitly approve publishing this prerelease
         required: true
@@ -19,7 +15,7 @@ on:
         default: check-only
         options:
           - check-only
-          - publish-v0.5.3e
+          - publish-prerelease
 
 permissions:
   contents: read
@@ -27,7 +23,7 @@ permissions:
   checks: read
 
 concurrency:
-  group: vrampage-publish-v0.5.3e
+  group: vrampage-publish-prerelease
   cancel-in-progress: false
 
 jobs:
@@ -37,26 +33,28 @@ jobs:
     timeout-minutes: 10
     outputs:
       verified_artifact: ${{ steps.upload.outputs.artifact-id }}
+      tag: ${{ steps.identity.outputs.tag }}
+      commit: ${{ steps.identity.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Authenticate exact source and inspect all release bytes
+        id: identity
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_RUN: ${{ inputs.package_run }}
-          SOURCE_COMMIT: ${{ inputs.source_commit }}
-        run: python3 scripts/prepare-v053e-publication.py
+        run: python3 scripts/prepare-publication.py
       - uses: actions/upload-artifact@v7
         id: upload
         with:
-          name: verified-v0.5.3e-publication
+          name: verified-prerelease-publication
           path: ${{ runner.temp }}/verified-publication/
           if-no-files-found: error
           retention-days: 7
   publish:
     needs: verify
-    if: github.repository == 'NixMcRetro/VRAMpage-MD' && github.ref == 'refs/heads/main' && github.actor == 'NixMcRetro' && github.triggering_actor == 'NixMcRetro' && inputs.approval == 'publish-v0.5.3e'
+    if: github.repository == 'NixMcRetro/VRAMpage-MD' && github.ref == 'refs/heads/main' && github.actor == 'NixMcRetro' && github.triggering_actor == 'NixMcRetro' && inputs.approval == 'publish-prerelease'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -71,40 +69,46 @@ jobs:
       - name: Create draft, verify uploaded asset digests, then publish
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_COMMIT: ${{ inputs.source_commit }}
+          SOURCE_COMMIT: ${{ needs.verify.outputs.commit }}
+          TAG: ${{ needs.verify.outputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/verified-publication"
           sha256sum -c PUBLICATION-SHA256SUMS.txt
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]$ ]]
           test "$SOURCE_COMMIT" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_COMMIT"
           # Require successful inventory reads, not a failed lookup.
-          existing_releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "v0.5.3e") | .id')"
-          existing_tags="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v0.5.3e" --jq '.[] | select(.ref == "refs/tags/v0.5.3e") | .ref')"
+          existing_releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id")"
+          existing_tags="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq ".[] | select(.ref == \"refs/tags/$TAG\") | .ref")"
           test -z "$existing_releases"
           test -z "$existing_tags"
           # Create a new draft via POST; never edit or clobber an existing release.
-          release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name=v0.5.3e -f target_commitish="$SOURCE_COMMIT" -F draft=true -F prerelease=true -f make_latest=false -f name="VRAMpage MD v0.5.3e" -f body="Demo Cart v0.4.1 corrects Sakura header spacing. Improved Enable Sound control. Original Colour Test retained. Production deployment is separate." --jq .id)"
+          release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$SOURCE_COMMIT" -F draft=true -F prerelease=true -f make_latest=false -f name="VRAMpage MD $TAG" -f body="Verified lettered prerelease from $SOURCE_COMMIT. See the source changelog for changes. Production deployment is separate." --jq .id)"
           [[ "$release_id" =~ ^[0-9]+$ ]]
-          gh release upload v0.5.3e --repo "$GITHUB_REPOSITORY" VRAMpage-MD-v0.5.3e-browser.zip VRAMpage-MD-v0.5.3e-corresponding-source.zip VRAMpage-MD-static-site.tar.gz SHA256SUMS.txt
+          for asset in "VRAMpage-MD-$TAG-browser.zip" "VRAMpage-MD-$TAG-corresponding-source.zip" VRAMpage-MD-static-site.tar.gz SHA256SUMS.txt; do
+            curl --fail-with-body --silent --show-error --request POST \
+              --header "Authorization: Bearer $GH_TOKEN" --header "Content-Type: application/octet-stream" \
+              --data-binary "@$asset" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$release_id/assets?name=$asset" > /dev/null
+          done
           gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" > release.json
           python3 - <<'PY'
-          import hashlib, json
+          import hashlib, json, os
           from pathlib import Path
           release = json.loads(Path("release.json").read_text())
+          tag = os.environ["TAG"]
           expected = {p.name: "sha256:" + hashlib.sha256(p.read_bytes()).hexdigest()
-                      for p in [Path("VRAMpage-MD-v0.5.3e-browser.zip"), Path("VRAMpage-MD-v0.5.3e-corresponding-source.zip"), Path("VRAMpage-MD-static-site.tar.gz"), Path("SHA256SUMS.txt")]}
+                      for p in [Path(f"VRAMpage-MD-{tag}-browser.zip"), Path(f"VRAMpage-MD-{tag}-corresponding-source.zip"), Path("VRAMpage-MD-static-site.tar.gz"), Path("SHA256SUMS.txt")]}
           actual = {a["name"]: a["digest"] for a in release["assets"]}
-          import os
-          if release["tag_name"] != "v0.5.3e" or release["target_commitish"] != os.environ["SOURCE_COMMIT"] or not release["draft"] or not release["prerelease"] or len(release["assets"]) != len(expected) or actual != expected:
+          if release["tag_name"] != tag or release["target_commitish"] != os.environ["SOURCE_COMMIT"] or not release["draft"] or not release["prerelease"] or len(release["assets"]) != len(expected) or actual != expected:
               raise SystemExit("Draft or uploaded asset verification failed; leave draft unpublished")
           PY
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_COMMIT"
           # Atomically create, never update, the approved tag. A conflicting
           # tag or failure leaves the draft unpublished for owner inspection.
-          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v0.5.3e -f sha="$SOURCE_COMMIT" > /dev/null
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.5.3e" --jq .object.sha)" = "$SOURCE_COMMIT"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SOURCE_COMMIT" > /dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_COMMIT"
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq .draft)" = false
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.5.3e" --jq .object.sha)" = "$SOURCE_COMMIT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_COMMIT"
