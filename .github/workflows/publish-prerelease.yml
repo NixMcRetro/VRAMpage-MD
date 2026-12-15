@@ -1,21 +1,22 @@
-name: Publish verified VRAMpage MD prerelease
+name: Publish verified VRAMpage MD release
 
 # Owner-triggered only. No production deployment or compilation here.
 on:
   workflow_dispatch:
     inputs:
       package_run:
-        description: Successful lettered Build VRAMpage MD website bundle run ID
+        description: Successful Build VRAMpage MD website bundle run ID
         required: true
         type: string
       approval:
-        description: Check only, or explicitly approve publishing this prerelease
+        description: Check only, or explicitly approve publishing the matching release type
         required: true
         type: choice
         default: check-only
         options:
           - check-only
           - publish-prerelease
+          - publish-stable
 
 permissions:
   contents: read
@@ -44,6 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_RUN: ${{ inputs.package_run }}
+          APPROVAL: ${{ inputs.approval }}
         run: python3 scripts/prepare-publication.py
       - uses: actions/upload-artifact@v7
         id: upload
@@ -54,7 +56,7 @@ jobs:
           retention-days: 7
   publish:
     needs: verify
-    if: github.repository == 'NixMcRetro/VRAMpage-MD' && github.ref == 'refs/heads/main' && github.actor == 'NixMcRetro' && github.triggering_actor == 'NixMcRetro' && inputs.approval == 'publish-prerelease'
+    if: github.repository == 'NixMcRetro/VRAMpage-MD' && github.ref == 'refs/heads/main' && github.actor == 'NixMcRetro' && github.triggering_actor == 'NixMcRetro' && (inputs.approval == 'publish-prerelease' || inputs.approval == 'publish-stable')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -71,12 +73,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_COMMIT: ${{ needs.verify.outputs.commit }}
           TAG: ${{ needs.verify.outputs.tag }}
+          APPROVAL: ${{ inputs.approval }}
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/verified-publication"
           sha256sum -c PUBLICATION-SHA256SUMS.txt
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]$ ]]
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[a-z]$ ]]; then
+            test "$APPROVAL" = publish-prerelease
+            PRERELEASE=true
+            MAKE_LATEST=false
+          else
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            test "$APPROVAL" = publish-stable
+            PRERELEASE=false
+            MAKE_LATEST=true
+          fi
+          export PRERELEASE
+          PREVIOUS_LATEST="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
           test "$SOURCE_COMMIT" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_COMMIT"
           # Require successful inventory reads, not a failed lookup.
@@ -85,7 +99,7 @@ jobs:
           test -z "$existing_releases"
           test -z "$existing_tags"
           # Create a new draft via POST; never edit or clobber an existing release.
-          release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$SOURCE_COMMIT" -F draft=true -F prerelease=true -f make_latest=false -f name="VRAMpage MD $TAG" -f body="Verified lettered prerelease from $SOURCE_COMMIT. See the source changelog for changes. Production deployment is separate." --jq .id)"
+          release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$SOURCE_COMMIT" -F draft=true -F prerelease="$PRERELEASE" -f make_latest=false -f name="VRAMpage MD $TAG" -f body="Verified release from $SOURCE_COMMIT. See the [source changelog](https://github.com/$GITHUB_REPOSITORY/blob/$SOURCE_COMMIT/CHANGELOG.md) for changes. Production deployment is separate." --jq .id)"
           [[ "$release_id" =~ ^[0-9]+$ ]]
           for asset in "VRAMpage-MD-$TAG-browser.zip" "VRAMpage-MD-$TAG-corresponding-source.zip" VRAMpage-MD-static-site.tar.gz SHA256SUMS.txt; do
             curl --fail-with-body --silent --show-error --request POST \
@@ -101,7 +115,7 @@ jobs:
           expected = {p.name: "sha256:" + hashlib.sha256(p.read_bytes()).hexdigest()
                       for p in [Path(f"VRAMpage-MD-{tag}-browser.zip"), Path(f"VRAMpage-MD-{tag}-corresponding-source.zip"), Path("VRAMpage-MD-static-site.tar.gz"), Path("SHA256SUMS.txt")]}
           actual = {a["name"]: a["digest"] for a in release["assets"]}
-          if release["tag_name"] != tag or release["target_commitish"] != os.environ["SOURCE_COMMIT"] or not release["draft"] or not release["prerelease"] or len(release["assets"]) != len(expected) or actual != expected:
+          if release["tag_name"] != tag or release["target_commitish"] != os.environ["SOURCE_COMMIT"] or not release["draft"] or release["prerelease"] is not (os.environ["PRERELEASE"] == "true") or len(release["assets"]) != len(expected) or actual != expected:
               raise SystemExit("Draft or uploaded asset verification failed; leave draft unpublished")
           PY
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_COMMIT"
@@ -109,6 +123,12 @@ jobs:
           # tag or failure leaves the draft unpublished for owner inspection.
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SOURCE_COMMIT" > /dev/null
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_COMMIT"
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" -F draft=false -F prerelease="$PRERELEASE" -f make_latest="$MAKE_LATEST" --jq .html_url
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq .draft)" = false
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq .prerelease)" = "$PRERELEASE"
+          if [[ "$PRERELEASE" = true ]]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$PREVIOUS_LATEST"
+          else
+            test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$TAG"
+          fi
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_COMMIT"

@@ -1,5 +1,11 @@
 ## Development Update - Interface and Release Procedure
 
+## v0.5.4 - Final release preparation
+
+- Promote the verified v0.5.3f candidate to the next unlettered version, retaining the accepted runtime and approved cartridges.
+- Include pointer-operated game focus recovery, optional scanlines with raw-output bypass, and Demo Cart v0.4.1 with the corrected Sakura header. Colour Test v1 is unchanged.
+- Support owner-approved stable packaging, publication and staging without replacing previous releases. Publication and deployment remain separate.
+
 - Use ordinary punctuation in the interface, generated website labels, and documentation.
 - Use the reusable prerelease publisher and website staging workflows to prepare releases without local compilation. Publication and website deployment remain separate decisions.
 

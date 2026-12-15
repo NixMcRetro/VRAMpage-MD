@@ -9,9 +9,9 @@ represent hardware-informed digital models.
 | Task | Where to go |
 | --- | --- |
 | Open the hosted app | [Play on McRetro.net](https://mcretro.net/homepages/vrampage-md/) |
-| Run the published v0.5.3 package | [Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip), [Run locally](RUNNING-LOCALLY.md) |
+| Run the v0.5.4 final package | [Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip), [Run locally](RUNNING-LOCALLY.md) |
 | Learn the controls | [User Guide](../USER-GUIDE.md), [Project overview](../README.md) |
-| Review or verify v0.5.3 | [GitHub release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3), [Release notes](RELEASE-NOTES-v0.5.3.md), [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip), [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt) |
+| Review or verify v0.5.4 | [GitHub release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.4), [Release notes](RELEASE-NOTES-v0.5.4.md), [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-corresponding-source.zip), [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/SHA256SUMS.txt) |
 | Publish and deploy without ChatGPT | [Owner's release procedure](OWNER-RELEASE.md) |
 | Find current development work | [Work queue](WORK-QUEUE.md), [Development status](DEVELOPMENT-STATUS.md), [Roadmap](../ROADMAP.md), [Changelog](../CHANGELOG.md) |
 | Find an older download | [Release history](RELEASE-HISTORY.md), [v0.4.1 complete Mac ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.4.1/VRAMpage-MD-v0.4.1-macos.zip) |

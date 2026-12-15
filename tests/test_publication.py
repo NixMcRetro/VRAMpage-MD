@@ -34,11 +34,12 @@ def make_zip(items):
 
 
 class PublicationTests(unittest.TestCase):
-    def test_derives_only_lettered_version(self):
-        self.assertEqual(publication.artifact_beta(make_zip([("VRAMpage-MD-v0.5.3f-browser.zip", b"x"), (publication.SUMS, b"x")])), "0.5.3f")
-        for name in ("VRAMpage-MD-v0.5.3-browser.zip", "../VRAMpage-MD-v0.5.3f-browser.zip"):
+    def test_derives_exact_release_version(self):
+        self.assertEqual(publication.artifact_version(make_zip([("VRAMpage-MD-v0.5.3f-browser.zip", b"x"), (publication.SUMS, b"x")])), "0.5.3f")
+        self.assertEqual(publication.artifact_version(make_zip([("VRAMpage-MD-v0.5.4-browser.zip", b"x"), (publication.SUMS, b"x")])), "0.5.4")
+        for name in ("VRAMpage-MD-v0.5-browser.zip", "../VRAMpage-MD-v0.5.3f-browser.zip"):
             with self.assertRaises(ValueError):
-                publication.artifact_beta(make_zip([(name, b"x"), (publication.SUMS, b"x")]))
+                publication.artifact_version(make_zip([(name, b"x"), (publication.SUMS, b"x")]))
 
     def test_exact_artifact_members(self):
         self.assertEqual(publication.exact_zip(make_zip([("one", b"1")]), ["one"]), {"one": b"1"})
@@ -78,12 +79,19 @@ class PublicationTests(unittest.TestCase):
 
 
     def test_real_bundle_acceptance_and_tampering(self):
+        self.check_bundle("0.5.3f")
+
+    def test_stable_bundle_acceptance_and_tampering(self):
+        self.check_bundle("0.5.4")
+
+    def check_bundle(self, release_version):
         # Reuse the existing original synthetic source fixture and the real
         # corresponding-source/static packager. No production release, network,
         # commercial ROM or compiled core is used in this test.
         with tempfile.TemporaryDirectory() as temp:
             root = _fixture(Path(temp))
-            _put(root, "VERSION", "0.5.3\n")
+            beta = release_version if release_version[-1].isalpha() else None
+            _put(root, "VERSION", (beta[:-1] if beta else release_version) + "\n")
             manifest_path = root / "site/cartridges.json"
             manifest = json.loads(manifest_path.read_text())
             cart = bytearray((root / "site/demo/cart.bin").read_bytes())
@@ -100,9 +108,8 @@ class PublicationTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(root), "commit", "-qm", "release fixture"], check=True)
             commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
             dest = Path(temp) / "vrampage"
-            beta = "0.5.3f"
-            browser_name, source_name = publication.asset_names(beta)
-            build(root, dest, beta_version=beta, published_beta=True)
+            browser_name, source_name = publication.asset_names(release_version)
+            build(root, dest, beta_version=beta, published_beta=beta is not None)
             source = (dest / "source" / source_name).read_bytes()
             info = json.loads((dest / "build-info.json").read_text())
             colour_path = "demo/colour.bin"
@@ -128,15 +135,18 @@ class PublicationTests(unittest.TestCase):
                     for n in (browser_name, source_name)).encode()
 
             checksum_bundle()
-            publication.verify_payloads(files, commit, beta, root, independent_core=info['core_sha256'])
+            # A final package must not be accepted under a lettered name, or vice versa.
+            self.assertEqual(info.get("beta_version"), beta)
+            self.assertEqual(info.get("published_beta", False), beta is not None)
+            publication.verify_payloads(files, commit, release_version, root, independent_core=info['core_sha256'])
             with self.assertRaisesRegex(ValueError, "Core differs"):
-                publication.verify_payloads(files, commit, beta, root, independent_core={"genplus.js": "0" * 64, "genplus.wasm": "0" * 64})
+                publication.verify_payloads(files, commit, release_version, root, independent_core={"genplus.js": "0" * 64, "genplus.wasm": "0" * 64})
             with self.assertRaisesRegex(ValueError, "Corresponding-source identity"):
-                publication.verify_payloads(files, "b" * 40, beta, root)
+                publication.verify_payloads(files, "b" * 40, release_version, root)
             wrong_browser, wrong_source = publication.asset_names("0.6.0a")
             wrong = {wrong_browser: files[browser_name], wrong_source: files[source_name], publication.STATIC: files[publication.STATIC]}
             wrong[publication.SUMS] = "".join(f"{publication.sha(wrong[n])}  {n}\n" for n in (wrong_browser, wrong_source)).encode()
-            with self.assertRaisesRegex(ValueError, "Lettered version"):
+            with self.assertRaisesRegex(ValueError, "Release version"):
                 publication.verify_payloads(wrong, commit, "0.6.0a", root)
             for relative in ("index.html", "source-and-licences.html", "source/" + source_name):
                 key = "VRAMpage-MD/site/" + relative
@@ -145,13 +155,13 @@ class PublicationTests(unittest.TestCase):
                 files[browser_name] = make_zip(browser_members.items())
                 checksum_bundle()
                 with self.assertRaisesRegex(ValueError, "Browser index differs|Browser and static runtime differ"):
-                    publication.verify_payloads(files, commit, beta, root)
+                    publication.verify_payloads(files, commit, release_version, root)
                 browser_members[key] = original
             browser_members["VRAMpage-MD/site/" + colour_path] = b"tampered"
             files[browser_name] = make_zip(browser_members.items())
             checksum_bundle()
             with self.assertRaisesRegex(ValueError, "Browser payload identity"):
-                publication.verify_payloads(files, commit, beta, root)
+                publication.verify_payloads(files, commit, release_version, root)
 
 
 

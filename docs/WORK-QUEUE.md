@@ -1,5 +1,9 @@
 # Development work queue
 
+## Current release priority
+
+Owner approved promoting v0.5.3f to v0.5.4 final on 16th December 2026. Keep the published candidate immutable and the beta website PR #606 unmerged. Prepare exact final-version packages and verify protected PR/main CI, CodeQL, source rebuild and independent package identity. Publication and production deployment are separate approvals. Demo Cart v0.4.1 and Colour Test v1 remain unchanged. No new feature or CI optimisation is in scope.
+
 Updated 15th December 2026 (Sydney). This is the current queue. **Update these sections
 in place; do not prepend historical checkpoint logs.** Exact commits, CI,
 downloads and verification limits belong in [development status](DEVELOPMENT-STATUS.md).

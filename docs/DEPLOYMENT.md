@@ -1,9 +1,9 @@
-## v0.5.3 with Demo Cart v0.4.0
+## v0.5.4 with Demo Cart v0.4.1
 
-Release assets are
-[VRAMpage-MD-v0.5.3-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip),
-[VRAMpage-MD-v0.5.3-corresponding-source.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip)
-and [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.2/SHA256SUMS.txt).
+Final release assets (available after publication) are
+[VRAMpage-MD-v0.5.4-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip),
+[VRAMpage-MD-v0.5.4-corresponding-source.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-corresponding-source.zip)
+and [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/SHA256SUMS.txt).
 Keep every manifest-approved cartridge, matching cartridge/emulator source,
 notices, compiled JS/WASM, local server, START.command and instructions in the
 complete browser package. The source ZIP must match the package's commit/version
@@ -18,12 +18,12 @@ bash scripts/build-core.sh normal
 bash scripts/build-core.sh site-runtime
 python3 scripts/build-demo-cart.py
 python3 scripts/cartridges.py verify-site
-python3 scripts/package-review.py --output /workspace/scratch/VRAMpage-MD-v0.5.2-browser.zip
-python3 scripts/package-website.py --output /workspace/vrampage-v0.5.2-review
+python3 scripts/package-website.py --output /workspace/vrampage-v0.5.4-review
+python3 scripts/package-review.py --output /workspace/scratch/VRAMpage-MD-v0.5.4-browser.zip --website-bundle /workspace/vrampage-v0.5.4-review
 ```
 
 Use a new/empty output directory for the thin static bundle. Packaging it locally
-does not deploy it. Its same-origin `source/VRAMpage-MD-v0.5.2-corresponding-source.zip`
+does not deploy it. Its same-origin `source/VRAMpage-MD-v0.5.4-corresponding-source.zip`
 must accompany the runtime; attach the identical source ZIP to the GitHub release.
 Follow [cartridge release gates](BUILT-IN-CARTRIDGES.md) and the pinned workflow
 commands for native/actual-WASM, three-browser/package, CodeQL, checksums and
@@ -37,7 +37,7 @@ bundle** on the exact reviewed commit after protected PR/main checks and
 CodeQL pass. Verify the package's source commit/version, core hashes, matching
 corresponding-source archive, both ZIP checksums and exact tag identity before
 any release publication. Never move an existing public tag or replace its
-assets. See [release notes](RELEASE-NOTES-v0.5.2.md). A website deployment needs
+assets. See [release notes](RELEASE-NOTES-v0.5.4.md) and the [owner's release procedure](OWNER-RELEASE.md). A website deployment needs
 its own approval and reviewed website PR.
 
 ## Historical v0.5.1 Lightweight Website — Completed Release
