@@ -244,7 +244,7 @@ def label_beta_footer(data: bytes, beta_version: str) -> bytes:
     _validate_beta_version(beta_version)
     index, count = re.subn(
         r'<span id="releaseFooter">[^<]*</span>',
-        f'<span id="releaseFooter">VRAMpage MD &nbsp;·&nbsp; v{beta_version}</span>',
+        f'<span id="releaseFooter">VRAMpage MD v{beta_version}</span>',
         data.decode("utf-8"),
     )
     if count != 1:
@@ -316,7 +316,7 @@ def _render_source_page(version: str, archive_name: str, archive_hash: str,
                      if beta_version is None or published_beta else '')
     return (f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Source Code &amp; Licences · VRAMpage MD v{release_label}</title>
+<title>Source Code &amp; Licences - VRAMpage MD v{release_label}</title>
 <link rel="stylesheet" href="style.css">
 <style>.source-page {{ max-width:1000px; margin:auto; padding:24px; }}
 .source-page pre {{ white-space:pre-wrap; overflow-wrap:anywhere; }}

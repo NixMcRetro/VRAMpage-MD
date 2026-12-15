@@ -9,15 +9,15 @@ represent hardware-informed digital models.
 | Task | Where to go |
 | --- | --- |
 | Open the hosted app | [Play on McRetro.net](https://mcretro.net/homepages/vrampage-md/) |
-| Run the published v0.5.3 package | [Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip) · [Run locally](RUNNING-LOCALLY.md) |
-| Learn the controls | [User Guide](../USER-GUIDE.md) · [Project overview](../README.md) |
-| Review or verify v0.5.3 | [GitHub release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3) · [Release notes](RELEASE-NOTES-v0.5.3.md) · [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip) · [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt) |
+| Run the published v0.5.3 package | [Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip), [Run locally](RUNNING-LOCALLY.md) |
+| Learn the controls | [User Guide](../USER-GUIDE.md), [Project overview](../README.md) |
+| Review or verify v0.5.3 | [GitHub release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3), [Release notes](RELEASE-NOTES-v0.5.3.md), [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip), [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt) |
 | Publish and deploy without ChatGPT | [Owner's release procedure](OWNER-RELEASE.md) |
-| Find current development work | [Work queue](WORK-QUEUE.md) · [Development status](DEVELOPMENT-STATUS.md) · [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) |
-| Find an older download | [Release history](RELEASE-HISTORY.md) · [v0.4.1 complete Mac ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.4.1/VRAMpage-MD-v0.4.1-macos.zip) |
+| Find current development work | [Work queue](WORK-QUEUE.md), [Development status](DEVELOPMENT-STATUS.md), [Roadmap](../ROADMAP.md), [Changelog](../CHANGELOG.md) |
+| Find an older download | [Release history](RELEASE-HISTORY.md), [v0.4.1 complete Mac ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.4.1/VRAMpage-MD-v0.4.1-macos.zip) |
 
 The original Colour Test is silent. Use the Demo Cart for FM or PSG experiments.
-[Colour Test ROM](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.bin) · [Colour Test ROM and source](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.zip)
+[Colour Test ROM](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.bin), [Colour Test ROM and source](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.zip)
 
 ## Release and contributor references
 
