@@ -12,7 +12,7 @@ a browser. Running a local copy requires Python 3 for its small HTTP server.
 
 ## Get the Complete Browser Package
 
-[Download VRAMpage-MD-v0.5.3-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip) · [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip) · [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt).
+[Download VRAMpage-MD-v0.5.3-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip), [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip), [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt).
 
 Extract the complete ZIP and open its **VRAMpage-MD** folder. BUILD-INFO.json
 identifies the exact released source commit. Check the downloaded ZIP against
