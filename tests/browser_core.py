@@ -1152,7 +1152,7 @@ class ActualCoreBrowserTests(unittest.TestCase):
                     page.locator('#pinGrid .pin').nth(0).click()
                     page.locator('#pinGrid .pin').nth(7).focus()
                     page.keyboard.press('Space')
-                    page.wait_for_function('testCore._get_vram_address_mask()===129')
+                    page.wait_for_function('typeof testCore._get_vram_fault_model_state === "function" ? testCore._get_vram_fault_model_state().mask===129 : testCore._get_vram_address_mask()===129')
                     expect(page.locator('#pinGrid .pin').nth(7).locator('.chip-cut')).to_have_css('visibility','visible')
                     page.locator('#disconnectBtn').click()
                     page.wait_for_function('testCore._get_vram_address_mask()===0')

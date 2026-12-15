@@ -81,9 +81,12 @@ start with the free original test program:
 ## ⚡ What Can You Bend?
 
 In development builds, Work RAM and FM/PSG activity are selected by default.
-VRAM activity is also selected, but only works in supported Transaction mode.
-Frame remains the default model; use **Switch to Transaction & Enable** to
-monitor VRAM. You can turn each activity monitor off independently of faults.
+VRAM activity is also selected. Transaction is preferred for the first 60
+completed frames of a clean cartridge boot when VDP Mode 5 is supported;
+Frame remains available as a manual choice and the compatibility fallback.
+A user model or fault action, pause, or checkpoint ends the startup attempt.
+In Frame mode, use **Switch to Transaction & Enable** to monitor VRAM.
+You can turn each activity monitor off independently of faults.
 
 | Chip | Experiments |
 | --- | --- |

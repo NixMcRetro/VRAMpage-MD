@@ -48,6 +48,8 @@
   let lastContact = '';
   let vramAddressMask=0, vramAddressLineChanges=[];
   let vramModelId=1, vramModelTransitions=[];
+  const VRAM_STARTUP_FRAMES=60;
+  let vramStartupFrames=0;
   let lastVramSelectorStatus=0;
   let vramModelStatusMessage='';
   let possibleVramResidue = false;
@@ -248,6 +250,7 @@
   }
 
   function setRgbEncoder(config,{silent=false}={}) {
+    cancelVramStartup();
     if (!started) return false;
     let next;
     try { next=rgbEncoderApi.create(config); }
@@ -392,6 +395,7 @@
   }
 
   function setZ80RamBridge(enabled,pairOverride,silent=false) {
+    cancelVramStartup();
     if (!started || !z80RamApiReady()) return false;
     const a=enabled?Number(pairOverride===undefined?$('z80RamBridgeA').value:pairOverride[0]):-1;
     const b=enabled?Number(pairOverride===undefined?$('z80RamBridgeB').value:pairOverride[1]):-1;
@@ -657,6 +661,7 @@
   }
 
   function randomiseAudio(kind) {
+    cancelVramStartup();
     const isPsg=kind==='psg';
     const status=$(isPsg?'psgBridgeStatus':'fmBridgeStatus');
     let setterAttempted=false;
@@ -727,6 +732,7 @@
   }
 
   function randomiseVram() {
+    cancelVramStartup();
     let setterAttempted=false;
     const refreshObserved=()=>{
       if (!vramModelApiReady()) return null;
@@ -1019,6 +1025,50 @@
     return Array.from({length:8},(_,i)=>i).filter(i=>mask & (1<<i)).map(i=>`AD${i}`);
   }
 
+  // The native core always starts with Frame identity. Prefer Transaction once
+  // during a clean boot, never automatically switch an established experiment.
+  function cancelVramStartup() { vramStartupFrames=0; }
+
+  function preferStartupTransaction(afterTick=false) {
+    if (!started || !vramStartupFrames) return;
+    if (vramModelId!==1 || vramFaultActive() || logicActive || selectedPin!==null ||
+        recoveryTransientActive() || ramFaultUnconfirmed) {
+      cancelVramStartup(); return;
+    }
+    if (afterTick) vramStartupFrames--;
+    const supported=readVramSupportMask();
+    if (!Number.isInteger(supported) || !(supported&4)) {
+      if (!vramStartupFrames)
+        vramModelStatusMessage='Frame retained: Transaction was not supported during cartridge startup.';
+      return;
+    }
+    cancelVramStartup(); // One attempt, including on rejection.
+    let status=null, actual=null;
+    try {
+      status=callVramModel(2,0,null);
+      actual=emulator._get_vram_fault_model_state();
+    } catch (_) { /* Unknown native outcome is not safe to continue. */ }
+    const identity=actual && actual.mask===0 && actual.bridgeA===-1 && actual.bridgeB===-1;
+    if (status===0 && identity && actual.modelId===2) {
+      vramModelId=2;
+      vramModelStatusMessage='';
+      vramModelTransitions.push({frame:logicApiReady()?Number(emulator._get_logic_frame()):null,
+        from:1,to:2,fromMask:0,toMask:0,fromPair:null,toPair:null,
+        reason:'Transaction startup preference',result:'applied'});
+      stamp('Transaction VRAM model selected at cartridge startup');
+    } else if (status!==null && status!==0 && identity && actual.modelId===1) {
+      vramModelStatusMessage=`Frame retained: Transaction startup rejected (status ${status}).`;
+      stamp(vramModelStatusMessage);
+    } else {
+      // Do not guess a selector state or tick again after an unverified change.
+      if (identity && [1,2].includes(actual.modelId)) vramModelId=actual.modelId;
+      if (!paused) pauseToggle();
+      vramModelStatusMessage='Transaction startup outcome unverified; emulation paused. Use Clean Restart.';
+      stamp(vramModelStatusMessage);
+    }
+    updateFaultUI();
+  }
+
   function refreshVramTelemetry() {
     const modelState=currentVramModelState();
     document.querySelector('[data-keyboard-chip="VRAM"]').classList.toggle('fault-active',
@@ -1036,6 +1086,8 @@
       modelStatus.textContent='This core uses frame projection. Rebuild with the runtime profile to enable transaction mode.';
     } else if (!started) {
       modelStatus.textContent='Load a cartridge to select a VRAM model.';
+    } else if (vramStartupFrames) {
+      modelStatus.textContent='Frame active while waiting for Transaction support during startup.';
     } else if (modelState.modelId===2 && modelState.reason==='unsupported-mode') {
       modelStatus.textContent='Transaction mode is suspended outside supported VDP Mode 5; its configuration is retained.';
     } else if (vramModelId===2 && !txSupported) {
@@ -1088,6 +1140,7 @@
   }
 
   function applyVramModel(modelId,mask,pair,reason='VRAM model changed') {
+    cancelVramStartup();
     resetCpuRecoveryObservation();
     const targetPair=pair?canonical(pair):null;
     const validation=validateVramModel(modelId,mask,targetPair);
@@ -1294,6 +1347,7 @@
   }
 
   function applyRamMask(mask, accessOverride=undefined, type='address-mask') {
+    cancelVramStartup();
     resetCpuRecoveryObservation();
     const data=type==='data-mask', inhibit=type==='write-inhibit', label=inhibit?'write inhibit':data?'data':'address';
     if (!started || !(inhibit?writeInhibitApiReady():data?dataMaskApiReady():addressMaskApiReady())) return false;
@@ -1500,6 +1554,7 @@
   }
 
   function saveCheckpoint() {
+    cancelVramStartup();
     cancelAutomaticRecovery();
     const event={action:'save',nativeAttempted:false,status:null,before:checkpointObservation(),
       segmentBefore:checkpointSegment,savedFrame:sessionCheckpoint?.savedFrame??null};
@@ -1545,6 +1600,7 @@
   }
 
   function restoreCheckpoint() {
+    cancelVramStartup();
     const event={action:'restore',nativeAttempted:false,status:null,before:checkpointObservation(),
       segmentBefore:checkpointSegment,savedFrame:sessionCheckpoint?.savedFrame??null};
     try {
@@ -1751,6 +1807,7 @@
   function logicLineName(kind,line) { return kind===3 ? ['/LWR','/UWR'][line] : kind===1 ? `A${line+1}` : `D${line}`; }
 
   function applyLogicFault(writeLimit=null, configOverride=null) {
+    cancelVramStartup();
     resetCpuRecoveryObservation();
     if (!started || !logicApiReady()) return false;
     const config=configOverride || logicConfigFromControls();
@@ -1878,6 +1935,7 @@
   }
 
   function recoverLogicCPU(mode) {
+    cancelVramStartup();
     const wasBusy=cpuRecoveryBusy;
     cpuRecoveryBusy=true;
     try {return performLogicCPURecovery(mode);}
@@ -1959,6 +2017,7 @@
   }
 
   function disconnectAllFaults() {
+    cancelVramStartup();
     if (!started) return false;
     cancelAutomaticRecovery();
     cancelPulse('all fault domains disconnected');
@@ -2204,6 +2263,7 @@
   }
 
   function startAddressFramePulse(pair) {
+    cancelVramStartup();
     const preflight=addressFramePairPreflight(pair);
     if (!preflight.ok) {
       const error=preflight.error;
@@ -2665,6 +2725,7 @@
   }
 
   function applyStagedCircuitConfiguration() {
+    cancelVramStartup();
     if (circuitConfigLoading) {
       $('circuitConfigStatus').textContent='Wait for the selected configuration file to finish reading before Apply.';
       return false;
@@ -3053,6 +3114,7 @@
   }
 
   function applyAudioTarget(target,pair,mask=0) {
+    cancelVramStartup();
     return target==='FM'
       ? (mask ? setFmDataMask(mask) : pair ? setFmDataBridge(true,pair) : setFmDataBridge(false))
       : (mask ? setPsgDataMask(mask) : pair ? setPsgDataBridge(true,pair) : setPsgDataBridge(false));
@@ -3148,6 +3210,8 @@
       pinButtons.push(b);
     }
     $('vramMode').addEventListener('change',()=>{selectedPin=null;updateFaultUI();});
+    $('vramModel').addEventListener('pointerdown',cancelVramStartup);
+    $('vramModel').addEventListener('keydown',cancelVramStartup);
     $('vramModel').addEventListener('change',()=>{
       const modelId=Number($('vramModel').value);
       if (!applyVramModel(modelId,vramAddressMask,actualPair(),'VRAM model selected'))
@@ -3290,6 +3354,7 @@
     ensureWasmViews();
     pollControls();
     emulator._tick();
+    preferStartupTransaction(true);
     finishFaultPulse();
     drawActiveVideo();
     audioFrame();
@@ -3445,6 +3510,7 @@
   }
 
   function pauseToggle() {
+    cancelVramStartup();
     if (!started) return;
     if (!paused) cancelAutomaticRecovery();
     paused=!paused;
@@ -3520,7 +3586,7 @@
       ownedAddressHold=null;keyboardHeld=null;
       vramAddressMask=0;vramAddressLineChanges=[];
       latched=null;momentary=null;momentaryRestorePair=null;selectedPin=null;
-      vramModelId=1;vramModelTransitions=[];
+      vramModelId=1;vramModelTransitions=[];cancelVramStartup();
       vramModelStatusMessage='';
       logicAddressMask=0;addressLineChanges=[];
       ramFaultUnconfirmed=false;
@@ -3559,8 +3625,12 @@
       refreshRegionState();
       refreshFmOutputModelState();
       stamp(`Cartridge inserted: ${name} (${regionApiReady()?EFFECTIVE_REGION_NAMES[readRegionState()?.regionCode]??'Region Unknown':'fixed NTSC-U'})`);
+      vramStartupFrames=vramModelApiReady()?VRAM_STARTUP_FRAMES:0;
+      preferStartupTransaction();
+      refreshVramTelemetry();
     } catch (error) {
       if (coreMutated) {
+        cancelVramStartup();
         started=false;
         setRunning(false);
         $('resetBtn').disabled=!romBytes;

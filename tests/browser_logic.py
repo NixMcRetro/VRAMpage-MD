@@ -1932,6 +1932,7 @@ class BrowserLogicTests(unittest.TestCase):
     def test_rgb_encoder_only_circuit_apply_does_not_mutate_native_faults_or_recovery(self):
         page=self.new_page(circuit_config=True)
         self.load_rom(page)
+        page.locator('#vramModel').select_option('1')  # This case exercises the Frame-specific baseline.
         config=self.circuit_configuration()
         config['schemaVersion']=4
         config['configuration']['z80Ram']={'pair':None}
@@ -2261,6 +2262,7 @@ class BrowserLogicTests(unittest.TestCase):
     def test_all_domain_disconnect_attempts_clear_when_optional_state_getters_throw(self):
         page = self.new_page(circuit_config=True)
         self.load_rom(page)
+        page.locator('#vramModel').select_option('1')  # This case exercises the Frame-specific baseline.
         page.locator("#psgBridgeApply").click()
         page.locator("#fmBridgeApply").click()
         page.evaluate("window.mockCore.throwPsgState=true;window.mockCore.throwFmState=true")
@@ -2299,6 +2301,7 @@ class BrowserLogicTests(unittest.TestCase):
     def test_all_domain_disconnect_syncs_vram_tracking_after_throwing_clear_mutates(self):
         page = self.new_page(circuit_config=True)
         self.load_rom(page)
+        page.locator('#vramModel').select_option('1')  # This case exercises the Frame-specific baseline.
         page.locator("#vramMode").select_option("bridge")
         page.locator("#pinGrid .pin").nth(0).click()
         page.locator("#pinGrid .pin").nth(1).click()
@@ -2782,6 +2785,7 @@ class BrowserLogicTests(unittest.TestCase):
     @initial_page(circuit_config=True)
     def test_randomiser_partial_setter_changes_refresh_observed_chip_and_pause(self):
         self.load_rom()
+        self.page.locator('#vramModel').select_option('1')  # This case exercises the Frame-specific baseline.
         self.page.evaluate('mockCore.rejectPsgMaskAfterMutation=true')
         self.page.locator('#randomPsgBtn').evaluate('''button=>{
           const saved=Math.random;Math.random=()=>0;
@@ -3058,6 +3062,7 @@ class BrowserLogicTests(unittest.TestCase):
     @initial_page(circuit_config=True, legacy_psg_data=True, legacy_fm_data=True)
     def test_circuit_config_legacy_core_allows_disabled_optional_domains_only(self):
         self.load_rom()
+        self.page.locator('#vramModel').select_option('1')  # This case exercises the Frame-specific baseline.
         before = self.page.evaluate("[mockCore.vramModel.calls.length,mockCore.logic.setterCalls.length]")
         self.stage_circuit_file(self.circuit_configuration())
         self.page.locator("#circuitConfigApply").click()
