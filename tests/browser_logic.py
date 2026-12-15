@@ -2248,16 +2248,20 @@ class BrowserLogicTests(unittest.TestCase):
         self.assertFalse(page.evaluate("window.mockCore.psg.configured"))
 
     def test_all_domain_disconnect_reports_a_readable_vram_fault_left_after_accepted_clear(self):
-        page = self.new_page(circuit_config=True)
-        self.load_rom(page)
-        page.locator("#vramMode").select_option("bridge")
-        page.locator("#pinGrid .pin").nth(0).click()
-        page.locator("#pinGrid .pin").nth(1).click()
-        page.evaluate("window.mockCore.throwVramSupport=true;window.mockCore.leaveVramModelConfiguredAfterSet=true")
-        page.locator("#disconnectAllFaultsBtn").click()
-        expect(page.locator("#disconnectAllFaultsStatus")).to_contain_text(
-            "VRAM: clear accepted; fault remains configured (runtime model 1, fault remains configured)")
-        self.assertEqual(page.evaluate("[mockCore.vramModel.modelId,mockCore.vramModel.bridgeA,mockCore.vramModel.bridgeB]"), [1, 0, 1])
+        for model in (1, 2):
+            with self.subTest(model=model):
+                page = self.new_page(circuit_config=True)
+                self.load_rom(page)
+                page.locator("#vramModel").select_option(str(model))
+                page.locator("#vramMode").select_option("bridge")
+                page.locator("#pinGrid .pin").nth(0).click()
+                page.locator("#pinGrid .pin").nth(1).click()
+                page.evaluate("window.mockCore.throwVramSupport=true;window.mockCore.leaveVramModelConfiguredAfterSet=true")
+                page.locator("#disconnectAllFaultsBtn").click()
+                expect(page.locator("#disconnectAllFaultsStatus")).to_contain_text(
+                    f"VRAM: clear accepted; fault remains configured (runtime model {model}, fault remains configured)")
+                self.assertEqual(page.evaluate("[mockCore.vramModel.modelId,mockCore.vramModel.bridgeA,mockCore.vramModel.bridgeB]"), [model, 0, 1])
+                expect(page.locator("#pauseBtn")).to_have_text("Resume")
 
     def test_all_domain_disconnect_attempts_clear_when_optional_state_getters_throw(self):
         page = self.new_page(circuit_config=True)
