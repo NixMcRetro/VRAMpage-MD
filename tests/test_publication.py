@@ -13,7 +13,7 @@ import unittest
 import zipfile
 from unittest.mock import patch
 from test_website_bundle import _fixture, _put
-from website_bundle import build
+from website_bundle import build, label_beta_footer
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -105,6 +105,10 @@ class PublicationTests(unittest.TestCase):
             rom, colour_path = "demo/cart.bin", "demo/colour.bin"
             members = {n: (dest / n).read_bytes()
                        for n in (rom, colour_path, "core/genplus.js", "core/genplus.wasm", "index.html", "cartridges.json")}
+            # The downloadable browser package labels the version but does not
+            # insert the hosted-only source link. Exercise that real distinction.
+            members["index.html"] = label_beta_footer((root / "site/index.html").read_bytes(), beta)
+            self.assertNotEqual(members["index.html"], (dest / "index.html").read_bytes())
             browser_members = {"VRAMpage-MD/BUILD-INFO.json": browser_info,
                                "VRAMpage-MD/site/build-info.json": browser_info,
                                **{"VRAMpage-MD/site/" + n: data for n, data in members.items()}}
@@ -131,6 +135,16 @@ class PublicationTests(unittest.TestCase):
             wrong[publication.SUMS] = "".join(f"{publication.sha(wrong[n])}  {n}\n" for n in (wrong_browser, wrong_source)).encode()
             with self.assertRaisesRegex(ValueError, "Lettered version"):
                 publication.verify_payloads(wrong, commit, "0.6.0a", root)
+            index_path = "VRAMpage-MD/site/index.html"
+            for changed_index in ((dest / "index.html").read_bytes(),
+                                  members["index.html"].replace(b"0.5.3f", b"0.5.3e"),
+                                  members["index.html"].replace(b"</body>", b"tampered</body>")):
+                browser_members[index_path] = changed_index
+                files[browser_name] = make_zip(browser_members.items())
+                checksum_bundle()
+                with self.assertRaisesRegex(ValueError, "Browser index differs"):
+                    publication.verify_payloads(files, commit, beta, root)
+            browser_members[index_path] = members["index.html"]
             browser_members["VRAMpage-MD/site/" + colour_path] = b"tampered"
             files[browser_name] = make_zip(browser_members.items())
             checksum_bundle()
