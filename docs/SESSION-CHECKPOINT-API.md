@@ -26,6 +26,10 @@ Statuses: 0 OK, 1 Unsupported Profile, 2 Unsafe (active fault/pulse/input),
 3 Empty, 4 Capture Failed, 5 Restore Failed (machine may have changed),
 6 Session/Profile Mismatch (rejected before machine mutation).
 
+Read-only chip activity monitoring does not constitute an active fault and
+must not prevent capture or restoration. Actual Work RAM faults and armed
+pulses still cause unsafe refusal.
+
 Do not accept payload pointers/bytes from JS. No snapshot bytes are exposed.
 Native `_start()` invalidates the slot before restarting; successful startup
 establishes a new generation. JS also discards before an accepted ROM is copied

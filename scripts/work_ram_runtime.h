@@ -8,6 +8,8 @@
  * work_ram allocation. Absolute addresses in the Genesis E0..FF window alias
  * the same 64 KiB physical array, as in the upstream memory map. */
 int work_ram_logic_address(uint32_t address);
+/* Fault-only predicate; activity monitoring does not count as a fault. */
+int work_ram_fault_applies(work_ram_fault_access operation);
 int work_ram_logic_applies(work_ram_fault_access operation);
 #ifdef VRAM_TX_RUNTIME
 int work_ram_logic_word_applies(work_ram_fault_access operation, uint32_t address);
