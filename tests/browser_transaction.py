@@ -57,7 +57,7 @@ window.Module=opts=>originalFactory(opts).then(core=>{
   const nativeSupport=core._get_vram_supported_model_mask?.bind(core);
   const nativeLogic=core._set_logic_fault?.bind(core);
   if(nativeModel) core._set_vram_fault_model=(...args)=>{
-    if(window.__rejectAllVram) return 5;
+    if(window.__rejectAllVram || (window.__rejectStartupTransaction && args[0]===2)) return 5;
     if(window.__rejectVramClear && args[1]===0 && args[2]===-1) return 6;
     if(window.__vramAllowedCalls!==undefined) {
       if(window.__vramAllowedCalls===0) return 9;
@@ -111,6 +111,11 @@ window.Module=opts=>originalFactory(opts).then(core=>{
         control = page.locator("#vramAddressActivity")
         shortcut = page.locator("#enableVramActivity")
         reason = page.locator("#vramActivityReason")
+        expect(page.locator('#vramModel')).to_have_value('2')
+        expect(control).to_be_enabled()
+        expect(control).to_be_checked()
+        expect(page.locator('#vramAddressActivityHelp')).to_be_visible()
+        page.locator('#vramModel').select_option('1')
         expect(control).to_be_disabled()
         expect(control).to_be_checked()  # Preference on; Frame cannot monitor.
         expect(reason).to_contain_text("Frame mode")
@@ -123,6 +128,10 @@ window.Module=opts=>originalFactory(opts).then(core=>{
             expect(page.locator("#audioInputActivityHelp")).to_be_visible()
             expect(control).to_be_checked()
             expect(control).to_be_disabled()
+            page.locator('#vramModel').select_option('2')
+            expect(control).to_be_enabled()
+            expect(page.locator('#vramAddressActivityHelp')).to_be_visible()
+            page.locator('#vramModel').select_option('1')
         page.set_viewport_size({"width": 1366, "height": 768})
         page.evaluate("window.__throwSupport=true")
         expect(shortcut).to_be_hidden()
@@ -258,9 +267,50 @@ window.Module=opts=>originalFactory(opts).then(core=>{
             "buffer": original_cartridge(),
         })
         expect(page.locator("#romName")).to_have_text("SECOND-ORIGINAL.BIN")
-        page.wait_for_function("testCore._get_vram_fault_model_state().modelId===1")
-        self.assertEqual(page.evaluate("testCore._get_vram_fault_model_state().modelId"), 1)
+        page.wait_for_function("testCore._get_vram_fault_model_state().modelId===2")
+        self.assertEqual(page.evaluate("testCore._get_vram_fault_model_state().modelId"), 2)
         self.assertEqual(page.evaluate("testCore._get_vram_fault_model_state().mask"), 0)
+        self.assertEqual(self.errors, [])
+
+    def test_transaction_startup_waits_for_support_then_selects_once(self):
+        self.page.add_init_script("window.__forceUnsupported=true")
+        self.open_core(OPTIONS.site_root / "core")
+        page=self.page
+        expect(page.locator("#vramModel")).to_have_value("1")
+        expect(page.locator("#vramAddressActivity")).to_be_disabled()
+        page.evaluate("window.__forceUnsupported=false")
+        expect(page.locator("#vramModel")).to_have_value("2")
+        expect(page.locator("#vramAddressActivity")).to_be_enabled()
+        expect(page.locator("#vramAddressActivity")).to_be_checked()
+        page.locator("#vramModel").select_option("1")
+        page.wait_for_function("testCore._get_logic_frame()>65")
+        expect(page.locator("#vramModel")).to_have_value("1")
+        page.locator("#resetBtn").click()
+        expect(page.locator("#vramModel")).to_have_value("2")
+        self.assertEqual(self.errors, [])
+
+    def test_explicit_frame_choice_cancels_pending_startup(self):
+        self.page.add_init_script("window.__forceUnsupported=true")
+        self.open_core(OPTIONS.site_root / "core")
+        page=self.page
+        expect(page.locator("#vramModel")).to_have_value("1")
+        page.locator("#vramModel").dispatch_event("change")
+        page.evaluate("window.__forceUnsupported=false")
+        page.wait_for_function("testCore._get_logic_frame()>65")
+        expect(page.locator("#vramModel")).to_have_value("1")
+        expect(page.locator("#vramAddressActivity")).to_be_disabled()
+        self.assertEqual(self.errors, [])
+
+    def test_rejected_transaction_startup_retains_verified_frame(self):
+        self.page.add_init_script("window.__rejectStartupTransaction=true")
+        self.open_core(OPTIONS.site_root / "core")
+        page=self.page
+        expect(page.locator("#vramModel")).to_have_value("1")
+        expect(page.locator("#vramModelStatus")).to_contain_text("Transaction startup rejected")
+        expect(page.locator("#pauseBtn")).to_have_text("Pause")
+        page.evaluate("window.__rejectStartupTransaction=false")
+        page.wait_for_function("testCore._get_logic_frame()>65")
+        expect(page.locator("#vramModel")).to_have_value("1")
         self.assertEqual(self.errors, [])
 
     def test_normal_core_uses_legacy_frame_fallback(self):

@@ -259,8 +259,12 @@ runtime unchanged; this is a `0.3.0` implementation contract. Invalid or
 unsupported selections leave the active model, masks, memory and counters
 untouched.
 
-Default after clean start is `frame-projection-v1` with no fault, preserving
-the current default behavior. Explicit `off` selects no fault. Reconnect
+The native API still starts in `frame-projection-v1` with no fault. The
+browser prefers `logical-byte-transaction-v1` once when supported, immediately
+or within the first 60 completed boot frames. An explicit model or fault action,
+pause, or checkpoint cancels the pending attempt. Unsupported or rejected
+startup retains Frame when verified; uncertain selector outcomes pause.
+Explicit `off` selects no fault. Reconnect
 clears the selected fault and restores ordinary address lookup, but does not
 roll back physical VRAM mutations already made; it resets transaction counters
 and invalidates transaction caches. Clean core restart clears
@@ -325,8 +329,8 @@ defined digital model only; it does not establish physical pin or fetch timing.
 ## VRAM activity monitor
 
 In development builds **Show VRAM Activity** is selected by default, but
-only becomes available in supported **Transaction** mode. Frame remains the
-default model. In Frame mode,
+only becomes available in supported **Transaction** mode, the browser's
+preferred startup model. In Frame mode,
 **Switch to Transaction & Enable** performs both steps using the same model
 change as the selector. Frame projection cannot report individual accesses.
 The shortcut appears only when the runtime core supports the monitor and the

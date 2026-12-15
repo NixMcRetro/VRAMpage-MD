@@ -50,7 +50,7 @@ Keep one repository and independently verifiable Demo Cart, Colour Test, emulato
 | ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
 | Work RAM activity | [#129][pr129] merged. The monitor shows address transitions or data-lane activity in the selected read/write direction. The optional physical NTSC VA6 question remains in [#73][issue73]. |
-| VRAM activity | [#128][pr128] merged. Review the browser shortcut for enabling the Transaction monitor from Frame mode. Keep the default model unchanged. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
+| VRAM activity | [#128][pr128] merged. Review the browser shortcut for enabling the Transaction monitor from Frame mode. Prefer Transaction during clean browser startup when supported; retain manual Frame and legacy fallback. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
 | Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
 | CI identity and performance | #190 authenticated APT reuse, #192 tracked-source fingerprints, #193 observed build evidence. See [current checks](DEVELOPMENT-STATUS.md#latest-source-and-integration-checks). |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
