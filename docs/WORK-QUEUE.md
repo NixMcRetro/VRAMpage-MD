@@ -1,10 +1,10 @@
 # Development work queue
 
-Updated 16th December 2026 (Sydney). v0.5.4 stable publication, production deployment and owner live acceptance are complete. Keep every published release immutable. Update these sections in place; exact evidence belongs in [development status](DEVELOPMENT-STATUS.md). Root [development instructions](../AGENTS.md) remain authoritative.
+Updated 16th December 2026 (Sydney). v0.5.5 stable publication, production deployment and all nine owner live acceptance checks are complete. Keep every published release immutable. Update these sections in place; exact evidence belongs in [development status](DEVELOPMENT-STATUS.md). Root [development instructions](../AGENTS.md) remain authoritative.
 
 ## Current scope
 
-Phase D feature work is complete for this milestone. The owner approved v0.5.5 stable preparation on 16th December 2026. Complete version preparation, protected integration, independent main checks, first-attempt packaging and check-only verification, separate publication approval, website staging and separate deployment approval, live acceptance, and reconciliation. Enter maintenance mode after acceptance. Reopen application work only for reproducible regressions or necessary maintenance.
+Phase D feature work is complete for this milestone. v0.5.5 is the final accepted stable baseline. Maintenance scope is limited to reproducible regressions, necessary security/dependency work and preservation. The administrative catalogue and handover closeout does not authorise feature work.
 
 Ponytail Full Mode is the default for subsequent tasks and new sessions, with
 project instructions taking precedence. Reuse completed native/WASM, performance,
@@ -29,7 +29,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 
 ## Completed and Deferred Work
 
-Sakura spacing (#191, #199), guided first experiment (#156), sound activation (#197), focus and scanlines (#201), canonical package (#204), and final release (#205 and website #611) are integrated. Do not reopen them without a concrete regression. Reusable publication and staging are proven. Independent component pipelines and CI optimisation are deferred unless practical evidence justifies them; #158 is closed as historical reference. Complete the v0.5.5 release closeout before maintenance. No further feature expansion or speculative optimisation is in scope.
+Sakura spacing (#191, #199), guided first experiment (#156), sound activation (#197), focus and scanlines (#201), canonical package (#204), and final release (#205 and website #611) are integrated. Do not reopen them without a concrete regression. Reusable publication and staging are proven. Independent component pipelines and CI optimisation are deferred unless practical evidence justifies them; #158 is closed as historical reference. Retain v0.5.5 as the accepted maintenance baseline. No further feature expansion or speculative optimisation is in scope.
 
 ## Component architecture and approval boundaries
 

@@ -1,8 +1,8 @@
 # VRAMpage MD Releases and Source History
 
-**Release version:** v0.5.5 is in preparation with Demo Cart v0.4.1. The following links become available only after separately approved publication: [Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-browser.zip), [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-corresponding-source.zip), [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/SHA256SUMS.txt). See [release notes](RELEASE-NOTES-v0.5.5.md).
+**Release version:** v0.5.5 is the published and deployed stable release with Demo Cart v0.4.1 and Colour Test v1. Published and deployed on 16th December 2026; owner confirmed all nine live acceptance checks. [Browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-browser.zip), [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-corresponding-source.zip), [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/SHA256SUMS.txt). See [release notes](RELEASE-NOTES-v0.5.5.md).
 
-**Published stable release:** v0.5.4 includes Demo Cart v0.4.1. [Latest published stable release](https://github.com/NixMcRetro/VRAMpage-MD/releases/latest). Published and deployed on 16th December 2026; owner live browser acceptance passed.
+**Previous stable release:** v0.5.4 includes Demo Cart v0.4.1. [Latest published stable release](https://github.com/NixMcRetro/VRAMpage-MD/releases/latest). Published and deployed on 16th December 2026; owner live browser acceptance passed.
 
 [Download VRAMpage-MD-v0.5.4-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip),
 [Corresponding Source ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-corresponding-source.zip),

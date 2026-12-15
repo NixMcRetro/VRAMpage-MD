@@ -1,11 +1,11 @@
 # Build and Deployment
 
-## Published v0.5.4 Release with Demo Cart v0.4.1
+## Published v0.5.5 Release with Demo Cart v0.4.1
 
 Published and verified live on 16th December 2026. Final release assets are
-[VRAMpage-MD-v0.5.4-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip),
-[VRAMpage-MD-v0.5.4-corresponding-source.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-corresponding-source.zip)
-and [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/SHA256SUMS.txt).
+[VRAMpage-MD-v0.5.5-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-browser.zip),
+[VRAMpage-MD-v0.5.5-corresponding-source.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-corresponding-source.zip)
+and [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/SHA256SUMS.txt).
 Keep every manifest-approved cartridge, matching cartridge/emulator source,
 notices, compiled JS/WASM, local server, START.command and instructions in the
 complete browser package. The source ZIP must match the package's commit/version
@@ -14,7 +14,7 @@ tags and assets; GitHub's automatic source snapshot is insufficient.
 
 For routine releases, use the browser-only [owner's release procedure](OWNER-RELEASE.md). Developer builds require Emscripten 4.0.23. In a trusted official SDK checkout run `./emsdk install 4.0.23`, `./emsdk activate 4.0.23`, and `source ./emsdk_env.sh`, then confirm `emcc --version`. The authenticated CI-only Linux x86_64 path uses `scripts/install-verified-emsdk-ci.sh` and `$RUNNER_TEMP/emsdk/emsdk_env.sh`. Do not substitute another SDK for exact reproduction.
 
-For v0.5.5 preparation, use the exact reviewed source commit with the pinned toolchain active. The current published downloads above remain unchanged:
+For a future reviewed build, use the exact reviewed source commit with the pinned toolchain active. These historical v0.5.5 examples are not instructions to rebuild or replace the published package:
 
 ```sh
 bash scripts/test.sh
@@ -146,7 +146,7 @@ The historical deployment procedure below requires separate explicit approval.
 
 ### Historical McRetro.net deployment procedure
 
-Canonical public URL: **https://mcretro.net/homepages/vrampage/**
+Canonical public URL: **https://mcretro.net/projects/vrampage-md/**
 
 The authoritative development repository is `NixMcRetro/VRAMpage-MD`. The website repository is `NixMcRetro/mcretro.net`.
 
@@ -190,7 +190,7 @@ Inspect the files before making any commit. No publishing is performed by the st
 
 ## Jekyll considerations
 
-The release is a static frontend and WebAssembly pair. Use relative paths such as `./app.js`, `./style.css`, `./core/genplus.js` and `./core/genplus.wasm` so assets resolve correctly at `/homepages/vrampage/`. Do not add Jekyll front matter to the HTML. Ensure the deployment includes the `source/` tree, not only the JS/WASM binary.
+The release is a static frontend and WebAssembly pair. Use relative paths such as `./app.js`, `./style.css`, `./core/genplus.js` and `./core/genplus.wasm` so assets resolve correctly at `/projects/vrampage-md/`. Do not add Jekyll front matter to the HTML. Ensure the deployment includes the `source/` tree, not only the JS/WASM binary.
 
 Avoid embedding commercial Sonic ROMs or distributing copied game data. The browser's file picker should load game bytes in memory and should not upload them to any server.
 

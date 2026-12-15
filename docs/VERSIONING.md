@@ -1,6 +1,6 @@
 # Versioning policy
 
-`VERSION` is **0.5.5**, paired with Demo Cart v0.4.1. See [release notes](RELEASE-NOTES-v0.5.5.md). The owner approved this stable version for preparation; v0.5.4 remains the published stable release until separate publication approval and verification. Any future beta would begin with v0.5.5a. Existing public releases remain immutable.
+`VERSION` is **0.5.5**, paired with Demo Cart v0.4.1. See [release notes](RELEASE-NOTES-v0.5.5.md). v0.5.5 is published, deployed and accepted after separate owner approvals on 16th December 2026. Maintenance mode retains this stable baseline. Any future beta would begin with v0.5.5a. Existing public releases remain immutable.
 
 ## Lettered beta builds
 
