@@ -1,7 +1,7 @@
 # Built-In Cartridges
 
-The **Choose Cartridge** menu offers Demo Cart v0.4.0, original Colour Test,
-and **Load Your Own ROM…**. Demo Cart v0.4.0 starts by default in new builds.
+The **Choose Cartridge** menu offers Demo Cart v0.4.1, original Colour Test,
+and **Load Your Own ROM…**. Demo Cart v0.4.1 starts by default in new builds.
 Explicit selections always outrank older downloads, hashes and file reads.
 Selecting the file picker cancels an outstanding load even if dismissed.
 
@@ -29,6 +29,10 @@ v0.5.3a and v0.5.3b bundles, where v0.3.8 starts by default. The owner has now
 retired v0.3.8 from new bundles. Demo Cart v0.4.0 replaces both older entries
 and uses a double frame to separate the options from the title artwork. Existing
 release downloads retain their original cartridge bytes.
+
+Demo Cart v0.4.1 preserves the v0.4.0 show and corrects the Sakura piano roll
+header spacing. The manifest pins the reviewed 4,194,304-byte ROM. Publication
+and website deployment remain separate approval gates.
 
 [`site/cartridges.json`](../site/cartridges.json) is the only current version,
 display name, path, source/build method, byte length, SHA-256 and licensing

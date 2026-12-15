@@ -20,11 +20,11 @@ Protected main `e94f9c7c233ad1771da78327207b5ff1c9062d3c` contains [PR #193](htt
 
 Strict targets are below 240 elapsed and 1800 summed runner seconds. These are individual samples, not controlled benchmarks. #190 retained authenticated scoped APT provisioning and reduced packaged Firefox audio provisioning to 8/10/10s in two candidate runs and main versus prior 30s. All eight package inventories and existing regression outcomes remain unchanged. #193 source200/core197 (four new fixtures twice), WASM8/native39/browser105/99/107/97/204/packaged4 each/assembly4 logged outcomes, actual-core14/endurance and twelve artifacts verified, SDK authentication and independent source rebuild retained.
 
-[PR #191](https://github.com/NixMcRetro/VRAMpage-MD/pull/191) merged the reconciled opt-in Demo Cart v0.4.1 Sakura header correction. Its 4,194,304-byte candidate checksum 4C81 and SHA-256 `c63bce91b062e93892eaa3217ddddf6cab03b6b9aaeb507ea09aabbe7def5e4b` match original #157, with 14-pixel framebuffer gap and NTSC/PAL full and garden playback. Independent main passed; #157 closed as superseded with historical branch retained. Approved v0.4.0 SHA-256 `0f26b86fa336ece293c9e43e66b9b3fb3a6de5d6bd5319dd4a7eb174ffe869d0` and Colour Test v1 remain unchanged. Two prior corresponding-source archives were independently inspected and the two ROMs reproduced as recorded in the permanent handovers; this is not a claim of independent local WASM recompilation or extraction of every artifact.
+[PR #191](https://github.com/NixMcRetro/VRAMpage-MD/pull/191) merged the reconciled opt-in Demo Cart v0.4.1 Sakura header correction. Its 4,194,304-byte candidate checksum 4C81 and SHA-256 `c63bce91b062e93892eaa3217ddddf6cab03b6b9aaeb507ea09aabbe7def5e4b` match original #157, with 14-pixel framebuffer gap and NTSC/PAL full and garden playback. Independent main passed; #157 closed as superseded with historical branch retained. At that checkpoint, approved v0.4.0 SHA-256 `0f26b86fa336ece293c9e43e66b9b3fb3a6de5d6bd5319dd4a7eb174ffe869d0` and Colour Test v1 remain unchanged. Two prior corresponding-source archives were independently inspected and the two ROMs reproduced as recorded in the permanent handovers; this is not a claim of independent local WASM recompilation or extraction of every artifact.
 
 #192 reports tracked-source identities; group and complete snapshot digests match candidate and main. #193 adds observed toolchain/environment and upstream/output evidence, with explicit reuse_eligible=false. Candidate and independent main tracked-source and output identities match exactly; only the observed platform kernel differs (7.0.0-1018-aws vs 7.0.0-1020-azure). Do not infer general kernel independence from two builds. [Component pipeline evidence](COMPONENT-PIPELINES.md) records limitations and next acceptance gates. #158 remains a reference: current five direct cartridge builds cost 9s versus projected shared producer/transfer cost 17s. Do not restore the obsolete job graph. No compiled-output cache enabled.
 
-The latest recorded hosted package is v0.5.3d with Demo Cart v0.4.0, from the supplementary handover; not independently rechecked in this checkpoint. No source integration here promotes a ROM, publishes a release, or deploys the website. Complete historical handover prose review and separate human review remain outstanding.
+The latest recorded hosted package is v0.5.3d with Demo Cart v0.4.0, from the supplementary handover; not independently rechecked in this checkpoint. The v0.4.1 promotion change updates the development manifest only; it does not publish a release or deploy the website. Complete historical handover prose review and separate human review remain outstanding.
 
 [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156), guided first
 experiment: native collapsed help, recovery navigation and clearer consequences.
@@ -216,7 +216,7 @@ the deployed package, including the same-origin source ZIP and its GitHub mirror
 [Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514) ·
 [Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48746893141)
 
-The development manifest promotes v0.4.0 as the sole built-in Demo Cart. It
+The development manifest promotes v0.4.1 as the sole built-in Demo Cart. It
 frames the title and FM Music Loop menus and shows the version once in
 Choose Cartridge. Existing tabs with the former playback cartridge selection
 automatically load the current default on refresh.
