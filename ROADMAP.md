@@ -1,4 +1,4 @@
-## Active Stabilisation
+## Release Closeout and Maintenance
 
 The major video, Work RAM and audio controls are integrated, including the
 [FM Output Model selector](https://github.com/NixMcRetro/VRAMpage-MD/pull/108).
@@ -6,7 +6,7 @@ The owner accepted the [Safari local-ROM fix](https://github.com/NixMcRetro/VRAM
 Continue bounded crash/regression, browser/audio and usability stabilisation
 under the feature freeze; preserve intentional glitch/HALT outcomes.
 
-Published and deployed v0.5.4 includes Demo Cart v0.4.1, corrected input focus and optional scanlines. Owner live acceptance passed on 16th December 2026. Resume bounded usability and stabilisation in the [work queue](docs/WORK-QUEUE.md). Reusable publication and staging are operational; further CI optimisation and independent component reuse are deferred. [Component pipeline evidence](docs/COMPONENT-PIPELINES.md) retains the historical safety constraints.
+Published and deployed v0.5.4 includes Demo Cart v0.4.1, corrected input focus and optional scanlines. Owner live acceptance passed on 16th December 2026. Complete the owner-approved v0.5.5 stable release, protected integration, package verification, separately approved publication and deployment, live acceptance and reconciliation. Then enter maintenance mode; reopen only reproducible regressions or necessary maintenance. Defer optional presentation layouts and physical hardware research. See the [work queue](docs/WORK-QUEUE.md). Reusable publication and staging are operational; further CI optimisation and independent component reuse are deferred. [Component pipeline evidence](docs/COMPONENT-PIPELINES.md) retains the historical safety constraints.
 
 ## Completed FM Output Model Proof
 

@@ -1,5 +1,13 @@
 # Development status
 
+## v0.5.5 Release Closeout
+
+The owner approved v0.5.5 as the final stable release for this development milestone on 16th December 2026. Publication and production deployment require separate approval. v0.5.4 remains the published and hosted release until the respective approval and verification gates are complete.
+
+Accepted development baseline [91b783d](https://github.com/NixMcRetro/VRAMpage-MD/commit/91b783d7f9f8bebf89640d1ce8f90bc812e4548e) passed all 20 independent checks ([source](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49613323784), [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49613322821)). PRs #208, #209, #212 and #213 are integrated. Transaction is preferred during supported clean startup; Frame remains available and is the compatibility fallback. Subtle scanlines and supported activity monitoring default on, Session Checkpoints are in Recovery, and mobile Patchbay navigation includes Return to Emulator. The native checkpoint safety correction preserves fault refusal. Approved Demo Cart v0.4.1 and Colour Test v1 remain unchanged.
+
+Require fresh protected candidate and independent main checks for the version change, a first-attempt release package and check-only publication verification. No release or production change is claimed. Complete live acceptance before maintenance mode. See [v0.5.5 release notes](RELEASE-NOTES-v0.5.5.md).
+
 ## v0.5.4 Final Release and Live Acceptance
 
 Updated 16th December 2026 (Sydney). v0.5.4 is stable Latest and deployed at https://mcretro.net/projects/vrampage-md/. The owner separately approved publication and production and confirmed five live checks: Return after Sound/Pause/Fullscreen, reset focus, scanlines, fullscreen/cartridge selection, and both cartridges. Automated deployment verified all 17 live files. Owner interaction checks are not independent assistant browser tests or physical-console validation.

@@ -1,6 +1,6 @@
 # Versioning policy
 
-`VERSION` is **0.5.4**, paired with Demo Cart v0.4.1. See [release notes](RELEASE-NOTES-v0.5.4.md). The final release advances the patch number from the accepted v0.5.3f candidate and removes the letter suffix. Future betas begin with v0.5.4a; existing public releases remain immutable.
+`VERSION` is **0.5.5**, paired with Demo Cart v0.4.1. See [release notes](RELEASE-NOTES-v0.5.5.md). The owner approved this stable version for preparation; v0.5.4 remains the published stable release until separate publication approval and verification. Any future beta would begin with v0.5.5a. Existing public releases remain immutable.
 
 ## Lettered beta builds
 

@@ -1,6 +1,6 @@
 # Build and Deployment
 
-## Current v0.5.4 Release with Demo Cart v0.4.1
+## Published v0.5.4 Release with Demo Cart v0.4.1
 
 Published and verified live on 16th December 2026. Final release assets are
 [VRAMpage-MD-v0.5.4-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip),
@@ -14,7 +14,7 @@ tags and assets; GitHub's automatic source snapshot is insufficient.
 
 For routine releases, use the browser-only [owner's release procedure](OWNER-RELEASE.md). Developer builds require Emscripten 4.0.23. In a trusted official SDK checkout run `./emsdk install 4.0.23`, `./emsdk activate 4.0.23`, and `source ./emsdk_env.sh`, then confirm `emcc --version`. The authenticated CI-only Linux x86_64 path uses `scripts/install-verified-emsdk-ci.sh` and `$RUNNER_TEMP/emsdk/emsdk_env.sh`. Do not substitute another SDK for exact reproduction.
 
-With the pinned toolchain active, build from the exact reviewed commit:
+For v0.5.5 preparation, use the exact reviewed source commit with the pinned toolchain active. The current published downloads above remain unchanged:
 
 ```sh
 bash scripts/test.sh
@@ -22,12 +22,12 @@ bash scripts/build-core.sh normal
 bash scripts/build-core.sh site-runtime
 python3 scripts/build-demo-cart.py
 python3 scripts/cartridges.py verify-site
-python3 scripts/package-website.py --output /workspace/vrampage-v0.5.4-review
-python3 scripts/package-review.py --output /workspace/scratch/VRAMpage-MD-v0.5.4-browser.zip --website-bundle /workspace/vrampage-v0.5.4-review
+python3 scripts/package-website.py --output /workspace/vrampage-v0.5.5-review
+python3 scripts/package-review.py --output /workspace/scratch/VRAMpage-MD-v0.5.5-browser.zip --website-bundle /workspace/vrampage-v0.5.5-review
 ```
 
 Use a new/empty output directory for the thin static bundle. Packaging it locally
-does not deploy it. Its same-origin `source/VRAMpage-MD-v0.5.4-corresponding-source.zip`
+does not deploy it. Its same-origin `source/VRAMpage-MD-v0.5.5-corresponding-source.zip`
 must accompany the runtime; attach the identical source ZIP to the GitHub release. For an independent archive rebuild, use `python3 scripts/verify-corresponding-source.py <source-zip> --expected-sha256 <trusted-source-zip-sha256> --output <new-output-directory>` as in the package workflow. For developer local review use `python3 scripts/serve.py`; see [local launch instructions](RUNNING-LOCALLY.md).
 Follow [cartridge release gates](BUILT-IN-CARTRIDGES.md) and the pinned workflow
 commands for native/actual-WASM, three-browser/package, CodeQL, checksums and
@@ -41,7 +41,7 @@ bundle** on the exact reviewed commit after protected PR/main checks and
 CodeQL pass. Verify the package's source commit/version, core hashes, matching
 corresponding-source archive, both ZIP checksums and exact tag identity before
 any release publication. Never move an existing public tag or replace its
-assets. See [release notes](RELEASE-NOTES-v0.5.4.md) and the [owner's release procedure](OWNER-RELEASE.md). A website deployment needs
+assets. See [release notes](RELEASE-NOTES-v0.5.5.md) and the [owner's release procedure](OWNER-RELEASE.md). A website deployment needs
 its own approval and reviewed website PR.
 
 ## Historical v0.5.1 Lightweight Website — Completed Release

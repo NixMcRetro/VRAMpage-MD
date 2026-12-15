@@ -1,4 +1,4 @@
-## Development Update - Interface and Release Procedure
+## v0.5.5 - Final Release Preparation
 
 - Distinguish read-only Work RAM activity from actual fault state in the native checkpoint guard, preserving refusal for active faults, pulses, and inputs.
 

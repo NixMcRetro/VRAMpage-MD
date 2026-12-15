@@ -4,6 +4,8 @@ VRAMpage MD is a browser workbench for experimenting with video memory, Work RAM
 and sound-chip inputs in a modified Mega Drive / Genesis emulator. Its controls
 represent hardware-informed digital models.
 
+The next stable release, v0.5.5, is in preparation. See [release notes](RELEASE-NOTES-v0.5.5.md). The download links below still point to the published v0.5.4 package.
+
 ## Start here
 
 | Task | Where to go |
