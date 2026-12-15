@@ -194,11 +194,19 @@ def copy_build_sources(root: Path, work: Path) -> None:
         shutil.copy2(root / "scripts" / name, scripts / name)
 
 
+def compile_evidence(root: Path, phase: str, *args: str) -> None:
+    if os.environ.get("VRAMPAGE_COMPONENT_INPUT_EVIDENCE") == "1":
+        run([sys.executable, str(root / "scripts/component_compile_inputs.py"),
+             "runtime", phase, *args])
+
+
 def stage_source(root: Path, work: Path, archive: bytes) -> Path:
     upstream = work / "wasm-genplus"
     upstream.mkdir(parents=True)
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
         source.extractall(upstream, filter="data")
+    compile_evidence(root, "pre-patch", "--upstream", str(upstream),
+                     "--vendor", str(vendor_checkout(root)))
     copy_build_sources(root, work)
     patcher = work / "scripts/patch_core.py"
     run([sys.executable, str(patcher), str(upstream)])
@@ -222,6 +230,8 @@ def stage_source(root: Path, work: Path, archive: bytes) -> Path:
     if checkpointed != {name: (upstream / name).read_bytes() for name in checkpoint_files}:
         raise RuntimeError("Pinned source patcher changed the checkpointed source")
     patch_cmake(upstream / "CMakeLists.txt")
+    compile_evidence(root, "patched", "--upstream", str(upstream),
+                     "--helpers", str(work / "scripts"))
     return upstream
 
 
@@ -293,6 +303,7 @@ def main() -> int:
             "emcmake", "cmake", "-S", str(upstream), "-B", str(build_dir),
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
         ])
+        compile_evidence(root, "configured", "--build", str(build_dir))
         run(["emmake", "make", "-C", str(build_dir), f"-j{jobs}"])
         copy_package(root, upstream, work, output)
     except Exception:
