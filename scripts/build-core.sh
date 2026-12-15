@@ -53,6 +53,10 @@ else
   git -C "$CORE" submodule update --init --recursive
 fi
 
+if [[ "${VRAMPAGE_COMPONENT_INPUT_EVIDENCE-0}" == 1 ]]; then
+  python3 "$ROOT/scripts/component_compile_inputs.py" normal pre-patch --upstream "$CORE" --vendor "$CORE"
+fi
+
 # Reapply the supported, idempotent patches on both fresh and previously
 # patched pinned checkouts. This also upgrades an existing checkout when a
 # later frontend release needs a narrowly scoped source patch.
@@ -98,6 +102,9 @@ elif text.count(post_build) != 1:
     raise SystemExit('Musashi notice hook is ambiguous. No modifications made.')
 PY_EMSCRIPTEN_EXPORTS
 
+if [[ "${VRAMPAGE_COMPONENT_INPUT_EVIDENCE-0}" == 1 ]]; then
+  python3 "$ROOT/scripts/component_compile_inputs.py" normal patched --upstream "$CORE"
+fi
 mkdir -p "$CORE/build"
 # wasm-genplus specifies cmake_minimum_required(VERSION 3.0), which CMake 4
 # rejects by default. Setting the policy minimum leaves the vendor source
@@ -105,6 +112,9 @@ mkdir -p "$CORE/build"
 (
   cd "$CORE/build"
   emcmake cmake .. -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+  if [[ "${VRAMPAGE_COMPONENT_INPUT_EVIDENCE-0}" == 1 ]]; then
+    python3 "$ROOT/scripts/component_compile_inputs.py" normal configured --build "$CORE/build"
+  fi
   emmake make -j2
 )
 python3 "$ROOT/scripts/embed_musashi_notice.py" \
