@@ -61,6 +61,7 @@ jobs:
           # vendor/core. Run it in an exact detached worktree on sufficiently
           # large runners while the primary checkout builds the original cores.
           task_build_core() {
+            python3 scripts/component_build_evidence.py environment
             bash scripts/build-core.sh
             mkdir -p "$RUNNER_TEMP/normal-core"
             cp site/core/genplus.js site/core/genplus.wasm "$RUNNER_TEMP/normal-core/"
@@ -88,6 +89,7 @@ jobs:
             node tests/test_region_profile_wasm.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
             node tests/test_session_checkpoint_runtime.cjs site/core/genplus.js "$RUNNER_TEMP/normal-core/genplus.js"
             node tests/test_wasm_logic.cjs site/core/genplus.js
+            python3 scripts/component_build_evidence.py outputs --normal-core "$RUNNER_TEMP/normal-core"
           }
           task_parallel=$(python3 - <<'PY'
           import os
