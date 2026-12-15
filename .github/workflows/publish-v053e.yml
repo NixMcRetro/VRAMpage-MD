@@ -75,11 +75,16 @@ jobs:
           sha256sum -c PUBLICATION-SHA256SUMS.txt
           test "$SOURCE_COMMIT" = "$GITHUB_SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_COMMIT"
-          # A failed existence probe is not treated as proof of absence:
-          # GitHub's create-release API must itself reject duplicates.
-          gh release create v0.5.3e --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --draft --prerelease --latest=false --title "VRAMpage MD v0.5.3e" --notes "Demo Cart v0.4.1 corrects Sakura header spacing. Improved Enable Sound control. Original Colour Test retained. Production deployment is separate."
+          # Require successful inventory reads, not a failed lookup.
+          existing_releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "v0.5.3e") | .id')"
+          existing_tags="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v0.5.3e" --jq '.[] | select(.ref == "refs/tags/v0.5.3e") | .ref')"
+          test -z "$existing_releases"
+          test -z "$existing_tags"
+          # Create a new draft via POST; never edit or clobber an existing release.
+          release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name=v0.5.3e -f target_commitish="$SOURCE_COMMIT" -F draft=true -F prerelease=true -f make_latest=false -f name="VRAMpage MD v0.5.3e" -f body="Demo Cart v0.4.1 corrects Sakura header spacing. Improved Enable Sound control. Original Colour Test retained. Production deployment is separate." --jq .id)"
+          [[ "$release_id" =~ ^[0-9]+$ ]]
           gh release upload v0.5.3e --repo "$GITHUB_REPOSITORY" VRAMpage-MD-v0.5.3e-browser.zip VRAMpage-MD-v0.5.3e-corresponding-source.zip VRAMpage-MD-static-site.tar.gz SHA256SUMS.txt
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.5.3e" > release.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" > release.json
           python3 - <<'PY'
           import hashlib, json
           from pathlib import Path
@@ -87,9 +92,15 @@ jobs:
           expected = {p.name: "sha256:" + hashlib.sha256(p.read_bytes()).hexdigest()
                       for p in [Path("VRAMpage-MD-v0.5.3e-browser.zip"), Path("VRAMpage-MD-v0.5.3e-corresponding-source.zip"), Path("VRAMpage-MD-static-site.tar.gz"), Path("SHA256SUMS.txt")]}
           actual = {a["name"]: a["digest"] for a in release["assets"]}
-          if not release["draft"] or not release["prerelease"] or len(release["assets"]) != len(expected) or actual != expected:
+          import os
+          if release["tag_name"] != "v0.5.3e" or release["target_commitish"] != os.environ["SOURCE_COMMIT"] or not release["draft"] or not release["prerelease"] or len(release["assets"]) != len(expected) or actual != expected:
               raise SystemExit("Draft or uploaded asset verification failed; leave draft unpublished")
           PY
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$SOURCE_COMMIT"
-          gh release edit v0.5.3e --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          # Atomically create, never update, the approved tag. A conflicting
+          # tag or failure leaves the draft unpublished for owner inspection.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v0.5.3e -f sha="$SOURCE_COMMIT" > /dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.5.3e" --jq .object.sha)" = "$SOURCE_COMMIT"
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id" --jq .draft)" = false
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.5.3e" --jq .object.sha)" = "$SOURCE_COMMIT"

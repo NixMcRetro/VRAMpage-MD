@@ -61,8 +61,8 @@ def verify_payloads(files, commit):
         names = archive.namelist()
         require(len(names) == len(set(names)), "Duplicate browser ZIP members")
         require(archive.testzip() is None, "Corrupt browser ZIP")
-        metadata = [json.loads(archive.read(n)) for n in names if n.endswith("/BUILD-INFO.json")]
-        require(metadata and all(m["source_commit"] == commit and m["application_version"] == "0.5.3" and m.get("beta_version") == BETA for m in metadata), "Browser package identity mismatch")
+        metadata = [json.loads(archive.read(n)) for n in ("VRAMpage-MD/BUILD-INFO.json", "VRAMpage-MD/site/build-info.json")]
+        require(metadata[0] == metadata[1] and all(m["source_commit"] == commit and m["application_version"] == "0.5.3" and m.get("beta_version") == BETA for m in metadata), "Browser package identity mismatch")
         for relative, digest in {ROM: ROM_SHA, COLOUR: COLOUR_SHA, **{f"core/{n}": h for n,h in CORE.items()}}.items():
             require(sha(archive.read("VRAMpage-MD/site/" + relative)) == digest, "Browser payload identity mismatch: " + relative)
     with tarfile.open(fileobj=io.BytesIO(files[STATIC]), mode="r:gz") as archive:
