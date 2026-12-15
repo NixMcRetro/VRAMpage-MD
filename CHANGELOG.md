@@ -1,3 +1,7 @@
+## Development Update - Optional Scanlines
+
+- Restore optional Off, Subtle, and Classic display scanlines, aligned to active source rows without modifying native canvas pixels, emulator state, or fault diagnostics. Raw Emulator Output bypasses the effect; undersampled displays suppress it automatically. No new dependency or release change.
+
 ## Development Update - Demo Cart v0.4.1
 
 - Promote the verified Sakura header correction to the default built-in cartridge; retain Colour Test and original artwork, and leave application VERSION at 0.5.3.

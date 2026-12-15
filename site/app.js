@@ -4,7 +4,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   // The native viewport is stored inside a 640x480 framebuffer.
-  // Use native pixels with no scanline or smoothing effects.
+  // Native canvas pixels stay untouched by optional presentation scanlines.
   const SCREEN_WIDTH = 640, SCREEN_HEIGHT = 480;
   const GAME_WIDTH = 320, GAME_HEIGHT = 224;
   const NTSC_FPS = 59.92274;
@@ -3799,6 +3799,29 @@
     }
   }
 
+  // Presentation only: no framebuffer reads, canvas drawing, core calls or
+  // per-frame work. Suppress the pattern if a source line has fewer than two
+  // physical pixels, where alternating bands would obscure native detail.
+  function updateScanlines() {
+    const overlay = $('scanlineOverlay');
+    const choice = $('scanlineSelect').value;
+    const strength = choice === 'subtle' ? 0.25 : choice === 'classic' ? 0.5 : 0;
+    const bounds = canvas.getBoundingClientRect();
+    const period = bounds.height / canvas.height;
+    const raw = $('rawVideoToggle').checked;
+    const sufficient = Number.isFinite(period) && period * (window.devicePixelRatio || 1) >= 2;
+    overlay.hidden = !strength || raw || !sufficient;
+    if (!overlay.hidden) {
+      overlay.style.width = `${bounds.width}px`;
+      overlay.style.height = `${bounds.height}px`;
+      overlay.style.setProperty('--scanline-period', `${period}px`);
+      overlay.style.setProperty('--scanline-strength', String(strength));
+    }
+    const text = !strength ? 'Display only · Off' : raw ? 'Display only · Bypassed by Raw Output' :
+      !sufficient ? 'Display only · Needs larger picture' : 'Display only · Active';
+    if ($('scanlineStatus').textContent !== text) $('scanlineStatus').textContent = text;
+  }
+
   function updateFullscreenDisplay() {
     const active = document.fullscreenElement === displayViewport;
     if (!active) {
@@ -3824,6 +3847,7 @@
       ensureWasmViews();
       drawActiveVideo();
     }
+    updateScanlines();
   }
 
   function scheduleDisplayRefresh() {
@@ -3930,7 +3954,9 @@
       previousVideoStatus = "";
       drawActiveVideo();
       refreshRgbEncoderControls();
+      updateScanlines();
     });
+    $('scanlineSelect').addEventListener('change', updateScanlines);
     $('cartridgeChooser').querySelector('.cartridge-choices').addEventListener('click',chooseCartridge);
     $('cartridgeChooser').addEventListener('keydown',event=>{
       if (event.key==='Escape' && $('cartridgeChooser').open) {
@@ -3953,10 +3979,12 @@
     if (typeof ResizeObserver !== 'undefined') {
       const displayObserver = new ResizeObserver(scheduleDisplayRefresh);
       displayObserver.observe(displayViewport);
+      displayObserver.observe(canvas);
       displayObserver.observe(displayViewport.closest('.screen-section'));
       displayObserver.observe(document.querySelector('.masthead'));
     }
     setRunning(false);
+    updateScanlines();
     updateLogicControls();
     resetStats();
     requestAnimationFrame(animationFrame);

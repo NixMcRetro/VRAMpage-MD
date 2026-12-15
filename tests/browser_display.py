@@ -170,6 +170,75 @@ class BrowserDisplayTests(unittest.TestCase):
         self.assertAlmostEqual(before['height'], after['height'], delta=0.1)
         self.assertAlmostEqual(before['width'], after['width'], delta=0.1)
 
+    def test_optional_scanlines_preserve_pixels_and_follow_display(self):
+        self.page.set_viewport_size({'width': 1920, 'height': 1080})
+        self.page.locator('#pauseBtn').click()
+        self.page.locator('#displaySystem > summary').click()
+        self.settle()
+        select = self.page.locator('#scanlineSelect')
+        overlay = self.page.locator('#scanlineOverlay')
+        canvas = self.page.locator('#screen')
+        def pixels():
+            return canvas.evaluate('(c) => c.toDataURL()')
+        def assert_aligned():
+            self.settle()
+            expect(overlay).to_be_visible()
+            geometry = self.page.evaluate("""() => {
+                const c = document.querySelector('#screen');
+                const o = document.querySelector('#scanlineOverlay');
+                return {canvas:c.getBoundingClientRect().toJSON(),
+                        overlay:o.getBoundingClientRect().toJSON(),
+                        period:parseFloat(o.style.getPropertyValue('--scanline-period')),
+                        rows:c.height, pointer:getComputedStyle(o).pointerEvents};
+            }""")
+            for prop in ('x', 'y', 'width', 'height'):
+                self.assertAlmostEqual(geometry['canvas'][prop], geometry['overlay'][prop], delta=0.25)
+            self.assertAlmostEqual(geometry['period'], geometry['canvas']['height'] / geometry['rows'], delta=0.001)
+            self.assertEqual(geometry['pointer'], 'none')
+
+        expect(select).to_have_value('off')
+        expect(overlay).to_be_hidden()
+        original = pixels()
+        plain = canvas.screenshot()
+        select.select_option('subtle')
+        assert_aligned()
+        self.assertEqual(pixels(), original)
+        self.assertNotEqual(canvas.screenshot(), plain, 'Scanlines must change presentation')
+        select.select_option('classic')
+        assert_aligned()
+        self.assertEqual(overlay.evaluate("(o) => o.style.getPropertyValue('--scanline-strength')"), '0.5')
+        self.assertEqual(pixels(), original)
+        self.page.locator('#rawVideoToggle').check()
+        expect(overlay).to_be_hidden()
+        raw = pixels()
+        select.select_option('off')
+        self.assertEqual(pixels(), raw)
+        select.select_option('classic')
+        expect(overlay).to_be_hidden()
+        self.assertEqual(pixels(), raw)
+        self.page.locator('#rawVideoToggle').uncheck()
+        assert_aligned()
+        self.assertEqual(pixels(), original)
+
+        self.page.set_viewport_size({'width': 390, 'height': 844})
+        self.settle()
+        expect(overlay).to_be_hidden()
+        expect(self.page.locator('#scanlineStatus')).to_contain_text('Needs larger picture')
+        self.assertEqual(pixels(), original)
+        self.page.set_viewport_size({'width': 1920, 'height': 1080})
+        assert_aligned()
+        self.page.locator('#fullscreenBtn').click()
+        self.page.wait_for_function("document.fullscreenElement?.id === 'displayViewport'")
+        assert_aligned()
+        self.assertEqual(pixels(), original)
+        self.page.evaluate('document.exitFullscreen()')
+        self.page.wait_for_function('!document.fullscreenElement')
+        assert_aligned()
+        select.select_option('off')
+        expect(overlay).to_be_hidden()
+        self.assertEqual(pixels(), original)
+        self.assertEqual(self.page.evaluate('window.mockCore.starts'), 1)
+
     def test_live_system_appearance(self):
         def background():
             return self.page.evaluate('getComputedStyle(document.body).backgroundColor')
