@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "release-notes/catalog.json"
-PRESERVED_RELEASES = {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2"}
+PRESERVED_RELEASES = {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2", "v0.5.3", "v0.5.4"}
 
 
 class CurationError(Exception):
@@ -52,6 +52,8 @@ def load_catalog():
                     if version >= (0, 2, 4) else [])
         if version >= (0, 5, 1):
             expected.append(f"VRAMpage-MD-{tag}-corresponding-source.zip")
+        if version >= (0, 5, 4):
+            expected.append("VRAMpage-MD-static-site.tar.gz")
         if sorted(entry["assets"]) != sorted(expected):
             raise CurationError(f"Unexpected asset policy for {tag}")
         if not update_notes:
@@ -75,6 +77,8 @@ def load_catalog():
             raise CurationError(f"Invalid protected prerelease: {tag}")
         expected = [f"VRAMpage-MD-{tag}-browser.zip",
                     f"VRAMpage-MD-{tag}-corresponding-source.zip", "SHA256SUMS.txt"]
+        if tag not in {"v0.5.3a", "v0.5.3b", "v0.5.3c"}:
+            expected.append("VRAMpage-MD-static-site.tar.gz")
         if sorted(entry["assets"]) != sorted(expected):
             raise CurationError(f"Unexpected prerelease assets: {tag}")
         tags.append(tag)
@@ -117,6 +121,14 @@ def preflight(data):
     return remote
 
 
+def verify_remote(data):
+    remote = preflight(data)
+    latest = gh_get(data["repository"], "releases/latest")["tag_name"]
+    if latest != data["current"]:
+        raise CurationError(f"Unexpected Latest release: {latest}")
+    print(f"Verified {len(remote)} published releases; Latest: {latest}. No changes made.")
+
+
 def sync(data, remote):
     repo = data["repository"]
     latest = gh_get(repo, "releases/latest")["tag_name"]
@@ -143,11 +155,16 @@ def sync(data, remote):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Offline validation (default)")
+    parser.add_argument("--verify-remote", action="store_true", help="Read-only published release verification")
     parser.add_argument("--apply", action="store_true", help="Apply curated notes using GitHub Actions on main")
     args = parser.parse_args(argv)
     try:
         data = load_catalog()
-        if args.apply:
+        if args.apply and args.verify_remote:
+            raise CurationError("Choose verification or explicit metadata editing, not both.")
+        if args.verify_remote:
+            verify_remote(data)
+        elif args.apply:
             if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/main":
                 raise CurationError("Applying changes is restricted to GitHub Actions on main.")
             if os.environ.get("GITHUB_REPOSITORY") != data["repository"]:

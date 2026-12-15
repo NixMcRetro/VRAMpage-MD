@@ -22,7 +22,7 @@ The original Colour Test is silent. Use the Demo Cart for FM or PSG experiments.
 ## Release and contributor references
 
 - [Release history](RELEASE-HISTORY.md) — Canonical historical versions and current runnable downloads
-- [Release presentation](RELEASE-CURATION.md) — Manage release titles and notes without changing tags or binaries
+- [Release presentation](RELEASE-CURATION.md) — Verify the published catalogue without changing releases
 - [Versioning](VERSIONING.md) — Current source version and historical identifier mapping
 - [v0.5.1 release notes](RELEASE-NOTES-v0.5.1.md) — Preserved lightweight-packaging release record
 - [v0.5.2 release checkpoint](DEVELOPMENT-CANDIDATE.md) — Scope and verification for the published release
