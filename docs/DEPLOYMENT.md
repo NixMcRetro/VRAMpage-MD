@@ -97,7 +97,7 @@ historical procedure below predates this URL; staging never publishes the site.
 
 ## Historical v0.5.0 Browser Release
 
-[Download VRAMpage-MD-v0.5.0-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/VRAMpage-MD-v0.5.0-browser.zip) · [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/SHA256SUMS.txt).
+[Download VRAMpage-MD-v0.5.0-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/VRAMpage-MD-v0.5.0-browser.zip), [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/SHA256SUMS.txt).
 It contains HTML/CSS/JavaScript, compiled WASM, matching modified core source,
 notices, Python server and the optional macOS START.command convenience launcher.
 See [launch instructions](RUNNING-LOCALLY.md) for Windows, macOS and Linux.
