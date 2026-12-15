@@ -35,6 +35,8 @@ jobs:
     if: github.repository == 'NixMcRetro/VRAMpage-MD' && github.ref == 'refs/heads/main' && github.actor == 'NixMcRetro' && github.triggering_actor == 'NixMcRetro'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      verified_artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,6 +48,7 @@ jobs:
           SOURCE_COMMIT: ${{ inputs.source_commit }}
         run: python3 scripts/prepare-v053e-publication.py
       - uses: actions/upload-artifact@v7
+        id: upload
         with:
           name: verified-v0.5.3e-publication
           path: ${{ runner.temp }}/verified-publication/
@@ -62,7 +65,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: verified-v0.5.3e-publication
+          artifact-ids: ${{ needs.verify.outputs.verified_artifact }}
+          merge-multiple: true
           path: ${{ runner.temp }}/verified-publication/
       - name: Create draft, verify uploaded asset digests, then publish
         env:
