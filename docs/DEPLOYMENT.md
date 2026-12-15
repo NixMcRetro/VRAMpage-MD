@@ -1,6 +1,8 @@
-## v0.5.4 with Demo Cart v0.4.1
+# Build and Deployment
 
-Final release assets (available after publication) are
+## Current v0.5.4 Release with Demo Cart v0.4.1
+
+Published and verified live on 16th December 2026. Final release assets are
 [VRAMpage-MD-v0.5.4-browser.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip),
 [VRAMpage-MD-v0.5.4-corresponding-source.zip](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-corresponding-source.zip)
 and [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/SHA256SUMS.txt).
@@ -9,6 +11,8 @@ notices, compiled JS/WASM, local server, START.command and instructions in the
 complete browser package. The source ZIP must match the package's commit/version
 and reproduce its exact core with Emscripten 4.0.23. Preserve all older public
 tags and assets; GitHub's automatic source snapshot is insufficient.
+
+For routine releases, use the browser-only [owner's release procedure](OWNER-RELEASE.md). Developer builds require Emscripten 4.0.23. In a trusted official SDK checkout run `./emsdk install 4.0.23`, `./emsdk activate 4.0.23`, and `source ./emsdk_env.sh`, then confirm `emcc --version`. The authenticated CI-only Linux x86_64 path uses `scripts/install-verified-emsdk-ci.sh` and `$RUNNER_TEMP/emsdk/emsdk_env.sh`. Do not substitute another SDK for exact reproduction.
 
 With the pinned toolchain active, build from the exact reviewed commit:
 
@@ -24,7 +28,7 @@ python3 scripts/package-review.py --output /workspace/scratch/VRAMpage-MD-v0.5.4
 
 Use a new/empty output directory for the thin static bundle. Packaging it locally
 does not deploy it. Its same-origin `source/VRAMpage-MD-v0.5.4-corresponding-source.zip`
-must accompany the runtime; attach the identical source ZIP to the GitHub release.
+must accompany the runtime; attach the identical source ZIP to the GitHub release. For an independent archive rebuild, use `python3 scripts/verify-corresponding-source.py <source-zip> --expected-sha256 <trusted-source-zip-sha256> --output <new-output-directory>` as in the package workflow. For developer local review use `python3 scripts/serve.py`; see [local launch instructions](RUNNING-LOCALLY.md).
 Follow [cartridge release gates](BUILT-IN-CARTRIDGES.md) and the pinned workflow
 commands for native/actual-WASM, three-browser/package, CodeQL, checksums and
 fresh archive rebuild verification before publication. Existing source/licence
@@ -207,17 +211,9 @@ and launch steps. GitHub Actions retains this review artifact for 30 days.
 
 v0.2.7 includes an optional, default-disabled metadata-only RAM write trace for developer experiments. See [trace documentation](RAM-WRITE-TRACE.md).
 
-## Editing existing GitHub release descriptions
+## Release Catalogue Verification
 
-Public GitHub Releases use curated Markdown in [release-notes](../release-notes/)
-and a catalog of immutable tag commits and attached assets. Merging approved
-curation changes to `VRAMpage-MD/main` runs the tightly scoped
-[metadata-only workflow](../.github/workflows/curate-releases.yml). It checks
-all existing published release tags and asset lists first; it only updates
-existing titles, note bodies and the Latest pointer. It does not compile,
-replace, upload or delete binaries. See [release presentation](RELEASE-CURATION.md)
-for the original-description archive and future-update procedure. New runnable
-versions still require the separate reviewed release-build workflow above.
+The [release catalogue](RELEASE-CURATION.md) records immutable tags and assets. Its main workflow verifies the public inventory, tag commits, asset lists, status, and Latest with read-only permissions. It does not change public release metadata or assets. New runnable versions require the separate publication process.
 
 ### Repository-only timing archives
 
