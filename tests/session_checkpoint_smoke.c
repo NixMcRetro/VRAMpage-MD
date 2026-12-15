@@ -36,7 +36,7 @@ uint32_t rom_size=0x10000;
 static uint32_t frame_number;
 static int faults,held_pulse,plain_cart=1,bound_extra,save_failure,load_failure,audio_failure,pad_failure,save_calls,load_calls;
 static int z80_faults;
-static int work_ram_logic_applies(int operation) { (void)operation; return faults; }
+static int work_ram_fault_applies(int operation) { (void)operation; return faults; }
 uint32_t get_logic_frame(void) { return frame_number; }
 uint32_t get_logic_pulse_state(void) { return held_pulse; }
 uint32_t get_logic_address_mask(void) { return faults; }

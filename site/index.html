@@ -59,7 +59,7 @@
         <details id="displaySystem" class="display-system">
           <summary>Display &amp; System <span id="systemPending" hidden>Changes Pending - Use Clean Restart</span></summary>
           <div class="video-options"><label><input id="rawVideoToggle" type="checkbox"> Raw Emulator Output</label><span id="videoStatus" role="status" aria-live="polite">Video: native pixels</span></div>
-          <div class="video-options"><label for="scanlineSelect">Scanlines</label><select id="scanlineSelect" aria-describedby="scanlineStatus"><option value="off" selected>Off</option><option value="subtle">Subtle</option><option value="classic">Classic</option></select><span id="scanlineStatus" role="status" aria-live="polite">Display only: Off</span></div>
+          <div class="video-options"><label for="scanlineSelect">Scanlines</label><select id="scanlineSelect" aria-describedby="scanlineStatus"><option value="off">Off</option><option value="subtle" selected>Subtle</option><option value="classic">Classic</option></select><span id="scanlineStatus" role="status" aria-live="polite">Display only: Subtle</span></div>
           <div class="machine-options">
             <div class="machine-option-group">
               <label for="regionSelect">Region</label>
@@ -129,7 +129,7 @@
             <p id="connectionLabel" class="chip-state" aria-live="polite">NONE — NORMAL ADDRESSING</p>
             <p id="vramModelStatus" class="chip-state" role="status" aria-live="polite">Frame projection is the default model.</p>
             <div class="line-activity-controls">
-              <label><input id="vramAddressActivity" type="checkbox" aria-describedby="vramActivityReason vramAddressActivityHelp" disabled> Show VRAM Activity</label>
+              <label><input id="vramAddressActivity" type="checkbox" aria-describedby="vramActivityReason vramAddressActivityHelp" checked disabled> Show VRAM Activity</label>
               <span id="vramActivityReason">Load a cartridge to monitor VRAM.</span>
               <button id="enableVramActivity" type="button" aria-describedby="vramActivityReason" hidden>Switch to Transaction &amp; Enable</button>
               <div id="vramAddressActivityHelp" class="line-activity-legend" hidden>
@@ -158,7 +158,7 @@
               <div class="ram-chip-body"><strong>SRAM</strong><span>64 KiB</span><small>A1–A15</small></div>
             </div>
             <button id="chipRestoreBtn" type="button" disabled>Reconnect All A Lines</button>
-            <label class="ram-activity-toggle"><input id="workRamActivity" type="checkbox" aria-label="Show Work RAM Activity" aria-describedby="workRamActivityHelp" disabled> Activity</label>
+            <label class="ram-activity-toggle"><input id="workRamActivity" type="checkbox" aria-label="Show Work RAM Activity" aria-describedby="workRamActivityHelp" checked disabled> Activity</label>
             <p id="ramChipState" class="chip-state" aria-live="polite">Address lines are connected.</p>
             <div id="workRamActivityHelp" class="line-activity-legend" hidden>
               <span><i aria-hidden="true"></i> Recent Access</span>
@@ -196,7 +196,7 @@
         </div>
         <div class="logic-actions chip-workbench-actions">
           <div class="line-activity-controls">
-            <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" disabled> Show Audio Input Activity</label>
+            <label><input id="audioInputActivity" type="checkbox" aria-describedby="audioInputActivityHelp" checked disabled> Show Audio Input Activity</label>
             <div id="audioInputActivityHelp" class="line-activity-legend" hidden>
               <span><i aria-hidden="true"></i> Recent Write</span>
               <span><i class="activity-bright" aria-hidden="true"></i> Bit Changed</span>
@@ -234,6 +234,13 @@
           </details>
           <p id="cpuRecoveryStatus" class="randomiser-status" role="status" aria-live="polite">Automatic Recovery Ready After ROM Load</p>
           <p id="disconnectAllFaultsStatus" class="logic-status" role="status" aria-live="polite">Load a ROM to disconnect all fault domains.</p>
+          <h3 class="workbench-subheading">Session Checkpoint</h3>
+          <div class="logic-actions recovery-actions">
+            <button id="saveCheckpointBtn" type="button" disabled>Save Checkpoint</button>
+            <button id="restoreCheckpointBtn" type="button" disabled>Restore Checkpoint</button>
+            <span id="checkpointStatus" class="logic-status" role="status" aria-live="polite">No Session Checkpoint</span>
+          </div>
+          <p class="recovery-caption">One checkpoint in this session only. Save with faults off and controls released. Restore clears faults and stays paused; press Resume when ready. Clean Restart or loading a cartridge discards the checkpoint. Unsupported cartridge profiles cannot use checkpoints.</p>
         </section>
         <details class="chip-settings" id="advancedContacts">
           <summary>Advanced Contacts: Z80 RAM and RGB Encoder</summary>
@@ -298,13 +305,6 @@
         <button id="logicDisconnectBtn" type="button" disabled>Disconnect RAM</button>
         <button id="logicExperimentBtn" type="button" disabled>Download Experiment JSON</button>
       </div>
-      <h3 class="workbench-subheading">Session Checkpoint</h3>
-      <div class="logic-actions">
-        <button id="saveCheckpointBtn" type="button" disabled>Save Checkpoint</button>
-        <button id="restoreCheckpointBtn" type="button" disabled>Restore Checkpoint</button>
-        <span id="checkpointStatus" class="logic-status" role="status" aria-live="polite">No Session Checkpoint</span>
-      </div>
-      <p class="logic-note">One checkpoint in this session only. Save with faults off and controls released. Restore clears faults and stays paused; press Resume when ready. Clean Restart or loading a cartridge discards the checkpoint. Unsupported cartridge profiles cannot use checkpoints.</p>
       <div class="logic-actions pulse-settings">
         <label for="logicPulseFrames">Pulse Length</label>
         <select id="logicPulseFrames" disabled aria-label="Pulse limit: emulated frames or affected writes">

@@ -36,7 +36,8 @@ class DisplayContract(unittest.TestCase):
 
     def test_optional_scanlines_are_presentation_only_and_core_inputs_intact(self):
         self.assertIn('id="scanlineOverlay" aria-hidden="true" hidden', self.html)
-        self.assertIn('<option value="off" selected>Off</option>', self.html)
+        self.assertIn('<option value="subtle" selected>Subtle</option>', self.html)
+        self.assertIn('<option value="off">Off</option>', self.html)
         self.assertIn('pointer-events:none', self.css)
         self.assertIn('#screenPlaceholder:not([hidden]) + #scanlineOverlay', self.css)
         presentation = self.js.split('function updateScanlines() {', 1)[1].split('function updateFullscreenDisplay()', 1)[0]

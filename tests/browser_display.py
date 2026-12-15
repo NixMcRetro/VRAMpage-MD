@@ -151,6 +151,10 @@ class BrowserDisplayTests(unittest.TestCase):
         expect(self.page.locator('#patchbay')).to_be_focused()
         expect(self.page.get_by_role('button', name='Clean Restart', exact=True)).to_have_count(1)
         expect(self.page.locator('#recovery #resetBtn')).to_be_visible()
+        expect(self.page.locator('#logicExperiment')).not_to_have_attribute('open', '')
+        for control in ['saveCheckpointBtn', 'restoreCheckpointBtn', 'checkpointStatus']:
+            expect(self.page.locator(f'#{control}')).to_have_count(1)
+            expect(self.page.locator(f'#recovery #{control}')).to_be_visible()
 
         # Navigation preserves a live fault and returns native keyboard focus.
         self.page.locator('#vramMode').select_option('bridge')
@@ -236,9 +240,13 @@ class BrowserDisplayTests(unittest.TestCase):
             self.assertAlmostEqual(geometry['period'], geometry['canvas']['height'] / geometry['rows'], delta=0.001)
             self.assertEqual(geometry['pointer'], 'none')
 
-        expect(select).to_have_value('off')
-        expect(overlay).to_be_hidden()
+        expect(select).to_have_value('subtle')
+        assert_aligned()
+        self.assertEqual(overlay.evaluate("(o) => o.style.getPropertyValue('--scanline-strength')"), '0.25')
         original = pixels()
+        select.select_option('off')
+        expect(overlay).to_be_hidden()
+        self.assertEqual(pixels(), original)
         plain = canvas.screenshot()
         select.select_option('subtle')
         assert_aligned()

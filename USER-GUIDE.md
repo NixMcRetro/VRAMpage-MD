@@ -54,7 +54,10 @@ sounds, freezes, or corruption that persists after disconnection. Keep volume
 low; use Colour Test for a silent starting point.
 
 In development builds with the reorganised workbench, open **Display & System**
-for raw output, region, and FM output model. The heading shows when a change
+for raw output, region, FM output model, and scanlines. Subtle scanlines are
+selected by default in development builds; Off and Classic remain available.
+Raw output and undersampled pictures bypass the presentation effect.
+The heading shows when a change
 needs **Clean Restart**. On a narrow screen, **Faults** jumps to the chip panels.
 In development builds, **Return to Emulator** in the Patchbay takes you back to
 the screen and restores keyboard focus without changing the running session.
@@ -77,14 +80,20 @@ start with the free original test program:
 
 ## ⚡ What Can You Bend?
 
+In development builds, Work RAM and FM/PSG activity are selected by default.
+VRAM activity is also selected, but only works in supported Transaction mode.
+Frame remains the default model; use **Switch to Transaction & Enable** to
+monitor VRAM. You can turn each activity monitor off independently of faults.
+
 | Chip | Experiments |
 | --- | --- |
 | **VRAM** | Cut modelled video-memory address lines or bridge a pair. |
 | **SRAM (Work RAM)** | Alter address/data lines; hold A11–A15 write contacts or apply eight-frame pulses. |
 | **FM / PSG** | Alter each chip's input writes independently, or use its **Randomiser** button. |
 
-Save configurations, compare exported experiments, use a session checkpoint,
-or try **Force Resume**, **CPU Reset** and **Clean Restart**.
+Save configurations, compare exported experiments, or use **Session Checkpoint**
+in **Recovery** (development builds). Try **Force Resume**, **CPU Reset** and
+**Clean Restart** there too.
 
 These are experimental digital models, not electrically accurate motherboard
 simulations. A fault can stop a game or leave corrupted memory/sound state after
