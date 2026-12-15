@@ -225,7 +225,7 @@ def scenery(a):
     a.append('petals',sat)
     a.append('drift_x',drift)
 
-def piano(a,font,s,score):
+def piano(a,font,s,score,*,spaced_header=False):
     from afterburn import colours
     palette=colours('001 012 123 234 456 777 567 756 735 762 377 176 437 647 775 527')
     a.append('roll_colors',struct.pack('>64H',*(palette*4)))
@@ -242,7 +242,11 @@ def piano(a,font,s,score):
                             bg[y+j*scale+k][x+i*scale:x+(i+1)*scale]=bytes([c])*scale
             x+=6*scale
     text(16,10,'SAKURA06.MID',5,2)
-    text(158,12,'PIANO ROLL   /   144 BPM',10)
+    if spaced_header:
+        # 2x title ends before x=160. Reserve 14 clear pixels before the subtitle.
+        text(174,12,'PIANO ROLL / 144 BPM',10)
+    else:
+        text(158,12,'PIANO ROLL   /   144 BPM',10)  # Preserve historical ROM bytes.
     text(16,36,'REED   PLUCK   BASS   STRINGS   KICK   SNARE',5)
     for x,w,c in zip((16,58,106,148,208,250),(27,32,26,43,25,32),range(7,13)):
         for y in (47,48):bg[y][x:x+w]=bytes([c])*w
@@ -294,8 +298,8 @@ def piano(a,font,s,score):
     assert len(tiles)<=1024,len(tiles)
     a.append('roll_tiles',b''.join(tiles).ljust(1024*32,b'\0'))
 
-def assets(a,font,s,track):
+def assets(a,font,s,track,*,spaced_header=False):
     a.append('levels',levels(s))
     a.append('accompaniment',accompaniment(s.PERCUSSION))
     scenery(a)
-    piano(a,font,s,track)
+    piano(a,font,s,track,spaced_header=spaced_header)
