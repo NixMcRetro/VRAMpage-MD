@@ -586,17 +586,18 @@ footer { padding-top:9px; font-size:10px; }
 .recovery-options { border-top:1px solid var(--rule); margin-bottom:6px; }
 .workbench-subheading { margin:10px 12px 5px; }
 .audio-grid { grid-template-columns:repeat(2,minmax(0,1fr)); padding:0 10px 10px; }
-.fault-jump { display:none; }
+.fault-jump, .return-jump { display:none; }
 @media (max-width:959px) {
-  .fault-jump {
-    display:grid; place-items:center; flex:1 1 70px; min-height:32px;
+  .fault-jump, .return-jump {
+    display:grid; place-items:center; min-height:32px;
     padding:5px; border:1px solid var(--rule); border-radius:2px;
     color:var(--ink); font-size:11px; font-weight:700;
   }
+  .fault-jump { flex:1 1 70px; }
 }
 @media (max-width:700px) {
   .audio-grid { grid-template-columns:1fr; }
-  .fault-jump { min-height:40px; }
+  .fault-jump, .return-jump { min-height:40px; }
 }
 
 /* Native, collapsed help leaves the existing workbench layout and controls intact. */

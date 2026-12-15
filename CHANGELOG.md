@@ -1,5 +1,7 @@
 ## Development Update - Interface and Release Procedure
 
+- Add a narrow-screen Return to Emulator link to the Patchbay, keeping the current cartridge, faults, and pause state intact.
+
 ## v0.5.4 - Final release preparation
 
 - Promote the verified v0.5.3f candidate to the next unlettered version, retaining the accepted runtime and approved cartridges.
