@@ -352,7 +352,17 @@ class BrowserLogicTests(unittest.TestCase):
         outside.click()
         self.assertFalse(page.locator('#cartridgeChooser').evaluate('node=>node.open'))
         expect(choices).to_be_hidden()
+        # Pointer activation now deliberately returns input to the game,
+        # while keyboard activation of the same control retains its focus.
+        expect(outside).to_have_text('Resume')
+        expect(page.locator('#screen')).to_be_focused()
+        outside.focus()
+        page.keyboard.press('Enter')
+        expect(outside).to_have_text('Pause')
         expect(outside).to_be_focused()
+        self.assertFalse(page.locator('#cartridgeChooser').evaluate('node=>node.open'))
+        expect(choices).to_be_hidden()
+        self.assertEqual(page.evaluate('mockCore.inputs[15]'),0)
 
     def test_cartridge_chooser_fits_short_and_mobile_windows_without_resizing_toolbar(self):
         page=self.page
