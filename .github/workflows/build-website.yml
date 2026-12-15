@@ -250,7 +250,7 @@ jobs:
           cd "$RUNNER_TEMP/package-checkout"
           beta_args=()
           if [[ -n "$BETA_VERSION" ]]; then beta_args+=(--beta-version "$BETA_VERSION"); fi
-          python3 scripts/package-review.py --output "release/VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" "${beta_args[@]}"
+          python3 scripts/package-review.py --output "release/VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" --website-bundle release/vrampage "${beta_args[@]}"
           cd release
           sha256sum "VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" "VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip" > SHA256SUMS.txt
       - name: Record exact package intermediate provenance
@@ -702,7 +702,29 @@ jobs:
               package.extractall(extract_dir)
           project = extract_dir / "VRAMpage-MD"
           import subprocess
-          subprocess.run([sys.executable, str(project / "scripts/cartridges.py"), "verify-site"], check=True)
+          import tarfile
+          import tempfile
+          # Check the exact shared runtime, including its source download,
+          # before running the existing opaque-archive/ROM guard on the
+          # remaining local source tree. Only this exact verified ZIP is
+          # temporarily removed; all other files retain the original checks.
+          with tarfile.open(archive_dir / "VRAMpage-MD-static-site.tar.gz", "r:gz") as static:
+              members = [m for m in static.getmembers() if m.isfile()]
+              for member in members:
+                  relative = member.name.removeprefix("vrampage/")
+                  if (project / "site" / relative).read_bytes() != static.extractfile(member).read():
+                      raise SystemExit(f"Browser and static runtime differ: {relative}")
+          source_name = archives[0].name.replace("-browser.zip", "-corresponding-source.zip")
+          source = project / "site/source" / source_name
+          if source.read_bytes() != (archive_dir / source_name).read_bytes():
+              raise SystemExit("Packaged corresponding-source archive differs from distribution")
+          with tempfile.TemporaryDirectory(dir=extract_dir) as temporary:
+              saved = Path(temporary) / source_name
+              source.rename(saved)
+              try:
+                  subprocess.run([sys.executable, str(project / "scripts/cartridges.py"), "verify-site"], check=True)
+              finally:
+                  saved.rename(source)
           required = (
               project / "site/core/genplus.js",
               project / "site/core/genplus.wasm",

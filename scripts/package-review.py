@@ -12,7 +12,7 @@ import zipfile
 
 from cartridges import (CartridgeError, approved_assets, load_manifest, source_paths,
                         verify_asset, verify_site)
-from website_bundle import BundleError as WebsiteBundleError, label_beta_footer
+from website_bundle import BundleError as WebsiteBundleError, label_beta_footer, verify_website
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,10 +155,36 @@ def _build_info(beta_version=None):
     return json.dumps(metadata, indent=2).encode() + b"\n"
 
 
-def create_package(output_path, *, beta_version=None):
+def create_package(output_path, *, beta_version=None, website_bundle=None):
     output_path = Path(output_path).expanduser().absolute()
     selected = _collect_paths(output_path, beta_version)
     build_info = _build_info(beta_version)
+    if website_bundle is not None:
+        # Official distributions share the already verified static runtime.
+        # Keep launchers, development source and fallback cores outside that
+        # allowlist, but never render a second release interface.
+        website_bundle = Path(website_bundle).absolute()
+        verify_website(website_bundle, ROOT)
+        canonical_info = (website_bundle / "build-info.json").read_bytes()
+        identity = json.loads(build_info)
+        canonical = json.loads(canonical_info)
+        if any(canonical.get(key) != identity.get(key) for key in
+               ("application", "application_version", "source_commit", "package_format", "beta_version")):
+            raise BundleError("Website bundle does not match the requested release identity.")
+        selected_by_name = {relative: (relative, source, data) for relative, source, data in selected}
+        for source in sorted(website_bundle.rglob("*")):
+            if not source.is_file():
+                continue
+            relative = "site/" + source.relative_to(website_bundle).as_posix()
+            if relative == "site/build-info.json":
+                continue
+            data = source.read_bytes()
+            previous = selected_by_name.get(relative)
+            if previous and relative != "site/index.html" and previous[2] != data:
+                raise BundleError(f"Website runtime differs from the browser checkout: {relative}")
+            selected_by_name[relative] = (relative, source, data)
+        selected = [selected_by_name[name] for name in sorted(selected_by_name)]
+        build_info = canonical_info
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED,
                          compresslevel=9) as archive:
@@ -183,9 +209,10 @@ def main(argv=None):
     parser.add_argument("--output", required=True, type=Path,
                         help="path for the ZIP file to create")
     parser.add_argument("--beta-version", help="footer beta identifier, such as 0.5.3a")
+    parser.add_argument("--website-bundle", type=Path, help="verified static runtime for an official release")
     args = parser.parse_args(argv)
     try:
-        count = create_package(args.output, beta_version=args.beta_version)
+        count = create_package(args.output, beta_version=args.beta_version, website_bundle=args.website_bundle)
     except (BundleError, CartridgeError, WebsiteBundleError) as error:
         print(f"Cannot create local review bundle: {error}", file=sys.stderr)
         return 1

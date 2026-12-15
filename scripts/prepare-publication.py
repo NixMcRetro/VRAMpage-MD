@@ -10,7 +10,7 @@ import subprocess
 import tarfile
 import zipfile
 
-from website_bundle import verify_source_archive, _expected_runtime_paths
+from website_bundle import verify_source_archive, _expected_runtime_paths, _render_index
 from cartridges import load_manifest
 
 REPO = "NixMcRetro/VRAMpage-MD"
@@ -83,6 +83,7 @@ def verify_payloads(files, commit, beta, root=ROOT, independent_core=None):
     with zipfile.ZipFile(io.BytesIO(files[source])) as archive:
         require(archive.read("project/site/cartridges.json") == manifest_bytes, "Source manifest differs from accepted checkout")
         source_index = archive.read("project/site/index.html")
+    require(source_index == _render_index((root / "site/index.html").read_bytes(), beta), "Source index differs from accepted checkout rendering")
     with zipfile.ZipFile(io.BytesIO(files[browser])) as archive:
         members = archive.infolist()
         names = [m.filename for m in members]
@@ -108,6 +109,9 @@ def verify_payloads(files, commit, beta, root=ROOT, independent_core=None):
         require(info["source_archive"] == {"path": "source/" + source, "sha256": sha(files[source]), "size": len(files[source])}, "Static source metadata mismatch")
         require(payload["source/" + source] == files[source], "Static source differs from distributed source")
         require(payload["cartridges.json"] == manifest_bytes and payload["index.html"] == source_index, "Static source identity mismatch")
+        with zipfile.ZipFile(io.BytesIO(files[browser])) as browser_archive:
+            for relative, data in payload.items():
+                require(browser_archive.read("VRAMpage-MD/site/" + relative) == data, "Browser and static runtime differ: " + relative)
         for relative, digest in expected_payloads.items():
             require(sha(payload[relative]) == digest, "Static payload identity mismatch: " + relative)
         with zipfile.ZipFile(io.BytesIO(files[source])) as archive:
