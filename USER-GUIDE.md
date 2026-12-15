@@ -5,7 +5,7 @@
 A browser workbench for circuit-bending a Sega Mega Drive / Genesis. Experiment
 with video memory, Work RAM and FM/PSG sound through a modified emulator.
 
-**[Open VRAMpage MD](https://mcretro.net/homepages/vrampage-md/)**,
+**[Open VRAMpage MD](https://mcretro.net/projects/vrampage-md/)**,
 **[Download v0.5.3](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip)**,
 [Corresponding Source](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip),
 [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt)
