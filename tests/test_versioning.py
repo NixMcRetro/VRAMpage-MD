@@ -37,8 +37,23 @@ class VersioningTests(unittest.TestCase):
         self.assertIn('scripts/verify-corresponding-source.py', build)
         self.assertIn('--expected-sha256 "$task_source_sha"', build)
         self.assertIn('sha256sum "VRAMpage-MD-v${PACKAGE_VERSION}-browser.zip" "VRAMpage-MD-v${PACKAGE_VERSION}-corresponding-source.zip" > SHA256SUMS.txt', build)
-        self.assertIn('name: VRAMpage-MD-local-review', build)
-        self.assertIn('name: VRAMpage-MD-corresponding-source', build)
+        self.assertEqual(re.findall(r"^          name: ((?:distribution|intermediate|evidence)-.+)$", build, re.M), [
+            'intermediate-verified-core-attempt-${{ github.run_attempt }}',
+            'intermediate-verified-package-attempt-${{ github.run_attempt }}',
+            'evidence-native-show-regression',
+            'evidence-native-fx-lab-regression',
+            'distribution-browser-app',
+            'distribution-corresponding-source',
+            'distribution-static-website',
+        ])
+        self.assertEqual(re.findall(r"artifact_name: ([a-z0-9-]+)\}", checks), [
+            'evidence-browser-chromium-1-of-1',
+            'evidence-browser-firefox-1-of-2',
+            'evidence-browser-firefox-2-of-2',
+            'evidence-browser-webkit-1-of-2',
+            'evidence-browser-webkit-2-of-2',
+        ])
+        self.assertIn('name: ${{ matrix.artifact_name }}', checks)
         self.assertIn('packaged-transaction-browsers:', build)
         self.assertIn('browser: [firefox, webkit]', build)
         self.assertIn('contents: read', build)
