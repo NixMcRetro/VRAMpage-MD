@@ -204,6 +204,11 @@ class ReleaseCurationTests(unittest.TestCase):
                 curator.verify_remote(DATA)
             run.assert_not_called()
 
+    def test_legacy_prerelease_asset_counts_match_published_history(self):
+        self.assertEqual([e["tag"] for e in DATA["prereleases"]
+                          if "VRAMpage-MD-static-site.tar.gz" not in e["assets"]],
+                         ["v0.5.3a", "v0.5.3b", "v0.5.3c"])
+
     def test_catalog_requires_static_assets_for_modern_releases(self):
         for section, tag in (("releases", "v0.5.4"), ("prereleases", "v0.5.3f")):
             def omit_static(data, root):

@@ -4,6 +4,8 @@
 
 Updated 16th December 2026 (Sydney). v0.5.4 is stable Latest and deployed at https://mcretro.net/homepages/vrampage-md/. The owner separately approved publication and production and confirmed five live checks: Return after Sound/Pause/Fullscreen, reset focus, scanlines, fullscreen/cartridge selection, and both cartridges. Automated deployment verified all 17 live files. Owner interaction checks are not independent assistant browser tests or physical-console validation.
 
+## Latest Source and Integration Checks
+
 | Evidence | Result |
 | --- | --- |
 | [Source #205](https://github.com/NixMcRetro/VRAMpage-MD/pull/205) | `0da0c98419cc4b0ee7f0be0dfbe0c715f6e5b4ac`, [main CI](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49568291864) all 20 checks passed |

@@ -77,7 +77,7 @@ def load_catalog():
             raise CurationError(f"Invalid protected prerelease: {tag}")
         expected = [f"VRAMpage-MD-{tag}-browser.zip",
                     f"VRAMpage-MD-{tag}-corresponding-source.zip", "SHA256SUMS.txt"]
-        if tag != "v0.5.3a":
+        if tag not in {"v0.5.3a", "v0.5.3b", "v0.5.3c"}:
             expected.append("VRAMpage-MD-static-site.tar.gz")
         if sorted(entry["assets"]) != sorted(expected):
             raise CurationError(f"Unexpected prerelease assets: {tag}")
