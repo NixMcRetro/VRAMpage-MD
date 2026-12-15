@@ -63,6 +63,7 @@ jobs:
           task_build_core() {
             python3 scripts/component_build_evidence.py environment
             python3 scripts/component_compile_inputs.py shared compiler-payload
+            python3 scripts/component_sdk_state.py fresh
             VRAMPAGE_COMPONENT_INPUT_EVIDENCE=1 bash scripts/build-core.sh
             mkdir -p "$RUNNER_TEMP/normal-core"
             cp site/core/genplus.js site/core/genplus.wasm "$RUNNER_TEMP/normal-core/"
@@ -75,6 +76,7 @@ jobs:
               site/source/src/main/c/core/m68k/m68k.h \
               0bb55f946e5bb20ba0efc24e81776305ba8e1d9a82e0a3dcdca9e6218fbbe6d9
             VRAMPAGE_COMPONENT_INPUT_EVIDENCE=1 bash scripts/build-core.sh site-runtime
+            python3 scripts/component_sdk_state.py runtime-built
             test -s site/core/genplus.js
             test -s site/core/genplus.wasm
             test -f site/source/runtime-profile/BUILDING.txt
