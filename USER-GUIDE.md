@@ -6,22 +6,22 @@ A browser workbench for circuit-bending a Sega Mega Drive / Genesis. Experiment
 with video memory, Work RAM and FM/PSG sound through a modified emulator.
 
 **[Open VRAMpage MD](https://mcretro.net/projects/vrampage-md/)**,
-**[Download v0.5.4](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip)**,
-[Corresponding Source](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-corresponding-source.zip),
-[Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/SHA256SUMS.txt)
+**[Download v0.5.5](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-browser.zip)**,
+[Corresponding Source](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/VRAMpage-MD-v0.5.5-corresponding-source.zip),
+[Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.5/SHA256SUMS.txt)
 
-**v0.5.4** includes Demo Cart v0.4.1 with the corrected Sakura header,
+**v0.5.5** includes Demo Cart v0.4.1 with the corrected Sakura header,
 optional scanlines, pointer-operated game focus recovery, and the existing
-Discrete/Integrated FM output selection. See the [v0.5.4 release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.4). Complete corresponding
+Discrete/Integrated FM output selection. See the [v0.5.5 release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.5). Complete corresponding
 source and licence notices accompany the package. Earlier public assets remain
 unchanged. See the [interactive cart controls](docs/INTERACTIVE-CART.md).
 The footer shows the version of the build in use.
 
-The next stable release, v0.5.5, is in preparation. Its default Transaction VRAM mode (where supported), Subtle scanlines, activity monitoring, Recovery checkpoint controls and mobile Return to Emulator link are described in the [v0.5.5 release notes](docs/RELEASE-NOTES-v0.5.5.md). The download above is still the published v0.5.4 package.
+The final stable v0.5.5 release uses Transaction VRAM mode by default where supported, Subtle scanlines, activity monitoring, Recovery checkpoint controls and a mobile Return to Emulator link. See the [v0.5.5 release notes](docs/RELEASE-NOTES-v0.5.5.md).
 
 ## 🎮 Built-In Cartridges
 
-The v0.5.4 release starts **VRAMpage MD Demo Cart v0.4.1** automatically.
+The v0.5.5 release starts **VRAMpage MD Demo Cart v0.4.1** automatically.
 It starts FM at boot, supports D-pad scene skipping, and includes **05 PSG Sound**
 and **06 FM Music Loop**. Use Left or Right in the FM panel to switch between
 **Brass Transit**, **Night Drive** and **SAKURA06.MID**. Select **02 Midnight Cat** for the rotating
@@ -122,7 +122,7 @@ The app also offers optional [RGB Encoder Input Contacts](docs/RGB-ENCODER-INPUT
 an output-only approximation separate from memory and sound faults.
 The app also offers [Region Selection](docs/REGION-PROFILES-PLAN.md):
 NTSC-U remains the default; stage another region and apply it with Clean Restart.
-These controls remain available in v0.5.4. **FM Output Model** stages a choice
+These controls remain available in v0.5.5. **FM Output Model** stages a choice
 between Discrete (default) and Integrated; Clean Restart or a new cartridge
 applies it. CPU Reset and Restore Checkpoint retain the active model.
 
@@ -165,7 +165,7 @@ with the runtime core. [Audio activity build](https://github.com/NixMcRetro/VRAM
 
 ## 💻 Run Locally
 
-Download and extract the complete **v0.5.4 browser ZIP** above. From its
+Download and extract the complete **v0.5.5 browser ZIP** above. From its
 **VRAMpage-MD** folder, run:
 
 | System | Command |

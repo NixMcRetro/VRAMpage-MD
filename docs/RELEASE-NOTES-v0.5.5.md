@@ -10,4 +10,4 @@ This stable milestone brings the latest workbench and recovery improvements toge
 
 Complete browser and static packages retain the exact corresponding emulator source, approved cartridges and licence notices. VRAMpage MD remains an experimental digital circuit-bending model, not a claim of physical hardware equivalence.
 
-This version is approved for preparation. Publication and website deployment are separate decisions. Use the [latest published release](https://github.com/NixMcRetro/VRAMpage-MD/releases/latest) or [hosted app](https://mcretro.net/projects/vrampage-md/) until the new release is published and deployed respectively.
+Published and deployed on 16th December 2026, following separate owner approvals. All 17 live files matched their approved checksums, and the owner confirmed all nine live acceptance checks. [Published release](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.5) | [Hosted app](https://mcretro.net/projects/vrampage-md/). This completes the development milestone.

@@ -240,8 +240,8 @@ class ReleaseCurationTests(unittest.TestCase):
 
     def test_protected_milestones_are_catalogued_without_note_rewrites(self):
         protected = {entry["tag"] for entry in DATA["releases"] if not entry.get("update_notes", True)}
-        self.assertEqual(protected, {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2", "v0.5.3", "v0.5.4"})
-        self.assertEqual(len(DATA["releases"]), 22)
+        self.assertEqual(protected, {"v0.3.0", "v0.4.0", "v0.4.1", "v0.5.0", "v0.5.1", "v0.5.2", "v0.5.3", "v0.5.4", "v0.5.5"})
+        self.assertEqual(len(DATA["releases"]), 23)
         self.assertEqual([e["tag"] for e in DATA["prereleases"]], [f"v0.5.3{letter}" for letter in "abcdef"])
         self.assertTrue(all(e["prerelease"] and not e["update_notes"] for e in DATA["prereleases"]))
         self.assertEqual(len(CURATED), 14)
