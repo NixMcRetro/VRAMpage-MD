@@ -48,6 +48,8 @@ class BrowserDisplayTests(unittest.TestCase):
         # Layout tests intentionally start empty; the actual-core suite covers
         # auto-loaded Demo Cart. Preserve the independent manual-ROM baseline.
         self.page.add_init_script("window.sessionStorage.setItem('vrampage-custom-rom-preferred','1')")
+        if self._testMethodName == 'test_optional_scanlines_preserve_pixels_and_follow_display':
+            self.page.add_init_script('window.__regionCore = true')
         self.page.goto(f'http://127.0.0.1:{self.server.server_port}/')
         expect(self.page.locator('#powerLabel')).to_have_text('WAITING FOR ROM')
         # A format stub accepted by the UI, NOT an executable game ROM.
@@ -238,6 +240,29 @@ class BrowserDisplayTests(unittest.TestCase):
         expect(overlay).to_be_hidden()
         self.assertEqual(pixels(), original)
         self.assertEqual(self.page.evaluate('window.mockCore.starts'), 1)
+
+        # Exercise actual region-selection/restart wiring on the synthetic
+        # region API, not a CSS-only override of the canvas dimensions.
+        select.select_option('classic')
+        self.page.locator('#regionSelect').select_option('2')
+        self.page.locator('#resetBtn').click()
+        self.page.wait_for_function("window.mockCore.starts === 2 && document.querySelector('#screen').height === 240")
+        expect(self.page.locator('#regionStatus')).to_contain_text('PAL')
+        self.settle()
+        assert_aligned()
+        self.assertEqual(canvas.evaluate('(c) => [c.width, c.height]'), [320, 240])
+        expect(select).to_have_value('classic')
+        # Pausing or resuming the game is independent of the visual choice.
+        if self.page.locator('#pauseBtn').text_content() == 'Pause':
+            self.page.locator('#pauseBtn').click()
+        self.settle()
+        pal = pixels()
+        select.select_option('off')
+        expect(overlay).to_be_hidden()
+        self.assertEqual(pixels(), pal)
+        select.select_option('subtle')
+        assert_aligned()
+        self.assertEqual(pixels(), pal)
 
     def test_live_system_appearance(self):
         def background():
