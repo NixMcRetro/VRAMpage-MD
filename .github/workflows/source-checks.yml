@@ -97,7 +97,7 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           SHARD_INDEX: ${{ matrix.shard }}
           SHARD_COUNT: ${{ matrix.shards }}
-          VRAMPAGE_HTTP_KEEPALIVE: ${{ (matrix.browser == 'webkit' || matrix.browser == 'chromium' || (matrix.browser == 'firefox' && matrix.shard == 0)) && '1' || '0' }}
+          VRAMPAGE_HTTP_KEEPALIVE: ${{ (matrix.browser == 'webkit' || matrix.browser == 'chromium') && '1' || '0' }}
         run: |
           cat > "$RUNNER_TEMP/browser-logic-shard.py" <<'PY'
           import argparse
