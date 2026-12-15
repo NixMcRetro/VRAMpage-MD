@@ -153,6 +153,9 @@ def main():
     report = observe(args.profile, args.phase, args.upstream,
                      args.vendor, args.helpers, args.build)
     print("COMPONENT_COMPILE_INPUT " + json.dumps(report, sort_keys=True), flush=True)
+    if args.phase == "configured":
+        from component_sdk_state import emit
+        emit(args.profile + "-configured")
 
 
 if __name__ == "__main__":
