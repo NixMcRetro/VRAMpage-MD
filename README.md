@@ -4,7 +4,7 @@
 
 A browser workbench for experimental circuit-bending of the Sega Mega Drive / Genesis. Poke at video memory, play with Work RAM, and make the FM and PSG chips do wonderfully strange things.
 
-🎮 [**Play on McRetro.net**](https://mcretro.net/homepages/vrampage-md/) | 📦 [**Download v0.5.4**](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip) | 📚 [**Full guide**](USER-GUIDE.md)
+🎮 [**Play on McRetro.net**](https://mcretro.net/projects/vrampage-md/) | 📦 [**Download v0.5.4**](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.4/VRAMpage-MD-v0.5.4-browser.zip) | 📚 [**Full guide**](USER-GUIDE.md)
 
 **Final release package:** v0.5.4 with [interactive Demo Cart v0.4.1](docs/INTERACTIVE-CART.md). [Latest published stable release](https://github.com/NixMcRetro/VRAMpage-MD/releases/latest).
 
@@ -30,7 +30,7 @@ Try the demo, enable sound, and see how far you can bend the bits. No commercial
 
 ## 🚀 Try It
 
-[Open the hosted app](https://mcretro.net/homepages/vrampage-md/) in your browser, or download the complete browser ZIP and extract it.
+[Open the hosted app](https://mcretro.net/projects/vrampage-md/) in your browser, or download the complete browser ZIP and extract it.
 
 For local use, open a terminal in the extracted VRAMpage-MD folder and run:
 

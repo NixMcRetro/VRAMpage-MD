@@ -2,7 +2,7 @@
 
 ## v0.5.4 Final Release and Live Acceptance
 
-Updated 16th December 2026 (Sydney). v0.5.4 is stable Latest and deployed at https://mcretro.net/homepages/vrampage-md/. The owner separately approved publication and production and confirmed five live checks: Return after Sound/Pause/Fullscreen, reset focus, scanlines, fullscreen/cartridge selection, and both cartridges. Automated deployment verified all 17 live files. Owner interaction checks are not independent assistant browser tests or physical-console validation.
+Updated 16th December 2026 (Sydney). v0.5.4 is stable Latest and deployed at https://mcretro.net/projects/vrampage-md/. The owner separately approved publication and production and confirmed five live checks: Return after Sound/Pause/Fullscreen, reset focus, scanlines, fullscreen/cartridge selection, and both cartridges. Automated deployment verified all 17 live files. Owner interaction checks are not independent assistant browser tests or physical-console validation.
 
 ## Latest Source and Integration Checks
 
