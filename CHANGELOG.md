@@ -1,3 +1,10 @@
+## Development Update - CI and Opt-In Sakura Correction
+
+- Retain authenticated SDK and browser dependency verification, same-run package provenance, independent source rebuild, and all existing protected checks.
+- Integrate opt-in v0.4.1 Sakura piano roll header spacing with NTSC/PAL framebuffer and complete playback verification; approved v0.4.0 remains unchanged.
+- Add diagnostic-only tracked-source fingerprints and observed build environment/output evidence. Compiled-output reuse remains disabled.
+- See [development status](docs/DEVELOPMENT-STATUS.md) for exact checkpoint evidence and [component pipeline evidence](docs/COMPONENT-PIPELINES.md) for acceptance boundaries. No version bump, ROM promotion, release, or deployment.
+
 ## v0.5.3 — Demo Cart v0.4.0
 
 See [release notes](docs/RELEASE-NOTES-v0.5.3.md) and [controls](docs/INTERACTIVE-CART.md).

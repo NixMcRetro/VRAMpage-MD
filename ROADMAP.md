@@ -10,7 +10,7 @@ The published v0.5.2 release bundles the full Demo Cart v0.3.8 and includes
 FM model and browser input and audio fixes. Current review includes the
 [FM and PSG activity preview](https://github.com/NixMcRetro/VRAMpage-MD/pull/124)
 and the [Demo Cart playback preview](https://github.com/NixMcRetro/VRAMpage-MD/pull/125).
-The [work queue](docs/WORK-QUEUE.md) tracks outstanding review.
+The [work queue](docs/WORK-QUEUE.md) tracks outstanding review. Current stabilisation includes authenticated CI dependency handling and observational component identity, with all original checks and independent rebuilds preserved. [Component pipeline evidence](docs/COMPONENT-PIPELINES.md) records the staged approach; compiled reuse is disabled until complete identity, trusted provenance, and equivalence are demonstrated. The opt-in Sakura correction is integrated, not promoted.
 
 ## Completed FM Output Model Proof
 
@@ -35,7 +35,7 @@ separately approved; future hosting changes require separate approval.
 The approved manifest drives the compact selector, automatic default and every
 future complete browser/static package. See [maintenance and acceptance gates](docs/BUILT-IN-CARTRIDGES.md).
 The owner approved the full Demo Cart v0.3.8 on 30 October 2026. The manifest
-default now selects that source/build and keeps the original Colour Test.
+subsequently advanced to approved Demo Cart v0.4.0 and retains original Colour Test v1. The opt-in v0.4.1 source correction does not change the approved manifest.
 Application versions, cartridge versions, public artifacts and deployment remain
 independent. Later Demo Cart revisions still require explicit approval.
 

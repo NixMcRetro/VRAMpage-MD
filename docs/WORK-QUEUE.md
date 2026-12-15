@@ -20,8 +20,8 @@ RAM research and soak evidence when the relevant source is unchanged.
 
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
-| Sakura piano roll header spacing | Owner screenshot; [original PR #157](https://github.com/NixMcRetro/VRAMpage-MD/pull/157), reconciled opt-in candidate on current main | Preserve approved v0.4.0 bytes; v0.4.1 candidate full NTSC/PAL playback and actual framebuffer gap/ink/right-margin checks; protected integration and independent main verification; separate explicit promotion, release and deployment approval |
-| Independent component pipelines | [Original pilot #158](https://github.com/NixMcRetro/VRAMpage-MD/pull/158); evaluate after Sakura correction | Port useful manifest artifact validation and negative tests, not obsolete workflows. Measure wall and runner time against current graph; retain independent builds and all gates. Content-addressed cross-build reuse only after complete input equivalence, trusted provenance and cold/reused equivalence. |
+| Sakura piano roll header spacing | [#191](https://github.com/NixMcRetro/VRAMpage-MD/pull/191) merged and independently verified; #157 closed as superseded | Opt-in v0.4.1 source correction verified in both regions; approved v0.4.0 unchanged. Promotion, release, and deployment require separate explicit approval. |
+| Independent component pipelines | #192 tracked-source identity verified on main; #193 build evidence independently verified on main | Complete transitive input identity, trusted producer provenance, and cold/reused equivalence before enabling any reuse. Keep all checks and independent rebuilds. #158 remains a reference, not the current job graph. |
 | Guided first experiment / Firefox picker gate | [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156); repeated second-picker timeout; guide regression passed | Verify permanent filechooser interception with both trusted openings, cancellation, unchanged ROM precedence, exact events/start count, full protected checks, CodeQL and independent review before merge |
 | Play / Workbench / Laboratory views | Verified integration of PR #156 | Presentation only; preserve one session, active faults, recovery access, checkpoints, audio and input; default layout unchanged; desktop and mobile browser regressions |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
@@ -38,7 +38,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 
 ## Component architecture and approval boundaries
 
-See [component pipeline evidence](COMPONENT-PIPELINES.md) for the measured decision not to restore the original shared cartridge job and the tracked-source identity diagnostic. No compiled-output reuse is authorised by that diagnostic.
+See [component pipeline evidence](COMPONENT-PIPELINES.md) for the measured decision not to restore the original shared cartridge job, tracked-source identities, and observational build evidence. No compiled-output reuse is authorised. The latest main/CI evidence is in [development status](DEVELOPMENT-STATUS.md).
 
 Keep one repository and independently verifiable Demo Cart, Colour Test, emulator normal/runtime JS/WASM and corresponding source, frontend, and integrated assembly. The existing site receives one approved application with the default Demo Cart. Audit repeated builder calls before introducing producer dependencies; prefer measured improvements, fail-closed verification, and existing infrastructure. Never use untrusted PR compiled-output caches as release evidence. Consider reusable publication and website staging workflows only with separate explicit approval, immutable versioned assets, source mirrors, and existing protected checks. No cross-repository write credentials by default. Preserve Phase D feature freeze; other laboratory and presentation ideas remain lower-priority options.
 
@@ -47,13 +47,14 @@ Keep one repository and independently verifiable Demo Cart, Colour Test, emulato
 | Review item | Pull requests and current status |
 | --- | --- |
 | Workbench usability | [#138](https://github.com/NixMcRetro/VRAMpage-MD/pull/138) improved layout and version presentation. [#139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display & System, Recovery and advanced controls. Pass 3 adds chip-local keyboard targeting and fault indicators. |
-| Demo Cart v0.4.0 | [Interactive controls](INTERACTIVE-CART.md), three FM tracks, PSG lab and SAKURA06.MID. |
+| Demo Cart v0.4.0 | [Interactive controls](INTERACTIVE-CART.md), three FM tracks, PSG lab and SAKURA06.MID. Approved default remains v0.4.0; #191 opt-in v0.4.1 is not promoted. |
 | Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. Keep Night Drive as an option. See [Brass Transit and the FM selector](TESTING.md#two-track-fm-audition). See [#130][pr130] for earlier listening notes. |
 | ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
 | Work RAM activity | [#129][pr129] merged. The monitor shows address transitions or data-lane activity in the selected read/write direction. The optional physical NTSC VA6 question remains in [#73][issue73]. |
 | VRAM activity | [#128][pr128] merged. Review the browser shortcut for enabling the Transaction monitor from Frame mode. Keep the default model unchanged. See the [VRAM activity controls](TRANSACTION-VRAM-SEMANTICS.md#vram-activity-monitor). |
 | Beta numbering | [#125][pr125] labels the Demo Cart playback beta v0.3.9a. [#127][pr127] merged the lettered website footer option. |
+| CI identity and performance | #190 authenticated APT reuse, #192 tracked-source fingerprints, #193 observed build evidence. See [current checks](DEVELOPMENT-STATUS.md#latest-source-and-integration-checks). |
 | Browser CI maintenance | [#122][pr122] pinned cache v6.1.0 and [#123][pr123] updated Playwright to 1.65.2. Both merged with protected CI and CodeQL. [#119][pr119] and [#120][pr120] retain the original Dependabot proposals. |
 | Published release and hosted version | [#117][pr117] integrated v0.5.2 and [#118][pr118] records publication. [McRetro.net #432][web432] deployed v0.5.3a. [McRetro.net #514](https://github.com/NixMcRetro/mcretro.net/pull/514) deployed v0.5.3b. |
 
