@@ -112,7 +112,18 @@ window.Module=opts=>originalFactory(opts).then(core=>{
         shortcut = page.locator("#enableVramActivity")
         reason = page.locator("#vramActivityReason")
         expect(control).to_be_disabled()
+        expect(control).to_be_checked()  # Preference on; Frame cannot monitor.
         expect(reason).to_contain_text("Frame mode")
+        for width, height in [(1366, 768), (390, 844)]:
+            page.set_viewport_size({"width": width, "height": height})
+            for selector in ["#workRamActivity", "#audioInputActivity"]:
+                expect(page.locator(selector)).to_be_enabled()
+                expect(page.locator(selector)).to_be_checked()
+            expect(page.locator("#workRamActivityHelp")).to_be_visible()
+            expect(page.locator("#audioInputActivityHelp")).to_be_visible()
+            expect(control).to_be_checked()
+            expect(control).to_be_disabled()
+        page.set_viewport_size({"width": 1366, "height": 768})
         page.evaluate("window.__throwSupport=true")
         expect(shortcut).to_be_hidden()
         expect(reason).to_contain_text("Unable to check")
@@ -121,7 +132,8 @@ window.Module=opts=>originalFactory(opts).then(core=>{
         page.evaluate("window.__throwSupport=false")
         page.evaluate("window.__rejectAllVram=true")
         shortcut.click()
-        expect(control).not_to_be_checked()
+        expect(control).to_be_checked()  # Rejected model switch retains preference.
+        expect(control).to_be_disabled()
         expect(page.locator("#vramModel")).to_have_value("1")
         page.evaluate("window.__rejectAllVram=false")
         shortcut.click()

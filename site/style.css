@@ -1,4 +1,4 @@
-/* VRAMpage MD — native pixels by default; optional presentation-only scanlines. */
+/* VRAMpage MD - native pixels with optional presentation-only scanlines. */
 :root {
   color-scheme: light;
   --paper: #dedbd2;

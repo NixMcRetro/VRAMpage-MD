@@ -2619,7 +2619,7 @@ class BrowserLogicTests(unittest.TestCase):
             stepTestFrame();
         }""")
         expect(control).to_be_enabled()
-        control.check()
+        expect(control).to_be_checked()
         self.page.evaluate("stepTestFrame();ramActivity.address=0x8001")
         self.page.evaluate("for(let i=0;i<8;i++)stepTestFrame()")
         self.assertEqual(self.page.evaluate("ramActivity.access"), [1])

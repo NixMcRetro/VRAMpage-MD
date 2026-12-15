@@ -15,8 +15,9 @@ class CompactWorkbenchTests(unittest.TestCase):
         self.assertIn('width="320" height="224"', HTML)
         self.assertIn('const GAME_WIDTH = 320, GAME_HEIGHT = 224', JS)
         self.assertIn('const SCREEN_WIDTH = 640, SCREEN_HEIGHT = 480', JS)
-    def test_no_artificial_scanlines_by_default(self):
-        self.assertIn('<option value="off" selected>Off</option>', HTML)
+    def test_subtle_scanlines_by_default_with_native_pixel_bypass(self):
+        self.assertIn('<option value="subtle" selected>Subtle</option>', HTML)
+        self.assertIn('<option value="off">Off</option>', HTML)
         self.assertIn('id="scanlineOverlay" aria-hidden="true" hidden', HTML)
         self.assertIn('#scanlineOverlay[hidden]', CSS)
         self.assertEqual(CSS.count('repeating-linear-gradient'), 1)

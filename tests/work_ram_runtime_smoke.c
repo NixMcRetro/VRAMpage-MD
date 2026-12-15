@@ -32,6 +32,13 @@ static void check_activity(void)
     assert(set_work_ram_activity(WORK_RAM_FAULT_APPLY_WRITE) == WORK_RAM_FAULT_OK);
     assert(work_ram_logic_applies(WORK_RAM_FAULT_APPLY_WRITE));
     assert(!work_ram_logic_applies(WORK_RAM_FAULT_APPLY_READ));
+    assert(!work_ram_fault_applies(WORK_RAM_FAULT_APPLY_WRITE));
+    assert(!work_ram_fault_applies(WORK_RAM_FAULT_APPLY_READ));
+    assert(set_logic_address_mask(1, WORK_RAM_FAULT_APPLY_WRITE) == WORK_RAM_FAULT_OK);
+    assert(work_ram_fault_applies(WORK_RAM_FAULT_APPLY_WRITE));
+    assert(!work_ram_fault_applies(WORK_RAM_FAULT_APPLY_READ));
+    assert(set_logic_address_mask(0, WORK_RAM_FAULT_APPLY_WRITE) == WORK_RAM_FAULT_OK);
+    assert(!work_ram_fault_applies(WORK_RAM_FAULT_APPLY_WRITE));
     work_ram_logic_read16(0xff0010);
     assert(!take_work_ram_address_activity() && !take_work_ram_data_activity());
 

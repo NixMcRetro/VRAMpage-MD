@@ -324,7 +324,9 @@ defined digital model only; it does not establish physical pin or fetch timing.
 
 ## VRAM activity monitor
 
-Select **Transaction** and enable **Show VRAM Activity**. In Frame mode,
+In development builds **Show VRAM Activity** is selected by default, but
+only becomes available in supported **Transaction** mode. Frame remains the
+default model. In Frame mode,
 **Switch to Transaction & Enable** performs both steps using the same model
 change as the selector. Frame projection cannot report individual accesses.
 The shortcut appears only when the runtime core supports the monitor and the

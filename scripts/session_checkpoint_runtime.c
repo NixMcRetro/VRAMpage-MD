@@ -105,8 +105,8 @@ extern int set_z80_ram_bridge_c(double, double, double);
 
 static int session_checkpoint_faults_clear(void)
 {
-    return !work_ram_logic_applies(WORK_RAM_FAULT_APPLY_READ) &&
-           !work_ram_logic_applies(WORK_RAM_FAULT_APPLY_WRITE) &&
+    return !work_ram_fault_applies(WORK_RAM_FAULT_APPLY_READ) &&
+           !work_ram_fault_applies(WORK_RAM_FAULT_APPLY_WRITE) &&
            !get_logic_address_mask() && get_logic_pulse_state() != WORK_RAM_PULSE_ARMED &&
            !get_psg_data_bridge_enabled() && !get_psg_data_mask() &&
            !get_fm_data_bridge_enabled() && !get_fm_data_mask() &&

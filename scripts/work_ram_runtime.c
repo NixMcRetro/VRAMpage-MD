@@ -159,6 +159,14 @@ static int operation_applies(work_ram_fault_access operation)
         ;
 }
 
+#ifdef VRAM_TX_RUNTIME
+/* A checkpoint guard needs actual fault state, not instrumentation routing. */
+int work_ram_fault_applies(work_ram_fault_access operation)
+{
+    return operation_applies(operation);
+}
+#endif
+
 int work_ram_logic_address(uint32_t address)
 {
     uint32_t cpu_address = address & 0x00ffffffu;

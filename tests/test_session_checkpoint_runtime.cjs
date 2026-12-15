@@ -140,13 +140,24 @@ function modelProofFrames(c) { return Array.from({length: 6}, () => frame(c)); }
     for (const name of ['set_fm_output_model_request','get_fm_output_model_state'])
       assert.equal(typeof legacy[`_${name}`], 'undefined', 'normal profile has no FM Output Model API');
   }
-  const c = await create('dynamic'); frame(c); save(c); const savedImage = pixels(c), savedFrame = c._get_session_checkpoint_saved_frame();
+  const c = await create('dynamic'); frame(c); save(c); const savedImage = pixels(c); let savedFrame = c._get_session_checkpoint_saved_frame();
   const first = Array.from({length: 6}, () => frame(c));
   assert.ok(first.some(x => x.nonzero), 'synthetic PSG produces nonzero PCM');
   assert.ok(new Set(first.map(x => x.pixels)).size > 1, 'VDP scene changes across frames');
   assert.notEqual(pixels(c), savedImage);
   restore(c, savedImage);
-  assert.deepEqual(Array.from({length: 6}, () => frame(c)), first, 'dynamic video/audio/WRAM continuation replays exactly'); groups++;
+  assert.deepEqual(Array.from({length: 6}, () => frame(c)), first, 'dynamic video/audio/WRAM continuation replays exactly');
+  // Read-only activity is not a fault. Keep it enabled for the existing unsafe-fault checks below.
+  assert.equal(c._set_work_ram_activity(3), 0);
+  c._set_fm_input_activity(1); c._set_psg_input_activity(1);
+  restore(c, savedImage);
+  save(c);
+  assert.equal(c._get_session_checkpoint_saved_frame(), c._get_logic_frame());
+  assert.deepEqual(Array.from({length: 6}, () => frame(c)), first, 'activity monitoring preserves exact checkpoint replay');
+  restore(c, savedImage);
+  assert.deepEqual(Array.from({length: 6}, () => frame(c)), first, 'checkpoint saved with monitoring enabled remains replayable');
+  savedFrame = c._get_session_checkpoint_saved_frame();
+  groups++;
 
   // Current faults and held inputs must not hide an existing slot/profile from the UI.
   const setters = [
