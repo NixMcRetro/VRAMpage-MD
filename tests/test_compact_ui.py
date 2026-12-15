@@ -12,10 +12,13 @@ class CompactWorkbenchTests(unittest.TestCase):
         self.assertIn('width="320" height="224"', HTML)
         self.assertIn('const GAME_WIDTH = 320, GAME_HEIGHT = 224', JS)
         self.assertIn('const SCREEN_WIDTH = 640, SCREEN_HEIGHT = 480', JS)
-    def test_no_artificial_scanlines(self):
-        self.assertNotIn('repeating-linear-gradient', CSS)
-        self.assertNotIn('scanline-overlay', HTML)
-        self.assertNotIn('scanline-overlay', JS)
+    def test_no_artificial_scanlines_by_default(self):
+        self.assertIn('<option value="off" selected>Off</option>', HTML)
+        self.assertIn('id="scanlineOverlay" aria-hidden="true" hidden', HTML)
+        self.assertIn('#scanlineOverlay[hidden]', CSS)
+        self.assertEqual(CSS.count('repeating-linear-gradient'), 1)
+        self.assertRegex(CSS, r'#scanlineOverlay\s*\{[^}]*repeating-linear-gradient')
+        self.assertIn('overlay.hidden = !strength || raw || !sufficient', JS)
     def test_compact_viewport(self):
         self.assertIn('width:min(1680px', CSS)
         # v0.1.4 uses measured space after controls, not a fixed viewport share.

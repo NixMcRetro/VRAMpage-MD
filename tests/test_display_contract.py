@@ -34,8 +34,17 @@ class DisplayContract(unittest.TestCase):
                      'ResizeObserver(scheduleDisplayRefresh)', 'drawActiveVideo()']:
             self.assertIn(text, self.js)
 
-    def test_no_crt_effects_and_core_inputs_intact(self):
-        self.assertNotIn('scanline', self.html.lower())
+    def test_optional_scanlines_are_presentation_only_and_core_inputs_intact(self):
+        self.assertIn('id="scanlineOverlay" aria-hidden="true" hidden', self.html)
+        self.assertIn('<option value="off" selected>Off</option>', self.html)
+        self.assertIn('pointer-events:none', self.css)
+        self.assertIn('#screenPlaceholder:not([hidden]) + #scanlineOverlay', self.css)
+        presentation = self.js.split('function updateScanlines() {', 1)[1].split('function updateFullscreenDisplay()', 1)[0]
+        self.assertNotIn('ctx.', presentation)
+        self.assertNotIn('emulator.', presentation)
+        self.assertNotIn('imageData', presentation)
+        self.assertIn('period * (window.devicePixelRatio || 1) >= 2', presentation)
+        self.assertIn('overlay.hidden = !strength || raw || !sufficient', presentation)
         self.assertIn('image-rendering:pixelated', self.css)
         for element_id in ['screenPlaceholder', 'romFile', 'resetBtn', 'pauseBtn',
                            'soundBtn', 'fullscreenBtn', 'pinGrid', 'presetGrid',

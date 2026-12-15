@@ -33,12 +33,13 @@
         <div class="section-heading"><h2>Emulator</h2><span id="machineSummary">MODEL 1 · NTSC-U · 59.92 Hz</span></div>
         <div class="screen-well">
           <div class="screen-frame" id="displayViewport">
-            <canvas id="screen" width="320" height="224" tabindex="-1" aria-label="Mega Drive video output"></canvas>
+            <canvas id="screen" width="320" height="224" tabindex="0" aria-label="Mega Drive video output and controller keyboard input"></canvas>
             <div id="screenPlaceholder" class="screen-placeholder">
               <strong id="placeholderTitle">NO CARTRIDGE</strong>
               <p id="placeholderMessage" role="status">Choose a built-in cartridge or load your own ROM. The emulator runs entirely in your browser.</p>
               <a id="placeholderRecovery" href="#recovery" hidden>Go to Recovery</a>
             </div>
+            <div id="scanlineOverlay" aria-hidden="true" hidden></div>
           </div>
         </div>
         <div class="screen-info"><span id="romName">NO CARTRIDGE INSERTED</span><span id="soundStatus" role="status">Sound Off</span><span id="fpsIndicator">— FPS</span></div>
@@ -58,6 +59,7 @@
         <details id="displaySystem" class="display-system">
           <summary>Display &amp; System <span id="systemPending" hidden>Changes Pending · Use Clean Restart</span></summary>
           <div class="video-options"><label><input id="rawVideoToggle" type="checkbox"> Raw Emulator Output</label><span id="videoStatus" role="status" aria-live="polite">Video: native pixels</span></div>
+          <div class="video-options"><label for="scanlineSelect">Scanlines</label><select id="scanlineSelect" aria-describedby="scanlineStatus"><option value="off" selected>Off</option><option value="subtle">Subtle</option><option value="classic">Classic</option></select><span id="scanlineStatus" role="status" aria-live="polite">Display only · Off</span></div>
           <div class="machine-options">
             <div class="machine-option-group">
               <label for="regionSelect">Region</label>

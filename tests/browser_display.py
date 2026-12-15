@@ -48,6 +48,8 @@ class BrowserDisplayTests(unittest.TestCase):
         # Layout tests intentionally start empty; the actual-core suite covers
         # auto-loaded Demo Cart. Preserve the independent manual-ROM baseline.
         self.page.add_init_script("window.sessionStorage.setItem('vrampage-custom-rom-preferred','1')")
+        if self._testMethodName == 'test_optional_scanlines_preserve_pixels_and_follow_display':
+            self.page.add_init_script('window.__regionCore = true')
         self.page.goto(f'http://127.0.0.1:{self.server.server_port}/')
         expect(self.page.locator('#powerLabel')).to_have_text('WAITING FOR ROM')
         # A format stub accepted by the UI, NOT an executable game ROM.
@@ -170,6 +172,113 @@ class BrowserDisplayTests(unittest.TestCase):
         self.assertAlmostEqual(before['height'], after['height'], delta=0.1)
         self.assertAlmostEqual(before['width'], after['width'], delta=0.1)
 
+    def test_optional_scanlines_preserve_pixels_and_follow_display(self):
+        self.page.set_viewport_size({'width': 1920, 'height': 1080})
+        self.page.locator('#pauseBtn').click()
+        self.page.locator('#displaySystem > summary').click()
+        self.settle()
+        select = self.page.locator('#scanlineSelect')
+        overlay = self.page.locator('#scanlineOverlay')
+        canvas = self.page.locator('#screen')
+        def pixels():
+            return canvas.evaluate('(c) => c.toDataURL()')
+        def assert_aligned():
+            self.settle()
+            expect(overlay).to_be_visible()
+            geometry = self.page.evaluate("""() => {
+                const c = document.querySelector('#screen');
+                const o = document.querySelector('#scanlineOverlay');
+                return {canvas:c.getBoundingClientRect().toJSON(),
+                        overlay:o.getBoundingClientRect().toJSON(),
+                        period:parseFloat(o.style.getPropertyValue('--scanline-period')),
+                        rows:c.height, pointer:getComputedStyle(o).pointerEvents};
+            }""")
+            for prop in ('x', 'y', 'width', 'height'):
+                self.assertAlmostEqual(geometry['canvas'][prop], geometry['overlay'][prop], delta=0.25)
+            self.assertAlmostEqual(geometry['period'], geometry['canvas']['height'] / geometry['rows'], delta=0.001)
+            self.assertEqual(geometry['pointer'], 'none')
+
+        expect(select).to_have_value('off')
+        expect(overlay).to_be_hidden()
+        original = pixels()
+        plain = canvas.screenshot()
+        select.select_option('subtle')
+        assert_aligned()
+        self.assertEqual(pixels(), original)
+        self.assertNotEqual(canvas.screenshot(), plain, 'Scanlines must change presentation')
+        select.select_option('classic')
+        assert_aligned()
+        self.assertEqual(overlay.evaluate("(o) => o.style.getPropertyValue('--scanline-strength')"), '0.5')
+        self.assertEqual(pixels(), original)
+        self.page.locator('#rawVideoToggle').check()
+        expect(overlay).to_be_hidden()
+        raw = pixels()
+        select.select_option('off')
+        self.assertEqual(pixels(), raw)
+        select.select_option('classic')
+        expect(overlay).to_be_hidden()
+        self.assertEqual(pixels(), raw)
+        self.page.locator('#rawVideoToggle').uncheck()
+        assert_aligned()
+        self.assertEqual(pixels(), original)
+
+        self.page.set_viewport_size({'width': 390, 'height': 844})
+        self.settle()
+        expect(overlay).to_be_hidden()
+        expect(self.page.locator('#scanlineStatus')).to_contain_text('Needs larger picture')
+        self.assertEqual(pixels(), original)
+        self.page.set_viewport_size({'width': 1920, 'height': 1080})
+        assert_aligned()
+        self.page.locator('#fullscreenBtn').click()
+        self.page.wait_for_function("document.fullscreenElement?.id === 'displayViewport'")
+        assert_aligned()
+        self.assertEqual(pixels(), original)
+        self.page.evaluate('document.exitFullscreen()')
+        self.page.wait_for_function('!document.fullscreenElement')
+        assert_aligned()
+        select.select_option('off')
+        expect(overlay).to_be_hidden()
+        self.assertEqual(pixels(), original)
+        self.assertEqual(self.page.evaluate('window.mockCore.starts'), 1)
+
+        # Exercise actual region-selection/restart wiring on the synthetic
+        # region API, not a CSS-only override of the canvas dimensions.
+        select.select_option('classic')
+        self.page.locator('#regionSelect').select_option('2')
+        self.page.locator('#resetBtn').click()
+        self.page.wait_for_function("window.mockCore.starts === 2 && document.querySelector('#screen').height === 240")
+        expect(self.page.locator('#regionStatus')).to_contain_text('PAL')
+        self.settle()
+        assert_aligned()
+        self.assertEqual(canvas.evaluate('(c) => [c.width, c.height]'), [320, 240])
+        expect(select).to_have_value('classic')
+        # Pausing or resuming the game is independent of the visual choice.
+        if self.page.locator('#pauseBtn').text_content() == 'Pause':
+            self.page.locator('#pauseBtn').click()
+        self.settle()
+        pal = pixels()
+        select.select_option('off')
+        expect(overlay).to_be_hidden()
+        self.assertEqual(pixels(), pal)
+        select.select_option('subtle')
+        assert_aligned()
+        self.assertEqual(pixels(), pal)
+
+        # A high-resolution interlaced source must not reuse a 240-line
+        # period or darken source detail at undersampled sizes.
+        self.page.evaluate("mockCore.region.height=480;mockCore.region.interlaced=true")
+        self.page.locator('#pauseBtn').click()
+        self.page.wait_for_function("document.querySelector('#screen').height === 480")
+        self.page.locator('#pauseBtn').click()
+        self.settle()
+        expect(overlay).to_be_hidden()
+        expect(self.page.locator('#scanlineStatus')).to_contain_text('Needs larger picture')
+        self.page.evaluate("mockCore.region.height=240;mockCore.region.interlaced=false")
+        self.page.locator('#pauseBtn').click()
+        self.page.wait_for_function("document.querySelector('#screen').height === 240")
+        self.page.locator('#pauseBtn').click()
+        assert_aligned()
+
     def test_live_system_appearance(self):
         def background():
             return self.page.evaluate('getComputedStyle(document.body).backgroundColor')
@@ -252,6 +361,68 @@ class BrowserDisplayTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('window.mockCore.ticks'), ticks)
         self.page.locator('#pauseBtn').click()
         self.page.wait_for_function('(n) => window.mockCore.ticks > n', arg=ticks)
+
+    def test_transport_pointer_focus_and_keyboard_accessibility(self):
+        screen = self.page.locator('#screen')
+        sound = self.page.locator('#soundBtn')
+        pause = self.page.locator('#pauseBtn')
+        # Real trusted clicks and native key activation, with audio lifecycle
+        # isolated from host audio-device availability.
+        self.page.evaluate("""() => {
+          window.AudioContext = class {
+            constructor() { this.state = 'running'; }
+          };
+        }""")
+
+        def assert_controller(key, index):
+            self.page.keyboard.down(key)
+            self.page.wait_for_function('(i) => mockCore.inputs[i] === 1', arg=index)
+            self.page.keyboard.up(key)
+            self.page.wait_for_function('(i) => mockCore.inputs[i] === 0', arg=index)
+
+        sound.click()
+        expect(sound).to_have_text('Mute Sound')
+        expect(screen).to_be_focused()
+        for key, index in [('ArrowDown', 7), ('Enter', 15), ('Space', 9)]:
+            assert_controller(key, index)
+        expect(sound).to_have_text('Mute Sound')
+        pause.click()
+        expect(pause).to_have_text('Resume')
+        expect(screen).to_be_focused()
+        pause.click()
+        expect(pause).to_have_text('Pause')
+        expect(screen).to_be_focused()
+        assert_controller('Enter', 15)
+
+        # Keyboard activation is native, stays on the focused control and
+        # does not leak Start or C to the ROM.
+        sound.focus()
+        self.page.keyboard.press('Enter')
+        expect(sound).to_have_text('Enable Sound')
+        expect(sound).to_be_focused()
+        self.assertEqual(self.page.evaluate('mockCore.inputs[15]'), 0)
+        self.page.keyboard.press('Space')
+        expect(sound).to_have_text('Mute Sound')
+        expect(sound).to_be_focused()
+        self.assertEqual(self.page.evaluate('mockCore.inputs[9]'), 0)
+        pause.focus()
+        self.page.keyboard.press('Enter')
+        expect(pause).to_have_text('Resume')
+        expect(pause).to_be_focused()
+        self.page.keyboard.press('Space')
+        expect(pause).to_have_text('Pause')
+        expect(pause).to_be_focused()
+
+        # A direct screen click reclaims input; the canvas is in the tab
+        # order, with a visible keyboard focus indicator and no Tab trap.
+        screen.click()
+        expect(screen).to_be_focused()
+        expect(screen).to_have_attribute('tabindex', '0')
+        assert_controller('Enter', 15)
+        self.page.keyboard.press('Tab')
+        expect(screen).not_to_be_focused()
+        expect(sound).to_have_text('Mute Sound')
+        self.assertEqual(self.page.evaluate('mockCore.starts'), 1)
 
     def test_modified_shortcuts_do_not_control_game(self):
         self.page.locator('h1').click()
