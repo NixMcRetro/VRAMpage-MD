@@ -30,7 +30,7 @@
 
     <div class="main-grid">
       <section class="screen-section" aria-label="Mega Drive emulator">
-        <div class="section-heading"><h2>Emulator</h2><span id="machineSummary">MODEL 1 · NTSC-U · 59.92 Hz</span></div>
+        <div class="section-heading"><h2>Emulator</h2><span id="machineSummary">MODEL 1, NTSC-U, 59.92 Hz</span></div>
         <div class="screen-well">
           <div class="screen-frame" id="displayViewport">
             <canvas id="screen" width="320" height="224" tabindex="0" aria-label="Mega Drive video output and controller keyboard input"></canvas>
@@ -57,9 +57,9 @@
           <a class="fault-jump" href="#patchbay">Faults</a>
         </div>
         <details id="displaySystem" class="display-system">
-          <summary>Display &amp; System <span id="systemPending" hidden>Changes Pending · Use Clean Restart</span></summary>
+          <summary>Display &amp; System <span id="systemPending" hidden>Changes Pending - Use Clean Restart</span></summary>
           <div class="video-options"><label><input id="rawVideoToggle" type="checkbox"> Raw Emulator Output</label><span id="videoStatus" role="status" aria-live="polite">Video: native pixels</span></div>
-          <div class="video-options"><label for="scanlineSelect">Scanlines</label><select id="scanlineSelect" aria-describedby="scanlineStatus"><option value="off" selected>Off</option><option value="subtle">Subtle</option><option value="classic">Classic</option></select><span id="scanlineStatus" role="status" aria-live="polite">Display only · Off</span></div>
+          <div class="video-options"><label for="scanlineSelect">Scanlines</label><select id="scanlineSelect" aria-describedby="scanlineStatus"><option value="off" selected>Off</option><option value="subtle">Subtle</option><option value="classic">Classic</option></select><span id="scanlineStatus" role="status" aria-live="polite">Display only: Off</span></div>
           <div class="machine-options">
             <div class="machine-option-group">
               <label for="regionSelect">Region</label>
@@ -81,12 +81,12 @@
         </details>
         <div class="instructions">
           <p class="key-guide">
-            <span><strong>Play</strong> Arrows · Z X C · Enter</span>
+            <span><strong>Play</strong> Arrows, Z X C, Enter</span>
             <span><strong>Faults</strong> 1–9 toggle / Shift+1–9 hold / 0 next chip</span>
             <span><strong>Pause</strong> P</span>
           </p>
           <details id="firstExperiment" class="first-experiment">
-            <summary>First Experiment · Flashing Images &amp; Sound</summary>
+            <summary>First Experiment: Flashing Images &amp; Sound</summary>
             <p>Faults can cause rapid flashing, abrupt loud sounds, freezes and persistent corruption. Keep volume low and stop if uncomfortable.</p>
             <ol>
               <li>Wait for the Demo Cart to start, or choose Colour Test for a silent experiment.</li>
@@ -108,7 +108,7 @@
         <div class="chip-workbench-grid">
           <section class="chip-card" data-keyboard-chip="VRAM" aria-label="VRAM chip">
             <header class="chip-heading">
-              <h2>VRAM <small>Video RAM · AD0–AD7</small></h2>
+              <h2>VRAM <small>Video RAM (AD0–AD7)</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -139,7 +139,7 @@
           </section>
           <section class="chip-card" data-keyboard-chip="WRAM" aria-label="SRAM (Work RAM) chip">
             <header class="chip-heading">
-              <h2>SRAM <small>Work RAM · 64 KiB</small></h2>
+              <h2>SRAM <small>Work RAM (64 KiB)</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -166,7 +166,7 @@
           </section>
           <section class="chip-card" data-keyboard-chip="FM" aria-label="FM chip">
             <header class="chip-heading">
-              <h2>FM <small>YM2612 · Register Data</small></h2>
+              <h2>FM <small>YM2612 Register Data</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -180,7 +180,7 @@
           </section>
           <section class="chip-card" data-keyboard-chip="PSG" aria-label="PSG chip">
             <header class="chip-heading">
-              <h2>PSG / VDP <small>PSG · Sound Data</small></h2>
+              <h2>PSG / VDP <small>PSG Sound Data</small></h2>
               <div class="chip-indicators">
                 <span class="chip-keyboard-label">Keys 1–9</span>
                 <span class="chip-fault-label">Fault Active</span>
@@ -235,7 +235,7 @@
           <p id="disconnectAllFaultsStatus" class="logic-status" role="status" aria-live="polite">Load a ROM to disconnect all fault domains.</p>
         </section>
         <details class="chip-settings" id="advancedContacts">
-          <summary>Advanced Contacts · Z80 RAM and RGB Encoder</summary>
+          <summary>Advanced Contacts: Z80 RAM and RGB Encoder</summary>
           <div class="ram-frame-pairs z80-ram-controls" role="group" aria-label="Z80 Sound RAM Write Bridge" aria-describedby="z80RamBridgeStatus" title="Changes future sound-RAM writes. Removing a bridge leaves earlier stored corruption.">
             <strong>Z80 RAM Write</strong>
             <label>Address A <select id="z80RamBridgeA" disabled></select></label>
@@ -278,7 +278,7 @@
     </div>
 
     <details class="logic-panel" id="logicExperiment">
-      <summary class="section-heading"><h2>Work RAM Lab</h2><span>Experimental · 68000 Bus Model</span></summary>
+      <summary class="section-heading"><h2>Work RAM Lab</h2><span>Experimental 68000 Bus Model</span></summary>
       <p class="logic-intro">Bridge one pair of modeled Work RAM lines. Apply a fault explicitly; the selectors do not activate it by themselves.</p>
       <div class="logic-controls" aria-label="Logic fault configuration">
         <label>Line Type
@@ -386,7 +386,7 @@
         <pre id="circuitConfigPreview" class="circuit-config-preview" hidden></pre>
       </section>
       <section class="notes-block experiment-comparison" aria-label="Experiment comparison">
-        <div class="section-heading"><h2>Compare Exports</h2><span>Local · Read-Only</span></div>
+        <div class="section-heading"><h2>Compare Exports</h2><span>Local, Read-Only</span></div>
         <p>Load two experiment JSON exports to compare recorded identity, fault settings, counters and outcomes. Files are read in this browser only. Unknown values may be absent, invalid, or unavailable; long values are shortened. Comparison does not establish causal or gameplay equivalence.</p>
         <div class="logic-actions">
           <label id="compareFileALabel" class="load-btn" for="compareFileA" role="button" tabindex="0">Load Export A</label><input id="compareFileA" type="file" accept=".json,application/json" aria-label="Load experiment export A" tabindex="-1">
@@ -409,7 +409,7 @@
         <p class="small-note">Emulator: <a href="https://github.com/h1romas4/wasm-genplus" target="_blank" rel="noreferrer">wasm-genplus</a> / <a href="https://github.com/ekeeke/Genesis-Plus-GX" target="_blank" rel="noreferrer">Genesis Plus GX</a>. Redistributing a modified core requires its corresponding source and applicable licence notices.</p>
       </details>
     </section>
-    <footer><span id="releaseFooter">VRAMpage MD &nbsp;·&nbsp; v0.5.3</span><span id="machineFooter">NTSC Hardware Mode / Automatic Missing-Line Recovery</span></footer>
+    <footer><span id="releaseFooter">VRAMpage MD v0.5.3</span><span id="machineFooter">NTSC Hardware Mode / Automatic Missing-Line Recovery</span></footer>
   </main>
 </body>
 </html>

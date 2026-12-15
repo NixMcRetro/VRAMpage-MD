@@ -1,3 +1,8 @@
+## Development Update - Interface and Release Procedure
+
+- Use ordinary punctuation in the interface, generated website labels, and documentation.
+- Use the reusable prerelease publisher and website staging workflows to prepare releases without local compilation. Publication and website deployment remain separate decisions.
+
 ## Development Update - Optional Scanlines and Game Focus
 
 - Return keyboard focus to the emulator after pointer-operated Sound, Pause, and Fullscreen controls; direct screen clicks and Tab can reach game input. Preserve native keyboard activation of focused controls and avoid asynchronous audio focus theft.

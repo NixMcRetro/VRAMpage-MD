@@ -48,7 +48,7 @@ website deployment changes.
 
 [PR #142](https://github.com/NixMcRetro/VRAMpage-MD/pull/142) merged the
 double frame and v0.3.9c default at `886d089`.
-[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981956) ·
+[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981956),
 [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48921981349)
 
 The [local v0.3.9d preview](TESTING.md#local-title-preview) passed Genesis Plus GX
@@ -87,7 +87,7 @@ the cartridge and runtime core unchanged.
 [PR #139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display
 & System, Recovery and advanced controls at main commit
 `5bc045a`. Its reviewed tree matched the merged tree.
-[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693720572) ·
+[Protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693720572),
 [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/48693715477)
 
 The v0.5.3a package adds the selectable Demo Cart v0.3.9a while retaining
@@ -104,7 +104,7 @@ match. The actual-WASM tests cover Transaction-mode sampling, clearing the
 sample, and the unchanged Frame path. The candidate passed all seven
 [protected checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757639002)
 and [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757629206).
-[Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46759041702) ·
+[Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46759041702),
 [Main CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46759038837)
 
 [PR #129](https://github.com/NixMcRetro/VRAMpage-MD/pull/129) added optional
@@ -113,7 +113,7 @@ and [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757629206)
 matches the merged tree. The protected checks cover all three browser engines
 and the packaged Transaction runtime. A separate actual-WASM test exercises
 the odd instruction-fetch path with activity enabled.
-[Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757590950) ·
+[Main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757590950),
 [Main CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46757589750)
 
 [PR #125](https://github.com/NixMcRetro/VRAMpage-MD/pull/125) added the opt-in
@@ -122,9 +122,9 @@ Demo Cart v0.3.9a ROM at `a81bfe105d10aaac42555434bf96c5444b6471ad`.
 PSG input dots at `9ea5a03d03d63d323027bd789ec6686ed6f5d91c`. Both passed the
 main checks and CodeQL. The audio run passed on retry after a queue-timing
 assertion failed on the first attempt.
-[Playback checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46755868832) ·
-[Playback CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46755869726) ·
-[Audio checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46705270886) ·
+[Playback checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46755868832),
+[Playback CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46755869726),
+[Audio checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46705270886),
 [Audio CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/46705270543)
 
 [PR #123](https://github.com/NixMcRetro/VRAMpage-MD/pull/123) updated Playwright
@@ -213,7 +213,7 @@ and preservation of earlier releases. The SHA-256 values are recorded in the
 McRetro.net serves [v0.5.3b](https://github.com/NixMcRetro/VRAMpage-MD/releases/tag/v0.5.3b)
 with Demo Cart v0.3.8 at startup and v0.3.9a selectable. All 18 live files matched
 the deployed package, including the same-origin source ZIP and its GitHub mirror.
-[Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514) ·
+[Website PR #514](https://github.com/NixMcRetro/mcretro.net/pull/514),
 [Live verification](https://github.com/NixMcRetro/mcretro.net/actions/runs/48746893141)
 
 The development manifest promotes v0.4.1 as the sole built-in Demo Cart. It

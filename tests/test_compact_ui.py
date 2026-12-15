@@ -8,6 +8,9 @@ CSS = (ROOT / 'site/style.css').read_text()
 JS = (ROOT / 'site/app.js').read_text()
 
 class CompactWorkbenchTests(unittest.TestCase):
+    def test_plain_interface_punctuation(self):
+        for text in (HTML, JS, (ROOT / 'scripts/website_bundle.py').read_text()):
+            self.assertNotRegex(text, r'\u00b7|&middot;|&#183;|&#x[bB]7;')
     def test_native_video_pixel_buffer_unchanged(self):
         self.assertIn('width="320" height="224"', HTML)
         self.assertIn('const GAME_WIDTH = 320, GAME_HEIGHT = 224', JS)

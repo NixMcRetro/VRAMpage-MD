@@ -5,9 +5,9 @@
 A browser workbench for circuit-bending a Sega Mega Drive / Genesis. Experiment
 with video memory, Work RAM and FM/PSG sound through a modified emulator.
 
-**[Open VRAMpage MD](https://mcretro.net/homepages/vrampage-md/)** ·
-**[Download v0.5.3](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip)** ·
-[Corresponding Source](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip) ·
+**[Open VRAMpage MD](https://mcretro.net/homepages/vrampage-md/)**,
+**[Download v0.5.3](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-browser.zip)**,
+[Corresponding Source](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/VRAMpage-MD-v0.5.3-corresponding-source.zip),
 [Checksums](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.3/SHA256SUMS.txt)
 
 **v0.5.3** includes the owner-approved Demo Cart v0.4.0 full 180-second show,
@@ -65,8 +65,8 @@ stay in your browser and are not uploaded. Use your own legally usable ROM, or
 start with the free original test program:
 
 > [!TIP]
-> **[Download the Colour-Test ROM](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.bin)** ·
-> [ROM and Python Source ZIP](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.zip) ·
+> **[Download the Colour-Test ROM](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.bin)**,
+> [ROM and Python Source ZIP](https://mcretro.net/assets/downloads/2026/10/vrampage-md/VRAMpage-MD-Colour-Test.zip),
 > [About the Project](https://mcretro.net/vrampage-md-bending-bits/)
 >
 > The 64 KiB test ROM uses original code and graphics. It is silent, so use another
@@ -181,8 +181,8 @@ modified emulator source and notices. Those terms do not grant rights to games.
 
 ## 📚 Further Reading
 
-[Build from Source](docs/DEPLOYMENT.md) · [Documentation](docs/README.md) ·
-[Testing](docs/TESTING.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+[Build from Source](docs/DEPLOYMENT.md), [Documentation](docs/README.md),
+[Testing](docs/TESTING.md), [Roadmap](ROADMAP.md), [Changelog](CHANGELOG.md)
 
 For historical downloads, including the preserved
 [v0.4.1 package](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.4.1/VRAMpage-MD-v0.4.1-macos.zip),

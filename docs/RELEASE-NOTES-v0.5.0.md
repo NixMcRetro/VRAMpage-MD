@@ -10,7 +10,7 @@ Run it in a modern browser on Windows, macOS or Linux. Use the included Python 3
 local server, or serve the built site from static HTTP/HTTPS hosting. macOS users
 can keep using the optional START.command launcher. No ROMs are included.
 
-[Download the complete browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/VRAMpage-MD-v0.5.0-browser.zip) · [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/SHA256SUMS.txt).
+[Download the complete browser ZIP](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/VRAMpage-MD-v0.5.0-browser.zip), [SHA256SUMS.txt](https://github.com/NixMcRetro/VRAMpage-MD/releases/download/v0.5.0/SHA256SUMS.txt).
 
 Extract the ZIP and open its VRAMpage-MD folder in a terminal. Windows: `py -3 scripts/serve.py`; macOS/Linux: `python3 scripts/serve.py`. Python 3.8 or later is required for local serving; hosted use needs only a browser. The optional Mac START.command launcher is also included. GitHub's automatic source archives do not contain the built emulator.
 
