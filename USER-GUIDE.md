@@ -17,6 +17,8 @@ source and licence notices accompany the package. Earlier public assets remain
 unchanged. See the [interactive cart controls](docs/INTERACTIVE-CART.md).
 The footer shows the version of the build in use.
 
+The next stable release, v0.5.5, is in preparation. Its default Transaction VRAM mode (where supported), Subtle scanlines, activity monitoring, Recovery checkpoint controls and mobile Return to Emulator link are described in the [v0.5.5 release notes](docs/RELEASE-NOTES-v0.5.5.md). The download above is still the published v0.5.4 package.
+
 ## 🎮 Built-In Cartridges
 
 The v0.5.4 release starts **VRAMpage MD Demo Cart v0.4.1** automatically.

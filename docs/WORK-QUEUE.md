@@ -4,10 +4,7 @@ Updated 16th December 2026 (Sydney). v0.5.4 stable publication, production deplo
 
 ## Current scope
 
-Phase D feature freeze and stabilisation are active. Transaction-level VRAM,
-hardware-informed audio, essential configurations/presets, recovery and experiment
-comparison are integrated. Continue bounded browser/audio, input, crash/failure
-safety and usability corrections supported by concrete evidence.
+Phase D feature work is complete for this milestone. The owner approved v0.5.5 stable preparation on 16th December 2026. Complete version preparation, protected integration, independent main checks, first-attempt packaging and check-only verification, separate publication approval, website staging and separate deployment approval, live acceptance, and reconciliation. Enter maintenance mode after acceptance. Reopen application work only for reproducible regressions or necessary maintenance.
 
 Ponytail Full Mode is the default for subsequent tasks and new sessions, with
 project instructions taking precedence. Reuse completed native/WASM, performance,
@@ -17,9 +14,9 @@ RAM research and soak evidence when the relevant source is unchanged.
 
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
-| Play / Workbench / Laboratory views | Verified integration of PR #156 | Presentation only; preserve one session, active faults, recovery access, checkpoints, audio and input; default layout unchanged; desktop and mobile browser regressions |
+| Deferred: Play / Workbench / Laboratory views | Verified integration of PR #156 | Presentation only; preserve one session, active faults, recovery access, checkpoints, audio and input; default layout unchanged; desktop and mobile browser regressions |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
-| Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
+| Deferred: optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
 
 [PR #117](https://github.com/NixMcRetro/VRAMpage-MD/pull/117) integrated the full
 180-second Demo Cart v0.3.8, and [PR #118](https://github.com/NixMcRetro/VRAMpage-MD/pull/118)
@@ -32,7 +29,7 @@ the accepted PAL reference and implemented controls do not establish that NTSC m
 
 ## Completed and Deferred Work
 
-Sakura spacing (#191, #199), guided first experiment (#156), sound activation (#197), focus and scanlines (#201), canonical package (#204), and final release (#205 and website #611) are integrated. Do not reopen them without a concrete regression. Reusable publication and staging are proven. Independent component pipelines and CI optimisation are deferred unless practical evidence justifies them; #158 is closed as historical reference. Begin the next application increment by reviewing current browser usability and choosing one bounded improvement, not infrastructure work.
+Sakura spacing (#191, #199), guided first experiment (#156), sound activation (#197), focus and scanlines (#201), canonical package (#204), and final release (#205 and website #611) are integrated. Do not reopen them without a concrete regression. Reusable publication and staging are proven. Independent component pipelines and CI optimisation are deferred unless practical evidence justifies them; #158 is closed as historical reference. Complete the v0.5.5 release closeout before maintenance. No further feature expansion or speculative optimisation is in scope.
 
 ## Component architecture and approval boundaries
 

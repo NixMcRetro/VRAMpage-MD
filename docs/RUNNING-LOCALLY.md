@@ -1,6 +1,6 @@
 **v0.5.4** includes the approved full Demo Cart v0.4.1, FM output-model selection
 and browser input/audio recovery fixes in the complete local browser package.
-The hosted app remains at v0.5.1; website deployment requires separate approval.
+The hosted app is v0.5.4. v0.5.5 is in preparation; website deployment requires separate approval.
 See [release notes](RELEASE-NOTES-v0.5.4.md) and [build instructions](DEPLOYMENT.md).
 
 # Run VRAMpage MD in Your Browser
