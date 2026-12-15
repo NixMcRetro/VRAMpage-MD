@@ -730,8 +730,9 @@ jobs:
         shell: bash
         run: |
           if ! command -v pulseaudio >/dev/null || ! command -v pactl >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y pulseaudio pulseaudio-utils
+            # Reuse the authenticated Ubuntu indexes from this job's install-deps.
+            # Keep the same signed source restriction for this later install.
+            bash scripts/prepare-browser-deps.sh sudo apt-get install -y pulseaudio pulseaudio-utils
           fi
           pulseaudio --start --exit-idle-time=-1
           pactl info
