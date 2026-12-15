@@ -1,3 +1,8 @@
+## Development Update - Demo Cart v0.4.1
+
+- Promote the verified Sakura header correction to the default built-in cartridge; retain Colour Test and original artwork, and leave application VERSION at 0.5.3.
+- Include the improved Enable Sound control and purpose-based CI artifact organisation from #197 and #198. Public release and website deployment remain separate.
+
 ## Development Update - CI and Opt-In Sakura Correction
 
 - Retain authenticated SDK and browser dependency verification, same-run package provenance, independent source rebuild, and all existing protected checks.
