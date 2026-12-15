@@ -33,6 +33,8 @@ jobs:
         run: |
           test -f scripts/test.sh || { echo "Source import not complete yet"; exit 0; }
           bash scripts/test.sh
+      - name: Report tracked component source identities (diagnostic only)
+        run: python3 scripts/component_identity.py
       - name: Never commit commercial ROM or generated emulator
         shell: bash
         run: |
