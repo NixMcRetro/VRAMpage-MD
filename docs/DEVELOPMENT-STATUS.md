@@ -1,12 +1,10 @@
 # Development status
 
-## v0.5.5 Release Closeout
+## v0.5.5 Release Closeout and Maintenance
 
-The owner approved v0.5.5 as the final stable release for this development milestone on 16th December 2026. Publication and production deployment require separate approval. v0.5.4 remains the published and hosted release until the respective approval and verification gates are complete.
+On 16th December 2026, v0.5.5 was published and deployed following separate owner approvals. Exact release source `f6743f0934f13f29542c95330b2e92accbf2427e`; [PR #214](https://github.com/NixMcRetro/VRAMpage-MD/pull/214), [main checks](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49616391034), [package](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49617972363), [check-only](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49619790902), [publication](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49621858288), [website stage](https://github.com/NixMcRetro/mcretro.net/actions/runs/49622702861), [website PR #618](https://github.com/NixMcRetro/mcretro.net/pull/618), [production](https://github.com/NixMcRetro/mcretro.net/actions/runs/49624545443). Production commit `700113e0708ad01da160f79d9749ad9c62e314f9`. All 17 live file checks passed in deploy; the separate scheduled audit job was skipped by design. The owner confirmed all nine live interaction checks, including both cartridges, focus, mobile return, scanlines/raw display, activity, Transaction/Frame modes and Recovery checkpoint round trip. This is owner browser acceptance, not independent assistant or physical-console testing.
 
-Accepted development baseline [91b783d](https://github.com/NixMcRetro/VRAMpage-MD/commit/91b783d7f9f8bebf89640d1ce8f90bc812e4548e) passed all 20 independent checks ([source](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49613323784), [CodeQL](https://github.com/NixMcRetro/VRAMpage-MD/actions/runs/49613322821)). PRs #208, #209, #212 and #213 are integrated. Transaction is preferred during supported clean startup; Frame remains available and is the compatibility fallback. Subtle scanlines and supported activity monitoring default on, Session Checkpoints are in Recovery, and mobile Patchbay navigation includes Return to Emulator. The native checkpoint safety correction preserves fault refusal. Approved Demo Cart v0.4.1 and Colour Test v1 remain unchanged.
-
-Require fresh protected candidate and independent main checks for the version change, a first-attempt release package and check-only publication verification. No release or production change is claimed. Complete live acceptance before maintenance mode. See [v0.5.5 release notes](RELEASE-NOTES-v0.5.5.md).
+Release catalogue and documentation reconciliation is the final administrative closeout. No further feature development, speculative optimisation, new release or deployment is authorised by this record. Preserve approved packages and cartridges. Historical handover review remains an administrative task.
 
 ## v0.5.4 Final Release and Live Acceptance
 

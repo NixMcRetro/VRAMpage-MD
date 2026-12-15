@@ -1,7 +1,19 @@
 {
-  "current": "v0.5.4",
+  "current": "v0.5.5",
   "repository": "NixMcRetro/VRAMpage-MD",
   "releases": [
+    {
+      "tag": "v0.5.5",
+      "title": "VRAMpage MD v0.5.5",
+      "source_commit": "f6743f0934f13f29542c95330b2e92accbf2427e",
+      "assets": [
+        "VRAMpage-MD-v0.5.5-browser.zip",
+        "VRAMpage-MD-v0.5.5-corresponding-source.zip",
+        "SHA256SUMS.txt",
+        "VRAMpage-MD-static-site.tar.gz"
+      ],
+      "update_notes": false
+    },
     {
       "tag": "v0.5.4",
       "title": "VRAMpage MD v0.5.4",

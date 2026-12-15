@@ -6,7 +6,7 @@ The owner accepted the [Safari local-ROM fix](https://github.com/NixMcRetro/VRAM
 Continue bounded crash/regression, browser/audio and usability stabilisation
 under the feature freeze; preserve intentional glitch/HALT outcomes.
 
-Published and deployed v0.5.4 includes Demo Cart v0.4.1, corrected input focus and optional scanlines. Owner live acceptance passed on 16th December 2026. Complete the owner-approved v0.5.5 stable release, protected integration, package verification, separately approved publication and deployment, live acceptance and reconciliation. Then enter maintenance mode; reopen only reproducible regressions or necessary maintenance. Defer optional presentation layouts and physical hardware research. See the [work queue](docs/WORK-QUEUE.md). Reusable publication and staging are operational; further CI optimisation and independent component reuse are deferred. [Component pipeline evidence](docs/COMPONENT-PIPELINES.md) retains the historical safety constraints.
+Published and deployed v0.5.5 is the accepted final stable release of this development milestone. Maintenance scope: reproducible regressions, necessary security and dependency maintenance, and preservation of existing releases. Optional presentation layouts, physical hardware research, independent component pipelines and further CI optimisation remain deferred. See [work queue](docs/WORK-QUEUE.md) and [development status](docs/DEVELOPMENT-STATUS.md).
 
 ## Completed FM Output Model Proof
 
@@ -429,7 +429,7 @@ No guaranteed target effect for arbitrary modeled shorts.
 - Develop in `NixMcRetro/VRAMpage-MD`.
 - Build and test with original/legally usable cartridges; **never commit newly generated or commercial ROMs**.
 - Prepare complete browser/source packages with every manifest-approved cartridge, matching source, notices and checksums.
-- Stage an approved thin bundle into `NixMcRetro/mcretro.net:homepages/vrampage-md/` **on a review branch only**.
+- Stage an approved thin bundle into `NixMcRetro/mcretro.net:projects/vrampage-md/` **on a review branch only**.
 - Deploy to mcretro.net only on explicit approval. A push to McRetro's main triggers the site's full Jekyll/Pagefind rebuild.
 
 ## Documentation and tests
