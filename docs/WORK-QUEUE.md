@@ -20,11 +20,11 @@ RAM research and soak evidence when the relevant source is unchanged.
 
 | Work | Dependency | Acceptance |
 | --- | --- | --- |
-| Sakura piano roll header spacing | [#191](https://github.com/NixMcRetro/VRAMpage-MD/pull/191) merged and independently verified; #157 closed as superseded | Opt-in v0.4.1 source correction verified in both regions; approved v0.4.0 unchanged. Promotion, release, and deployment require separate explicit approval. |
+| Sakura piano roll header spacing | [#191](https://github.com/NixMcRetro/VRAMpage-MD/pull/191) merged and independently verified; #157 closed as superseded | v0.4.1 promotion requires full protected candidate and independent main checks, including both regions; release and deployment remain separate approvals. |
 | Independent component pipelines | #192 tracked-source identity verified on main; #193 build evidence independently verified on main | Complete transitive input identity, trusted producer provenance, and cold/reused equivalence before enabling any reuse. Keep all checks and independent rebuilds. #158 remains a reference, not the current job graph. |
 | Guided first experiment / Firefox picker gate | [PR #156](https://github.com/NixMcRetro/VRAMpage-MD/pull/156); repeated second-picker timeout; guide regression passed | Verify permanent filechooser interception with both trusted openings, cancellation, unchanged ROM precedence, exact events/start count, full protected checks, CodeQL and independent review before merge |
 | Play / Workbench / Laboratory views | Verified integration of PR #156 | Presentation only; preserve one session, active faults, recovery access, checkpoints, audio and input; default layout unchanged; desktop and mobile browser regressions |
-| Sound activation discoverability | Owner report, 15th December 2026 | Prominent existing Enable Sound action, visible muted/enabled/retry state, keyboard/touch access, unchanged gesture and audio lifecycle, protected CI before integration. Include in next approved public release. |
+| Sound activation discoverability | [#197](https://github.com/NixMcRetro/VRAMpage-MD/pull/197) merged and independently verified | Prominent existing Enable Sound action, visible muted/enabled/retry state, keyboard/touch access, unchanged gesture and audio lifecycle, protected CI before integration. Include in next approved public release. |
 | Concrete stabilisation regression | Reproducible failure or owner report; inspect the existing implementation and tests first | Bounded correction, regression evidence, review proportional to risk, applicable checks and verified integration |
 | Optional NTSC Model 1 VA6 mapping, issue #73 | Matching board markings and routing evidence | Record physical evidence honestly and keep the display conceptual |
 
@@ -48,7 +48,7 @@ Keep one repository and independently verifiable Demo Cart, Colour Test, emulato
 | Review item | Pull requests and current status |
 | --- | --- |
 | Workbench usability | [#138](https://github.com/NixMcRetro/VRAMpage-MD/pull/138) improved layout and version presentation. [#139](https://github.com/NixMcRetro/VRAMpage-MD/pull/139) grouped Display & System, Recovery and advanced controls. Pass 3 adds chip-local keyboard targeting and fault indicators. |
-| Demo Cart v0.4.0 | [Interactive controls](INTERACTIVE-CART.md), three FM tracks, PSG lab and SAKURA06.MID. Approved default remains v0.4.0; #191 opt-in v0.4.1 is not promoted. |
+| Demo Cart v0.4.0 | [Interactive controls](INTERACTIVE-CART.md), three FM tracks, PSG lab and SAKURA06.MID. v0.4.1 promotion preserves the verified v0.4.0 show and adds #191's Sakura correction. |
 | Demo Cart soundtrack quality | [#101][pr101], [#103][pr103], [#104][pr104] and [#105][pr105] retain earlier score drafts. [#106][pr106] contains the separate 20-second audition and pitch/operator corrections. The owner reported that the intended ska-punk style did not come through. Keep Night Drive as an option. See [Brass Transit and the FM selector](TESTING.md#two-track-fm-audition). See [#130][pr130] for earlier listening notes. |
 | ROM controls and sound modes | [#125][pr125] merged. The selectable v0.3.9a ROM starts FM at boot, uses the D-pad to skip scenes and offers isolated PSG Sound and FM Music Loop in the menu. |
 | FM and PSG input activity | [#124][pr124] merged. The User Guide covers the input dots and the expected PSG behaviour for both ROM builds. |
@@ -102,7 +102,7 @@ respective approvals. Preserve public artifacts. Future version bumps, release
 publication and McRetro.net deployment each require separate explicit approval.
 
 [site/cartridges.json](../site/cartridges.json) owns approved identities: default
-Demo Cart **v0.4.0** and original Colour Test **v1** in new builds. The older
+Demo Cart **v0.4.1** and original Colour Test **v1** in new builds. The older
 Demo Carts remain in their published bundles. The short Music Lab audition remains an experimental listening reference.
 Every future complete browser/static bundle includes all manifest-approved
 cartridges, matching source and notices under the

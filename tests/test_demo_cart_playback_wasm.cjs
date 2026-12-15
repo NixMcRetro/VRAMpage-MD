@@ -11,7 +11,9 @@ if (process.argv[3]?.startsWith('--approved-region'))
 const approved = process.argv[3] === undefined || approvedRegion !== undefined;
 const candidate = process.argv[3] === '--0.4.1';
 const fullInteractive = approved || candidate;
-const version = approved ? '0.4.0' : candidate ? '0.4.1' : process.argv[3]?.match(/^--(0\.3\.9[j-ms])$/)?.[1];
+const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
+const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
+const version = approved ? demo.version : candidate ? '0.4.1' : process.argv[3]?.match(/^--(0\.3\.9[j-ms])$/)?.[1];
 const interactive = fullInteractive || version === '0.3.9s';
 const scope = !!version || process.argv[3] === '--psg-scope';
 const neon = scope || fullInteractive || process.argv[3] === '--neon';
@@ -25,8 +27,6 @@ const {betaVersion, romFile} = JSON.parse(fs.readFileSync(path.join(preview, 'ro
 if (fullInteractive) assert.equal(betaVersion,version); else assert.match(betaVersion, /^\d+\.\d+\.\d+[a-z]$/);
 assert.equal(romFile, `VRAMpage-MD-Demo-Cart-v${betaVersion}.bin`);
 const rom = fs.readFileSync(path.join(preview, romFile));
-const manifest = JSON.parse(fs.readFileSync('site/cartridges.json'));
-const demo = manifest.cartridges.find(cart => cart.id === manifest.defaultCartridge);
 if (polish) {
   assert.equal(betaVersion, version || (scope ? '0.3.9i' : neon ? '0.3.9h' : blast ? '0.3.9g' : jukebox ? '0.3.9f' : nightDrive ? '0.3.9e' : '0.3.9d'));
 }
@@ -135,7 +135,7 @@ assert.equal(rom.toString('ascii', 0x150, 0x180).trimEnd(), `VRAMPAGE MD DEMO CA
       for (let i=1;i<=5;i++) {
         press('A'); run(20);
         assert.equal(word(0x804),i%5);
-        if (candidate && i===4) {
+        if (version === '0.4.1' && i===4) {
           const base = core._get_frame_buffer_ref();
           const pixel = (x,y) => memory.getUint32(base+4*(640*y+x),true);
           const bg = pixel(165,8);
