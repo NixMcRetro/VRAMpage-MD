@@ -30,6 +30,7 @@ The original Colour Test is silent. Use the Demo Cart for FM or PSG experiments.
 - [v0.5.1 lightweight deployment](LIGHTWEIGHT-DEPLOYMENT-v0.5.1.md) — Published static layout and packaging record
 - [v0.5.1 licence audit](LICENCE-AUDIT-v0.5.1.md) — Published package source and notices audit
 - [Testing guide](TESTING.md) — Automated and manual test matrix, commands and release gates
+- [Component pipeline evidence](COMPONENT-PIPELINES.md) - Tracked-source and observed build identity, CI timings, and reuse boundaries
 
 ## Workbench controls
 
