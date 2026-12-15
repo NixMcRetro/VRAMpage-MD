@@ -83,8 +83,9 @@ start with the free original test program:
 | **SRAM (Work RAM)** | Alter address/data lines; hold A11–A15 write contacts or apply eight-frame pulses. |
 | **FM / PSG** | Alter each chip's input writes independently, or use its **Randomiser** button. |
 
-Save configurations, compare exported experiments, use a session checkpoint,
-or try **Force Resume**, **CPU Reset** and **Clean Restart**.
+Save configurations, compare exported experiments, or use **Session Checkpoint**
+in **Recovery** (development builds). Try **Force Resume**, **CPU Reset** and
+**Clean Restart** there too.
 
 These are experimental digital models, not electrically accurate motherboard
 simulations. A fault can stop a game or leave corrupted memory/sound state after

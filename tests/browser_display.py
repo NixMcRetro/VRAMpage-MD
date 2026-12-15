@@ -151,6 +151,10 @@ class BrowserDisplayTests(unittest.TestCase):
         expect(self.page.locator('#patchbay')).to_be_focused()
         expect(self.page.get_by_role('button', name='Clean Restart', exact=True)).to_have_count(1)
         expect(self.page.locator('#recovery #resetBtn')).to_be_visible()
+        expect(self.page.locator('#logicExperiment')).not_to_have_attribute('open', '')
+        for control in ['saveCheckpointBtn', 'restoreCheckpointBtn', 'checkpointStatus']:
+            expect(self.page.locator(f'#{control}')).to_have_count(1)
+            expect(self.page.locator(f'#recovery #{control}')).to_be_visible()
 
         # Navigation preserves a live fault and returns native keyboard focus.
         self.page.locator('#vramMode').select_option('bridge')

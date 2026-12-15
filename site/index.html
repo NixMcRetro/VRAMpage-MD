@@ -234,6 +234,13 @@
           </details>
           <p id="cpuRecoveryStatus" class="randomiser-status" role="status" aria-live="polite">Automatic Recovery Ready After ROM Load</p>
           <p id="disconnectAllFaultsStatus" class="logic-status" role="status" aria-live="polite">Load a ROM to disconnect all fault domains.</p>
+          <h3 class="workbench-subheading">Session Checkpoint</h3>
+          <div class="logic-actions recovery-actions">
+            <button id="saveCheckpointBtn" type="button" disabled>Save Checkpoint</button>
+            <button id="restoreCheckpointBtn" type="button" disabled>Restore Checkpoint</button>
+            <span id="checkpointStatus" class="logic-status" role="status" aria-live="polite">No Session Checkpoint</span>
+          </div>
+          <p class="recovery-caption">One checkpoint in this session only. Save with faults off and controls released. Restore clears faults and stays paused; press Resume when ready. Clean Restart or loading a cartridge discards the checkpoint. Unsupported cartridge profiles cannot use checkpoints.</p>
         </section>
         <details class="chip-settings" id="advancedContacts">
           <summary>Advanced Contacts: Z80 RAM and RGB Encoder</summary>
@@ -298,13 +305,6 @@
         <button id="logicDisconnectBtn" type="button" disabled>Disconnect RAM</button>
         <button id="logicExperimentBtn" type="button" disabled>Download Experiment JSON</button>
       </div>
-      <h3 class="workbench-subheading">Session Checkpoint</h3>
-      <div class="logic-actions">
-        <button id="saveCheckpointBtn" type="button" disabled>Save Checkpoint</button>
-        <button id="restoreCheckpointBtn" type="button" disabled>Restore Checkpoint</button>
-        <span id="checkpointStatus" class="logic-status" role="status" aria-live="polite">No Session Checkpoint</span>
-      </div>
-      <p class="logic-note">One checkpoint in this session only. Save with faults off and controls released. Restore clears faults and stays paused; press Resume when ready. Clean Restart or loading a cartridge discards the checkpoint. Unsupported cartridge profiles cannot use checkpoints.</p>
       <div class="logic-actions pulse-settings">
         <label for="logicPulseFrames">Pulse Length</label>
         <select id="logicPulseFrames" disabled aria-label="Pulse limit: emulated frames or affected writes">

@@ -1,5 +1,7 @@
 ## Development Update - Interface and Release Procedure
 
+- Move the single Session Checkpoint controls from Work RAM Lab into Recovery; existing checkpoint and recovery behaviour is unchanged.
+
 - Add a narrow-screen Return to Emulator link to the Patchbay, keeping the current cartridge, faults, and pause state intact.
 
 ## v0.5.4 - Final release preparation
