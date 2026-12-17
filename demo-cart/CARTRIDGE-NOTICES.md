@@ -56,3 +56,7 @@ in `site/cartridges.json`; the README is retained as historical provenance.
 The owner approved distribution with VRAMpage MD. SAKURA06.MID was
 sequenced by Nix McRetro. The included score contains timed note events
 for the Mega Drive arrangement. No synthesizer samples are included.
+
+## Demo Cart v0.4.1
+
+VRAMpage MD v0.5.5 includes Demo Cart v0.4.1. See the [cartridge manifest](../site/cartridges.json) for this version's source files, build inputs, checksum, and attribution.
