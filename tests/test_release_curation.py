@@ -227,13 +227,16 @@ class ReleaseCurationTests(unittest.TestCase):
             tag = path.rsplit("/", 1)[-1]
             entry = next(e for e in entries if e["tag"] == tag)
             if path.startswith("git/ref/"):
-                return {"object": {"type": "commit", "sha": "0" * 40 if changed == "tag" else entry["source_commit"]}}
+                sha = entry.get("tag_commit", entry["source_commit"])
+                if changed == "original":
+                    sha = entry["source_commit"]
+                return {"object": {"type": "commit", "sha": "0" * 40 if changed == "tag" else sha}}
             assets = entry["assets"] + (["unexpected.bin"] if changed == "assets" else [])
             return {"tag_name": tag, "draft": False, "prerelease": (not entry.get("prerelease", False) if changed == "status" else entry.get("prerelease", False)),
                     "assets": [{"name": name} for name in assets]}
         with patch.object(curator, "gh_get", side_effect=lambda repo, path: remote(path)):
             self.assertEqual(len(curator.preflight(DATA)), len(entries))
-        for changed in ("tag", "assets", "unknown", "status"):
+        for changed in ("tag", "assets", "unknown", "status", "original"):
             with self.subTest(changed=changed), patch.object(curator, "gh_get", side_effect=lambda repo, path: remote(path, changed)):
                 with self.assertRaises(curator.CurationError):
                     curator.preflight(DATA)
@@ -298,7 +301,7 @@ class ReleaseCurationTests(unittest.TestCase):
         source = (ROOT / "scripts/curate_releases.py").read_text()
         workflow = (ROOT / ".github/workflows/curate-releases.yml").read_text()
         self.assertIn('"GITHUB_REF") != "refs/heads/main"', source)
-        self.assertIn('ref["object"]["sha"] != item["source_commit"]', source)
+        self.assertIn('ref["object"]["sha"] != expected_tag_commit', source)
         self.assertIn('assets != sorted(item["assets"])', source)
         self.assertIn('"--title", item["title"], "--notes-file"', source)
         self.assertNotIn("gh release upload", source)

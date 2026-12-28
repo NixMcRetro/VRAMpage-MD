@@ -115,7 +115,9 @@ def preflight(data):
             raise CurationError(f"Unexpected published release status: {tag}")
         if assets != sorted(item["assets"]):
             raise CurationError(f"Release assets differ for {tag}: {assets}")
-        if ref["object"]["type"] != "commit" or ref["object"]["sha"] != item["source_commit"]:
+        # Rewritten tags retain the original build provenance in source_commit.
+        expected_tag_commit = item.get("tag_commit", item["source_commit"])
+        if ref["object"]["type"] != "commit" or ref["object"]["sha"] != expected_tag_commit:
             raise CurationError(f"Release tag changed unexpectedly: {tag}")
         remote[tag] = rel
     return remote

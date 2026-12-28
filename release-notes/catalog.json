@@ -6,6 +6,7 @@
       "tag": "v0.5.5",
       "title": "VRAMpage MD v0.5.5",
       "source_commit": "f6743f0934f13f29542c95330b2e92accbf2427e",
+      "tag_commit": "e953196658be35af0c0b29579223a40ecb06756c",
       "assets": [
         "VRAMpage-MD-v0.5.5-browser.zip",
         "VRAMpage-MD-v0.5.5-corresponding-source.zip",
@@ -18,6 +19,7 @@
       "tag": "v0.5.4",
       "title": "VRAMpage MD v0.5.4",
       "source_commit": "0da0c98419cc4b0ee7f0be0dfbe0c715f6e5b4ac",
+      "tag_commit": "2ccbb50a229a886fd130f8d48cbf43f3a8fc1721",
       "assets": [
         "VRAMpage-MD-v0.5.4-browser.zip",
         "VRAMpage-MD-v0.5.4-corresponding-source.zip",
@@ -30,6 +32,7 @@
       "tag": "v0.5.3",
       "title": "VRAMpage MD v0.5.3",
       "source_commit": "618ac6c4e1c3df4fb5ed7c05571dfebfb26ff35c",
+      "tag_commit": "277b02f03e2651b9149e4ea90cc76c8bd43b22d1",
       "assets": [
         "VRAMpage-MD-v0.5.3-browser.zip",
         "VRAMpage-MD-v0.5.3-corresponding-source.zip",
@@ -41,6 +44,7 @@
       "tag": "v0.5.2",
       "title": "VRAMpage MD v0.5.2",
       "source_commit": "bbb63443657fb96948ebec146ddbb1b00ba64b79",
+      "tag_commit": "a0df66fa1ea6ff55653c33e9be6c76e1793ca6d7",
       "assets": [
         "VRAMpage-MD-v0.5.2-browser.zip",
         "VRAMpage-MD-v0.5.2-corresponding-source.zip",
@@ -52,6 +56,7 @@
       "tag": "v0.5.1",
       "title": "VRAMpage MD v0.5.1",
       "source_commit": "bc7369c943f1f7cda5167632077235b7630ad41b",
+      "tag_commit": "bcb3e192355eae75a4bea64814675393ddbb8e9e",
       "assets": [
         "VRAMpage-MD-v0.5.1-browser.zip",
         "VRAMpage-MD-v0.5.1-corresponding-source.zip",
@@ -63,6 +68,7 @@
       "tag": "v0.5.0",
       "title": "VRAMpage MD v0.5.0",
       "source_commit": "e9f366fb3985f11430d353c3b2589f076ff93128",
+      "tag_commit": "6fcd12ab4d04df23c1a0b527dc77fff52f7846df",
       "assets": [
         "VRAMpage-MD-v0.5.0-browser.zip",
         "SHA256SUMS.txt"
@@ -73,6 +79,7 @@
       "tag": "v0.4.1",
       "title": "VRAMpage MD v0.4.1",
       "source_commit": "e579c571f14b3549a5befa33d9e62ba3f3c9d45b",
+      "tag_commit": "76942d4dbf49e01ed4fcb44d67de259f6d664035",
       "assets": [
         "VRAMpage-MD-v0.4.1-macos.zip",
         "SHA256SUMS.txt"
@@ -83,6 +90,7 @@
       "tag": "v0.4.0",
       "title": "VRAMpage MD v0.4.0",
       "source_commit": "8c1d5329477d8702e1fb0d294abfbc233d50d80d",
+      "tag_commit": "434ce9fb4d41fd8100f01caf236b640ae6e129d6",
       "assets": [
         "VRAMpage-MD-v0.4.0-macos.zip",
         "SHA256SUMS.txt"
@@ -93,6 +101,7 @@
       "tag": "v0.3.0",
       "title": "VRAMpage MD v0.3.0",
       "source_commit": "4cfb983f3003449c0632375576f6a674e660d778",
+      "tag_commit": "b52210d38e3db2e62ac2ac97958867b3167c7d23",
       "assets": [
         "VRAMpage-MD-v0.3.0-macos.zip",
         "SHA256SUMS.txt"
@@ -103,6 +112,7 @@
       "tag": "v0.2.8",
       "title": "VRAMpage MD v0.2.8",
       "source_commit": "f1aad11f331e772e6ec786be020d54b36905c7ba",
+      "tag_commit": "1011469972943cf3b9c3b499f6868dbba451e185",
       "assets": [
         "VRAMpage-MD-v0.2.8-macos.zip",
         "SHA256SUMS.txt"
@@ -112,6 +122,7 @@
       "tag": "v0.2.7",
       "title": "VRAMpage MD v0.2.7",
       "source_commit": "1d87fd9a921194a557fc5320e54be48295c62b1f",
+      "tag_commit": "0e3fb8725f366cf97fc1ca0b5ba5db9f788b2b10",
       "assets": [
         "VRAMpage-MD-v0.2.7-macos.zip",
         "SHA256SUMS.txt"
@@ -121,6 +132,7 @@
       "tag": "v0.2.6",
       "title": "VRAMpage MD v0.2.6",
       "source_commit": "6d18f8e80191f1d60e5aa7b5899d3524c6dcbc07",
+      "tag_commit": "b567b7ef3d6f14f983de9c5f2e466fd88d65603c",
       "assets": [
         "VRAMpage-MD-v0.2.6-macos.zip",
         "SHA256SUMS.txt"
@@ -130,6 +142,7 @@
       "tag": "v0.2.5",
       "title": "VRAMpage MD v0.2.5",
       "source_commit": "27233820c608f46fb5f6144a5395e0358773f678",
+      "tag_commit": "6077ac7a6ec9f8bc4338d712ac9ac13f7ac54a30",
       "assets": [
         "VRAMpage-MD-v0.2.5-macos.zip",
         "SHA256SUMS.txt"
@@ -139,6 +152,7 @@
       "tag": "v0.2.4",
       "title": "VRAMpage MD v0.2.4",
       "source_commit": "e2d974fb57bcb9c95ec5f950ec2ee20d8c5b03fc",
+      "tag_commit": "9f80232399a59cdeb9ff17384b5a9685ba0a37c8",
       "assets": [
         "VRAMpage-MD-v0.2.4-macos.zip",
         "SHA256SUMS.txt"
@@ -148,30 +162,35 @@
       "tag": "v0.2.3",
       "title": "VRAMpage MD v0.2.3",
       "source_commit": "fa464ab67a29062a57a11a2c8f259fb2b72c3eca",
+      "tag_commit": "8c8a27a38626b60ee015f3e0da8b3afef83f0b78",
       "assets": []
     },
     {
       "tag": "v0.2.2",
       "title": "VRAMpage MD v0.2.2",
       "source_commit": "f26501fbd0477d1c76bf71f944e017f4567196a5",
+      "tag_commit": "c4c9d776c62c875542bbda85771fef47b2e3d3d6",
       "assets": []
     },
     {
       "tag": "v0.2.1",
       "title": "VRAMpage MD v0.2.1",
       "source_commit": "80dd55359cb0a4a80fb7308d96438b1b75bd3486",
+      "tag_commit": "4a8eba9d4e4eff85a767e029ff0bc03f3d9ad1db",
       "assets": []
     },
     {
       "tag": "v0.2.0",
       "title": "VRAMpage MD v0.2.0",
       "source_commit": "46d0638e8d7b40b277dcbff57ab205172540f32d",
+      "tag_commit": "70ce1c502456d2ddebcf1b0ca671d1fefb68c60b",
       "assets": []
     },
     {
       "tag": "v0.1.4",
       "title": "VRAMpage MD v0.1.4",
       "source_commit": "b3a6bd2374d35a5513c88ac919512ce1d00f83cf",
+      "tag_commit": "f8174f92ee076e6eb4c0096af030197d8cbe4c19",
       "assets": []
     },
     {
@@ -204,6 +223,7 @@
       "tag": "v0.5.3a",
       "title": "VRAMpage MD v0.5.3a",
       "source_commit": "75afb0a35a009489304eeb1b1d726b702012cbe3",
+      "tag_commit": "d13c20b929b6883ed4b5e5ee70b783c61af331a4",
       "assets": [
         "VRAMpage-MD-v0.5.3a-browser.zip",
         "VRAMpage-MD-v0.5.3a-corresponding-source.zip",
@@ -216,6 +236,7 @@
       "tag": "v0.5.3b",
       "title": "VRAMpage MD v0.5.3b",
       "source_commit": "8e6b11826c7a74fad1e94f8db96c69d668db28ae",
+      "tag_commit": "170391bde68f75332227e49d96d1406977fbbf63",
       "assets": [
         "VRAMpage-MD-v0.5.3b-browser.zip",
         "VRAMpage-MD-v0.5.3b-corresponding-source.zip",
@@ -228,6 +249,7 @@
       "tag": "v0.5.3c",
       "title": "VRAMpage MD v0.5.3c",
       "source_commit": "6b92c7475f90fcea1bbdf1e6a65ccfe13854c404",
+      "tag_commit": "d8853d7fb2dfaa7b18481465783350c31d1f388b",
       "assets": [
         "VRAMpage-MD-v0.5.3c-browser.zip",
         "VRAMpage-MD-v0.5.3c-corresponding-source.zip",
@@ -240,6 +262,7 @@
       "tag": "v0.5.3d",
       "title": "VRAMpage MD v0.5.3d",
       "source_commit": "bd42fea8455ec4c58f21cde960d2fa4d9cbf3ee2",
+      "tag_commit": "6410790198b70209c58d21e963d2d23688df5c60",
       "assets": [
         "VRAMpage-MD-v0.5.3d-browser.zip",
         "VRAMpage-MD-v0.5.3d-corresponding-source.zip",
@@ -253,6 +276,7 @@
       "tag": "v0.5.3e",
       "title": "VRAMpage MD v0.5.3e",
       "source_commit": "7cab0b69ae59f40ed0ac93dfdef3946565dcae09",
+      "tag_commit": "360639c1f1d829e8e1299f4fad8b20eb18d8e15e",
       "assets": [
         "VRAMpage-MD-v0.5.3e-browser.zip",
         "VRAMpage-MD-v0.5.3e-corresponding-source.zip",
@@ -266,6 +290,7 @@
       "tag": "v0.5.3f",
       "title": "VRAMpage MD v0.5.3f",
       "source_commit": "c3219b8e45d3b434329b0a1aae9a70081cd89e5a",
+      "tag_commit": "ba170d57ea3a6a4c992bfc4e5e4c873551f792f0",
       "assets": [
         "VRAMpage-MD-v0.5.3f-browser.zip",
         "VRAMpage-MD-v0.5.3f-corresponding-source.zip",
